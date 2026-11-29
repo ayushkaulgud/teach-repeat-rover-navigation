@@ -34,8 +34,26 @@ from crevice_world import (Crevice, Demonstration, Layout, crossing_offsets,
                            load_demonstrations, rounded_ends)
 
 
-def perturb(layout: Layout, rng: np.random.Generator, *, strength: float) -> Layout:
-    """Move the hazard without changing what kind of hazard it is."""
+def perturb(layout: Layout, rng: np.random.Generator, *, strength: float,
+            neck_jitter: float = 0.04) -> Layout:
+    """Move the hazard without changing what kind of hazard it is.
+
+    ``neck_jitter`` is deliberately a separate knob from ``strength`` rather
+    than scaling with it, because the two ask different questions and mixing
+    them answers neither.
+
+    ``strength`` moves the crack: where it sits, how long it is, how it is
+    turned. All of that changes the neck's world position while leaving its
+    position *along the crack* alone, which is exactly the change a manoeuvre
+    stored in the crack's own frame should absorb and one stored against the
+    start and the goal should not.
+
+    ``neck_jitter`` slides the neck along the crack. A neck is about 2 m wide,
+    so a jitter of 0.15 on a 13 m half-length moves it roughly 2 m and the
+    crossing point a stored manoeuvre aims at is simply not a gap any more.
+    No open-loop method can survive that, which is a finding about open-loop
+    replay rather than a comparison between frames, so it gets its own sweep.
+    """
     crevices = []
     for crevice in layout.crevices:
         shift = rng.normal(0.0, 0.6 * strength, 2)
@@ -50,7 +68,7 @@ def perturb(layout: Layout, rng: np.random.Generator, *, strength: float) -> Lay
             # separates a manoeuvre stored relative to the crack from one
             # stored relative to the start and the goal.
             fraction = float(crevice.neck_centre) / crevice.half_length
-            fraction = float(np.clip(fraction + rng.normal(0.0, 0.12 * strength),
+            fraction = float(np.clip(fraction + rng.normal(0.0, neck_jitter),
                                      -0.9, 0.9))
             updates["neck_centre"] = fraction * updates["half_length"]
         crevices.append(replace(crevice, **updates))
@@ -107,12 +125,37 @@ def main() -> int:
                         help="perturbed layouts per demonstration per strength")
     parser.add_argument("--strengths", type=float, nargs="+",
                         default=[0.0, 0.5, 1.0, 1.5])
+    parser.add_argument("--only-necked", action="store_true",
+                        help="restrict to wall-spanning cracks, the hazards a "
+                             "planner cannot simply round")
+    parser.add_argument("--neck-jitter", type=float, default=0.04,
+                        help="how far the neck slides along its crack, as a "
+                             "fraction of half-length (see perturb)")
     parser.add_argument("--seed", type=int, default=20261129)
     args = parser.parse_args()
 
     demos = load_demonstrations(args.demos)
+    if args.only_necked:
+        demos = [d for d in demos
+                 if d.layout.crevices and all(c.has_neck for c in d.layout.crevices)]
     rng = np.random.default_rng(args.seed)
     rows: list[dict] = []
+    out = Path(args.out)
+
+    def checkpoint() -> None:
+        """Write everything measured so far, after every demonstration.
+
+        A previous sweep in this project wrote only at the end, the directory
+        went missing mid-run, and an hour of completed work was lost. Writing
+        as it goes costs nothing and removes the failure mode.
+        """
+        if not rows:
+            return
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("w", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
+            writer.writeheader()
+            writer.writerows(rows)
 
     for demo in demos:
         library = Library.learn(demo)
@@ -123,7 +166,8 @@ def main() -> int:
         for strength in args.strengths:
             for trial in range(args.trials if strength > 0 else 1):
                 layout = (demo.layout if strength == 0.0
-                          else perturb(demo.layout, rng, strength=strength))
+                          else perturb(demo.layout, rng, strength=strength,
+                                       neck_jitter=args.neck_jitter))
                 if layout.clearance(*layout.start) <= 0.0:
                     continue
                 reference = global_reference(layout)
@@ -136,7 +180,8 @@ def main() -> int:
                     result = run_method(method, library, layout)
                     rows.append(dict(
                         demo=demo.index, necked=int(necked), method=method,
-                        strength=strength, trial=trial,
+                        strength=strength, neck_jitter=args.neck_jitter,
+                        trial=trial,
                         configuration_distance_m=round(distance, 4),
                         success=int(result.success), reason=result.reason,
                         min_clearance_m=round(result.min_clearance_m, 4),
@@ -152,13 +197,9 @@ def main() -> int:
             subset = [r for r in done if r["method"] == method]
             ok = sum(r["success"] for r in subset)
             print(f"    {method:22s} {ok:3d}/{len(subset):3d}")
+        checkpoint()
 
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("w", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
-        writer.writeheader()
-        writer.writerows(rows)
+    checkpoint()
     print(f"\nwrote {len(rows)} trials to {out}\n")
 
     print(f"{'method':24s} {'reached':>9s} {'clearance':>10s} "

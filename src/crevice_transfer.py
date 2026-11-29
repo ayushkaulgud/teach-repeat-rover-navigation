@@ -41,8 +41,27 @@ from dmp import DiscreteDMP2D, DMPParameters, HoffmannObstacleCoupling
 
 Array = np.ndarray
 
-METHODS = ("raw_waypoints", "anchored_waypoints", "local_astar",
-           "dmp_start_goal", "dmp_obstacle_frame")
+METHODS = (
+    # Nothing stored.
+    "local_astar",
+    # Stored and replayed blind, which is what the first version of this study
+    # measured and is not what any teach-and-repeat system does.
+    "raw_waypoints", "anchored_waypoints",
+    "dmp_hoffmann", "dmp_start_goal", "dmp_crevice_frame",
+    # Stored and used to bias a planner that can still see.
+    "guided_waypoints", "guided_start_goal", "guided_crevice_frame",
+)
+
+# The coupling term is a separate arm rather than a fixed part of the DMP
+# methods, because on a necked crack it is not a refinement, it is the whole
+# outcome. Measured on the layouts the demonstrations were drawn on, where a
+# DMP should reproduce its own demonstration almost exactly: without coupling
+# the generated path stays within 0.10 to 0.26 m of the human's and drives
+# cleanly, and with coupling it leaves by 2.6 to 4.5 m and ends inside the
+# crack. Hoffmann steering turns away from whatever it approaches, which is
+# what going around an obstacle requires and the opposite of what threading a
+# gap requires. Holding it fixed inside every DMP arm would have reported that
+# as a failure of the DMP.
 
 
 # ---------------------------------------------------------------------------
@@ -322,8 +341,21 @@ class Library:
 def run_method(method: str, library: Library, layout: Layout, *,
                sensor: SensorModel = SensorModel(),
                resolution: float = DEFAULT_RESOLUTION_M) -> DriveResult:
-    if method == "local_astar":
-        result = drive_local(layout, sensor=sensor, resolution=resolution)
+    if method.startswith("guided_") or method == "local_astar":
+        guide = None
+        if method == "guided_waypoints":
+            guide = library.demo.path
+        elif method == "guided_start_goal":
+            guide = library.start_goal.reference(layout, coupling=False)
+        elif method == "guided_crevice_frame":
+            guide = library.obstacle_frame.reference(layout, coupling=False)
+            if guide is None:
+                return DriveResult(False, "no stored manoeuvre for this crevice count",
+                                   np.asarray([layout.start]), 0.0, float("nan"))
+        elif method != "local_astar":
+            raise ValueError(f"unknown method {method!r}")
+        result = drive_local(layout, sensor=sensor, resolution=resolution,
+                             guide=guide)
         return DriveResult(result.success, result.reason, result.path,
                            result.distance_m, result.min_clearance_m,
                            rounded_ends(layout, result.path) if result.success else (),
@@ -332,10 +364,12 @@ def run_method(method: str, library: Library, layout: Layout, *,
         reference = library.demo.path
     elif method == "anchored_waypoints":
         reference = anchor_path(library.demo, layout)
+    elif method == "dmp_hoffmann":
+        reference = library.start_goal.reference(layout, coupling=True)
     elif method == "dmp_start_goal":
-        reference = library.start_goal.reference(layout)
-    elif method == "dmp_obstacle_frame":
-        reference = library.obstacle_frame.reference(layout)
+        reference = library.start_goal.reference(layout, coupling=False)
+    elif method == "dmp_crevice_frame":
+        reference = library.obstacle_frame.reference(layout, coupling=False)
         if reference is None:
             return DriveResult(False, "no stored manoeuvre for this crevice count",
                                np.asarray([layout.start]), 0.0, float("nan"))

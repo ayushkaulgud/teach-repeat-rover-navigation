@@ -152,9 +152,10 @@ class LocalPlannerResult:
     sides: tuple[int, ...] = field(default_factory=tuple)
 
 
-def _frontier_target(grid: Array, passable: Array, start_cell: tuple[int, int],
-                     goal_cell: tuple[int, int]) -> Optional[tuple[int, int]]:
-    """The observed-free cell nearest the goal that still touches unknown space.
+def _frontier_targets(grid: Array, passable: Array, start_cell: tuple[int, int],
+                      goal_cell: tuple[int, int]
+                      ) -> Optional[list[tuple[int, int]]]:
+    """Observed-free cells nearest the goal that still touch unknown space.
 
     A conservative planner cannot route through territory it has not seen, so
     when the goal is not yet reachable through observed-free cells it drives to
@@ -166,23 +167,72 @@ def _frontier_target(grid: Array, passable: Array, start_cell: tuple[int, int],
     unknown = grid == UNKNOWN
     touching = free & ndimage.binary_dilation(
         unknown, ndimage.generate_binary_structure(2, 2))
-    candidates = np.argwhere(touching)
+    if not touching.any():
+        return None
+    # Reachability comes from one connected-component pass rather than from
+    # trying candidates with A* until one works.  Testing the forty nearest
+    # frontiers that way cost up to forty searches per replan and made a
+    # single hard drive take a minute.
+    components, _ = ndimage.label(passable,
+                                  ndimage.generate_binary_structure(2, 2))
+    here = components[start_cell]
+    if here == 0:
+        return None
+    candidates = np.argwhere(touching & (components == here))
     if not len(candidates):
         return None
     distance = np.hypot(candidates[:, 0] - goal_cell[0],
                         candidates[:, 1] - goal_cell[1])
-    order = np.argsort(distance)
-    for index in order[:40]:
+    # Component connectivity allows a diagonal step between two blocked cells
+    # that A* refuses, so hand back a few candidates rather than one and let
+    # the caller fall through.  Failing the baseline on that technicality
+    # would make it look worse than it is.
+    picks: list[tuple[int, int]] = []
+    for index in np.argsort(distance):
         cell = (int(candidates[index, 0]), int(candidates[index, 1]))
-        if cell != start_cell and astar(passable, start_cell, cell) is not None:
-            return cell
-    return None
+        if cell != start_cell:
+            picks.append(cell)
+        if len(picks) == 5:
+            break
+    return picks or None
+
+
+def guide_cost(layout: Layout, guide: Array, resolution: float, *,
+               weight: float, falloff_m: float = 1.5) -> Array:
+    """A per-cell penalty that grows with distance from a stored path.
+
+    This is how a demonstration is allowed to influence a planner that can
+    still see. The stored path never makes a blocked cell passable, so the
+    rover cannot be led into a crack; it only makes cells near the manoeuvre
+    cheaper, so where the map offers several ways through, the planner prefers
+    the one that was shown to it. Comparing blind replay of a stored path
+    against a planner that senses is not the interesting comparison and is not
+    what any teach-and-repeat system does.
+    """
+    rows, cols = layout.grid_shape(resolution)
+    on_path = np.zeros((rows, cols), bool)
+    guide = np.asarray(guide, float)
+    if len(guide) > 1:
+        segment = np.linalg.norm(np.diff(guide, axis=0), axis=1)
+        arc = np.r_[0.0, np.cumsum(segment)]
+        if arc[-1] > 1e-9:
+            query = np.arange(0.0, arc[-1], resolution * 0.5)
+            xs = np.interp(query, arc, guide[:, 0])
+            ys = np.interp(query, arc, guide[:, 1])
+            r = np.clip((ys / resolution).astype(int), 0, rows - 1)
+            c = np.clip((xs / resolution).astype(int), 0, cols - 1)
+            on_path[r, c] = True
+    if not on_path.any():
+        return np.zeros((rows, cols))
+    distance = ndimage.distance_transform_edt(~on_path) * resolution
+    return weight * (1.0 - np.exp(-distance / falloff_m))
 
 
 def drive_local(layout: Layout, *, sensor: SensorModel = SensorModel(),
                 resolution: float = DEFAULT_RESOLUTION_M,
                 commit_m: float = 0.8, goal_tolerance_m: float = 0.3,
                 budget_multiple: float = 4.0, unknown_is_free: bool = True,
+                guide: Optional[Array] = None, guide_weight: float = 3.0,
                 max_replans: int = 400) -> LocalPlannerResult:
     """Sense, plan, drive a little, repeat.
 
@@ -202,6 +252,8 @@ def drive_local(layout: Layout, *, sensor: SensorModel = SensorModel(),
     straight = float(np.linalg.norm(layout.goal - layout.start))
     budget = budget_multiple * max(straight, 1.0)
     inflation = int(np.ceil(layout.rover_radius / resolution))
+    cost = (None if guide is None else
+            guide_cost(layout, guide, resolution, weight=guide_weight))
     distance = 0.0
     replans = 0
 
@@ -225,16 +277,18 @@ def drive_local(layout: Layout, *, sensor: SensorModel = SensorModel(),
         start_cell = layout.to_cell(position, resolution)
         if not passable[start_cell]:
             passable[start_cell] = True  # never declare the current pose illegal
-        cells = astar(passable, start_cell, goal_cell)
+        cells = astar(passable, start_cell, goal_cell, cost=cost)
         replans += 1
         if cells is None:
             # Occlusion can seal the goal off from where the rover is standing.
             # A planner that gives up there is being treated unfairly: the
             # honest baseline drives to the frontier to see more, and only
             # fails once no frontier remains.
-            target = _frontier_target(grid, passable, start_cell, goal_cell)
-            if target is not None:
-                cells = astar(passable, start_cell, target)
+            for target in _frontier_targets(grid, passable, start_cell,
+                                            goal_cell) or ():
+                cells = astar(passable, start_cell, target, cost=cost)
+                if cells is not None:
+                    break
         if cells is None:
             return finish(False, "no plan: every route to the goal is blocked")
         waypoints = (cells[:, ::-1] + 0.5) * resolution
