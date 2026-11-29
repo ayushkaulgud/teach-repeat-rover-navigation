@@ -185,34 +185,64 @@ Four of the sixty drives failed outright at the 8 m horizon and none did at
 3 m, which is a small number on a sample of sixty and is not read here as a
 finding.
 
-## 7. On a hazard with a choice, the frame is what carries the intent
+## 7. On a hazard with a choice, the demonstration is what decides
 
-Six synthetic demonstrations were made on branching fissures by taking the
-route a full-map planner would drive, so these are not human demonstrations and
-the section is a pipeline result rather than a finding about people. On 39
-perturbed layouts:
+Eighteen demonstrations on ten branching layouts, five layouts drawn more than
+once. 2,106 trials on perturbed copies of them.
 
-| method | reached the goal | crossing error |
-| --- | --- | --- |
-| local A*, nothing stored | 100% | 0.162 |
-| planner guided by replay | 100% | 0.088 |
-| planner guided by start-goal DMP | 100% | 0.096 |
-| **planner guided by crevice-frame DMP** | 92% | **0.030** |
-| DMP crevice frame, blind | 56% | 0.021 |
+**What a human's own repeatability is.** Drawn two or three times on the same
+layout, the crossing point varies by 0.0129 half-lengths pooled, from 0.0033 on
+the steadiest layout to 0.0264 on the least. Every number below is read against
+that, because an absolute crossing error means nothing without knowing how
+close two runs of the same person are.
 
-Everything reaches the goal. What separates them is whether they reach it the
-way they were shown: the planner on its own crosses five times further from the
-demonstrated crossing point than the crevice-frame guide does, because it
-crosses at whichever neck is cheaper from where it happens to be standing.
+| method | reached the goal | picked the same neck | crossing error | against the human floor |
+| --- | --- | --- | --- | --- |
+| local A*, nothing stored | 100% | **91%** | 0.038 | 2.9x |
+| planner guided by replay | 100% | 100% | 0.016 | **1.3x** |
+| planner guided by start-goal DMP | 100% | 100% | 0.018 | 1.4x |
+| planner guided by crevice DMP | 92% | 100% | 0.019 | 1.4x |
+| replay, blind | 74% | 100% | 0.019 | 1.5x |
+| DMP + Hoffmann coupling | 21% | 100% | 0.077 | 6.0x |
 
-That is the shape of the claim this study can support. Not that a stored
-manoeuvre gets the rover through more often, because usually the planner
-manages. That it gets the rover through **the way the human chose**, and that
-the choice survives the hazard moving only when the manoeuvre is stored in the
-hazard's own frame.
+Everything that can reach the goal reaches it. What separates them is which
+neck they take. **A planner with nothing stored takes a different neck from the
+human on 9% of drives**, and every method that has the demonstration takes the
+same one every time. When it does pick the same neck it crosses at about three
+times the human's own repeatability, while a guided planner crosses at 1.3, which
+is as close to the demonstration as the person is to themselves.
 
-Whether a human demonstration does as well as this synthetic one is open, and
-is the next thing to measure.
+That 9% is the whole contribution, and it is a categorical failure rather than
+a gradual one. The mean crossing error for the unguided planner is 0.116
+against a median of 0.038, because the distribution is not a spread around the
+right answer: it is mostly right with a tail of drives that went through the
+wrong gap entirely.
+
+The three guided arms are again indistinguishable, 1.3, 1.4 and 1.4. **Having
+the demonstration is what matters; how it is stored is not.** That holds across
+every experiment in this study.
+
+## 7b. A choice to make and no idea where you are
+
+Branching layouts driven with a drifting pose estimate, 486 drives. This is the
+combination the Mars case actually describes and the only place both
+difficulties are present at once.
+
+Crossed the crack without touching it:
+
+| method | 0 | 0.08 | 0.15 |
+| --- | --- | --- | --- |
+| local A*, nothing stored | 100% | 96% | **49%** (CI 37-60) |
+| guided, world frame | 100% | 100% | **90%** (CI 81-95) |
+| guided, re-anchored to the crack | 100% | 100% | 94% (CI 87-98) |
+
+Collided with the crack: 31% unguided against 4% and 3% guided.
+
+At the largest drift the stored manoeuvre takes safe crossings from half to
+nine in ten and cuts collisions by a factor of eight. The two guided variants'
+intervals overlap almost entirely, so the frame still does not matter; what
+matters is that something told the rover which gap to aim for while its own
+sense of position was failing.
 
 ## 8. A displaced start is not the hard part
 

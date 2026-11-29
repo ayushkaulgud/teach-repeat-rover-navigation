@@ -172,7 +172,7 @@ def figure_transfer(rows: list[dict]) -> None:
               loc="upper center", bbox_to_anchor=(0.5, -0.14))
     fig.suptitle("A stored manoeuvre on a hazard nobody demonstrated on",
                  x=0.012, ha="left", color=INK, fontsize=13, fontweight="bold")
-    ax.set_title("Necked cracks only. Shaded band is a 95% Wilson interval.",
+    ax.set_title("Branching fissures. Shaded band is a 95% Wilson interval.",
                  loc="left", color=MUTED, fontsize=9.5, pad=10)
     fig.subplots_adjust(right=0.72, top=0.86, bottom=0.26)
     fig.savefig(OUT / "slide_crevice_transfer.png", dpi=200,
@@ -421,7 +421,10 @@ def figure_paths(demos_path: str) -> None:
 
 
 def main() -> int:
-    csv_path = OUT / "transfer_v2.csv"
+    # Prefer the branching sweep when it exists: it is the hazard on which the
+    # methods actually differ, so it is the one the figures should show.
+    csv_path = (OUT / "transfer_branching.csv" if (OUT / "transfer_branching.csv").exists()
+                else OUT / "transfer_v2.csv")
     demos_path = ROOT / "data/crevice/demos_v2.json"
     OUT.mkdir(parents=True, exist_ok=True)
     if csv_path.exists():
@@ -431,7 +434,9 @@ def main() -> int:
         print(f"wrote two figures from {len(rows)} trials")
     else:
         print(f"no sweep results at {csv_path}; skipping figures 1 and 2")
-    localisation = OUT / "localisation.csv"
+    localisation = (OUT / "localisation_branching.csv"
+                    if (OUT / "localisation_branching.csv").exists()
+                    else OUT / "localisation.csv")
     if localisation.exists():
         figure_localisation(localisation)
         print("wrote the localisation figure")
