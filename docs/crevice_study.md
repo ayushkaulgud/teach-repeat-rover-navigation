@@ -214,7 +214,77 @@ hazard's own frame.
 Whether a human demonstration does as well as this synthetic one is open, and
 is the next thing to measure.
 
-## 8. Defects found, and what each one cost
+## 8. A displaced start is not the hard part
+
+The project began from the idea that a rover meeting the hazard from a
+different pose would fail to replay what the human did. Held on its own, with
+the crevice untouched and only the start moved:
+
+| | 0 m | 0.5 m | 1 m | 2 m | 3 m |
+| --- | --- | --- | --- | --- | --- |
+| local A*, nothing stored | 100% | 95% | 100% | 97% | 100% |
+| waypoint replay, blind | 100% | 100% | 100% | 100% | 97% |
+| DMP crevice frame, blind | 100% | 95% | 75% | 52% | 37% |
+| planner guided by replay | 100% | 100% | 100% | 100% | 100% |
+| planner guided by crevice DMP | 100% | 100% | 100% | 98% | 98% |
+
+Replay survives a 3 m displacement and a 40 degree turn. The premise was
+wrong, and it matters which claim the study is making: the difficulty is the
+hazard being different, not the approach being different.
+
+The one method that does degrade is the blind crevice-frame DMP, from 100% to
+37%, because it re-maps the whole manoeuvre through a frame derived from start
+and goal, and a displaced start distorts it.
+
+## 9. Pose uncertainty does not reward a cleverer frame
+
+Every result above assumes the rover knows where it is. That assumption
+quietly decides one of them: with exact pose a manoeuvre stored in world
+coordinates and one stored against the hazard describe the same curve, so the
+frame cannot matter, and on single-neck cracks it did not.
+
+Drift moves the rover and the map it is building together, so the rover stays
+correctly placed relative to everything it has observed and wrongly placed
+relative to anything stored beforehand. The prediction was that re-anchoring a
+manoeuvre to the observed crack would beat replaying it in world coordinates.
+
+It does not. It is worse, and re-anchoring more often is monotonically worse:
+at sigma 0.08 m per root metre, collisions over 32 drives were 6 never
+re-anchoring, 8 every 2 m, 19 every metre.
+
+Forcing pure offsets in each direction says why:
+
+| pose error | along the crack | across the crack |
+| --- | --- | --- |
+| 0.2 m | 1/4 collided | 0/4 |
+| 0.6 m | 2/4 collided | 0/4 |
+| 0.8 m | 4/4 collided | 2/4 |
+
+**The component that causes collisions is displacement along the crack**,
+because that is how a rover misses the neck. Across the crack is nearly
+harmless: the rover crosses a little to one side of where the human crossed.
+
+And a crack line looks the same everywhere along itself. Fitting it recovers
+the direction and the perpendicular offset, both of which are the harmless
+part, and says nothing about position along the crack. The obstacle-centred
+frame corrects the direction that does not matter and pays estimation noise to
+do it.
+
+Anchoring to the neck instead, a gap being the one feature that breaks the
+symmetry, finds it on 88% of scans with 0.40 m median error, which is the same
+size as the drift it was meant to cancel. No improvement.
+
+So under pose uncertainty the answer is not a better frame, it is keeping a
+planner in the loop that can see. The planner's own map is self-consistent
+with its drifted belief, which is exactly why guidance survives drift where
+open-loop replay does not.
+
+Two mechanisms were proposed before the forced-offset test settled this, and
+both were wrong. One of them, that the scan sees the crack's near face rather
+than its centreline, was a real defect and is fixed; it did not change the
+outcome.
+
+## 10. Defects found, and what each one cost
 
 Each made a baseline look worse than it is, which is the direction of error
 that flatters whatever is being proposed.
@@ -245,7 +315,7 @@ with the same outcomes.
 demonstration, which is the failure that already cost an hour of completed work
 earlier in this project.
 
-## 9. What this does not establish
+## 11. What this does not establish
 
 The world is planar, the rover is a disk, and the demonstrations are mouse
 drags rather than driven trajectories, so nothing here speaks to wheel slip,
@@ -268,6 +338,8 @@ python src/crevice_autonomy_probe.py      # is a demonstration ever needed
 python src/crevice_trap_probe.py          # on necked cracks, is it needed there
 python src/crevice_transfer_study.py --only-necked   # nine arms, blind and guided
 python src/crevice_branching_study.py     # how often the planner takes the pocket
+python src/crevice_start_study.py         # start moved, hazard held fixed
+python src/crevice_localisation_study.py  # drifting pose
 python src/crevice_summary.py             # the tables above
 python src/crevice_visuals.py             # the figures
 ```
