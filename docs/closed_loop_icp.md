@@ -21,18 +21,58 @@ this rover position, against this map, with this much accumulated drift.
 
 ## Result
 
-Measured on the original route window, median pose error per drive:
+On the original hand-picked route window, closed-loop ICP holds 0.138 m median
+pose error against 0.802 m for uncorrected odometry. The offline validation
+reported 0.149 m across 68 held-out registrations, so the two agree, which
+matters: the offline number was not an artifact of replaying scans the map was
+built from.
 
-| Localisation mode | Median | p95 |
+On the three mined routes, which carry roughly three times the turning demand,
+that picture changes and the change is the finding.
+
+| Localisation mode | Median | p95 | Drives under 0.25 m |
+| --- | --- | --- | --- |
+| Dead reckoning | 1.816 m | 3.701 m | 16% |
+| Closed-loop ICP | 0.722 m | 2.955 m | 39% |
+| Assumed 0.12 m / 3 degrees | 0.142 m | 0.287 m | 100% |
+| Assumed 0.20 m / 5 degrees | 0.236 m | 0.480 m | 100% |
+
+## Registration is bimodal, and the assumed model is not
+
+The median hides the shape. Sorted, the 44 closed-loop drives run 0.08, 0.08,
+0.09 ... 0.13, then jump to 0.44 and climb to 7.06. Thirty-nine percent land
+under 0.25 m and forty-eight percent past 1 m, with little in between.
+
+Splitting on how often registration was accepted during the drive separates the
+two branches cleanly:
+
+| Registration acceptance | Drives | Median pose error |
 | --- | --- | --- |
-| Dead reckoning, wheel odometry with slip | 0.802 m | 1.129 m |
-| Closed-loop ICP, registering twice a second | 0.138 m | 0.333 m |
-| Exact pose | 0 | 0 |
+| 40% or higher | 10 | 0.106 m |
+| Below 40% | 34 | 1.564 m |
 
-The offline validation reported 0.149 m median across 68 held-out
-registrations. The closed-loop figure of 0.138 m is consistent with it, which
-matters: it means the offline number was not an artifact of replaying scans the
-map was built from.
+So registration does not jitter around the truth. It either holds lock, at
+about 0.10 m, which is the quantisation floor and matches both the offline and
+the legacy-route figures, or it loses lock and the estimate is worth nothing.
+
+This is the part that matters for the earlier study. The assumed error model is
+Gaussian noise about the true pose: every one of its drives lands under 0.25 m,
+because it has no failure branch at all. It is not merely optimistic in
+magnitude, it is the wrong shape. It describes the locked case and nothing else,
+and on these routes the locked case is a minority of drives.
+
+Acceptance rate also varies sharply by route, from 53% on one mined window down
+to 10% on another, and pose error tracks it: 0.101 m against 2.147 m.
+
+## What this does not establish
+
+Causation is not separated. A drive that fails for planner reasons, colliding
+early or turning hard against a wall, presents degraded geometry to
+registration, so losing lock may be a consequence of a failing drive rather than
+its cause. Exact-pose planning completes only 42% on these mined routes, so they
+break planners independently of localisation. Separating the two needs
+registration measured along a trajectory that is held fixed regardless of what
+the estimate says, which this benchmark does not do.
 
 ## Registration limits worth stating
 

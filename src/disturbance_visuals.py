@@ -345,68 +345,74 @@ def slide_executor_attempts():
 
 
 def slide_localisation():
-    """Measured registration error against the error model that was assumed."""
+    """Per-drive pose error: the model we assumed against what we measured.
+
+    Plotted as one dot per drive rather than a median and a range, because the
+    finding is the shape of the distribution, not its centre.
+    """
     path = ROOT / "results/closed_loop/trials.csv"
     if not path.exists():
         return
     rows = list(csv.DictReader(path.open(newline="")))
 
-    order = ["exact", "synthetic noise_mid", "synthetic noise_high",
+    order = ["synthetic noise_mid", "synthetic noise_high",
              "closed-loop ICP", "dead reckoning"]
     label = {
-        "exact": "Exact pose\n(what Oct assumed)",
         "synthetic noise_mid": "Assumed\n0.12 m / 3\u00b0",
         "synthetic noise_high": "Assumed\n0.20 m / 5\u00b0",
         "closed-loop ICP": "Measured\nclosed-loop ICP",
         "dead reckoning": "Measured\nodometry only",
     }
     colour = {
-        "exact": "#9aa3a0",
         "synthetic noise_mid": OCHRE,
         "synthetic noise_high": OCHRE,
         "closed-loop ICP": TEAL,
         "dead reckoning": RED,
     }
 
-    present, medians, spreads = [], [], []
+    present, series = [], []
     for mode in order:
         values = [float(r["median_pose_error_m"]) for r in rows
-                  if r["mode"] == mode and r.get("median_pose_error_m")]
-        if not values:
-            continue
-        present.append(mode)
-        medians.append(float(np.median(values)))
-        spreads.append((float(np.percentile(values, 10)),
-                        float(np.percentile(values, 90))))
+                  if r["mode"] == mode and r.get("median_pose_error_m")
+                  not in (None, "")]
+        if values:
+            present.append(mode)
+            series.append(values)
 
-    fig, ax = _figure(10.4, 4.9)
-    for index, mode in enumerate(present):
-        low, high = spreads[index]
-        ax.plot([low, high], [index, index], color=colour[mode], lw=2.2,
-                alpha=.32, solid_capstyle="round", zorder=2)
-        ax.scatter([medians[index]], [index], s=132, color=colour[mode],
-                   edgecolor=SURFACE, linewidth=1.6, zorder=4)
-        ax.text(high + .02, index, f"{medians[index]:.3f} m", va="center",
-                fontsize=9.4, color=INK,
-                weight="bold" if mode == "closed-loop ICP" else "normal")
+    fig, ax = _figure(9.6, 4.6)
+    rng = np.random.default_rng(0)
+    for index, (mode, values) in enumerate(zip(present, series)):
+        jitter = rng.uniform(-0.15, 0.15, len(values))
+        ax.scatter(np.clip(values, 0.02, None), index + jitter, s=44,
+                   color=colour[mode], alpha=.62, edgecolor="none", zorder=3)
+        ax.scatter([float(np.median(values))], [index], s=150, marker="|",
+                   color=INK, linewidth=2.2, zorder=5)
+        locked = 100 * float(np.mean(np.array(values) < 0.25))
+        ax.text(1.02, 1 - (index + 0.5) / len(present),
+                f"{locked:.0f}% under 0.25 m", transform=ax.transAxes,
+                va="center", ha="left", fontsize=8.8, color=INK)
 
+    ax.axvline(0.25, color=MUTED, lw=1, ls=(0, (4, 3)), zorder=1)
+    ax.set_xscale("log")
+    ax.set_xlim(0.04, 12)
+    ax.set_xticks([0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10])
+    ax.get_xaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
     ax.set_yticks(range(len(present)))
     ax.set_yticklabels([label[m] for m in present], fontsize=9)
     ax.invert_yaxis()
     ax.xaxis.grid(True, color=GRID, lw=.7)
     ax.yaxis.grid(False)
-    ax.set_xlim(left=0)
-    ax.set_xlabel("Pose estimate error  (m)   \u00b7   dot = median drive, bar = 10th to 90th percentile",
+    ax.set_xlabel("Pose estimate error per drive  (m, log scale)   \u00b7   one dot per drive, bar = median",
                   color=INK, fontsize=9.6)
-    ax.set_title("The error we assumed, against the error registration actually produces",
+    ax.set_title("Real registration does not jitter around the truth. It holds lock or loses it.",
                  color=INK, fontsize=12.5, weight="bold", loc="left", pad=12)
-    fig.text(.008, -.03,
-             "Registration runs inside the drive: the rover propagates its pose from encoder readings and "
-             "corrects it twice a second against the map stored during the teach pass. The offline "
-             "validation reported 0.149 m median over 68 held-out registrations, so the closed-loop figure "
-             "is consistent with it. The laser is simulated and omits beam divergence, mixed pixels and "
-             "incidence-angle dropout, so a real outdoor lidar would register worse.",
-             fontsize=8.3, color=MUTED, ha="left")
+    fig.text(.008, -.30,
+             "Mined Freiburg routes, 44 closed-loop drives. Registration either holds about 0.10 m or fails past 1 m,\n"
+             "with little between: 39% of drives land under 0.25 m and 48% past 1 m. Drives keeping registration lock\n"
+             "above a 40% acceptance rate hold 0.106 m; the rest sit at 1.564 m. The assumed model has no such failure\n"
+             "branch, so it describes only the locked case. Causation is not separated here: a drive failing for planner\n"
+             "reasons also presents degraded geometry to registration, and exact-pose planning completes only 42% here.",
+             fontsize=8.2, color=MUTED, ha="left", linespacing=1.5)
     fig.savefig(OUT / "slide_localisation.png", dpi=190,
                 facecolor=SURFACE, bbox_inches="tight")
     plt.close(fig)
