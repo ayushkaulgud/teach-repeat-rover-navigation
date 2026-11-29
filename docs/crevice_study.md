@@ -160,6 +160,31 @@ figure from 60 and the two agree inside the interval.
 The generator is deliberately left neutral: how often the planner chooses wrong
 is the result, so arranging for it would be arranging the answer.
 
+### Would a better sensor make this moot?
+
+The obvious objection. The same 60 layouts driven at three horizons:
+
+| sensing horizon | took the pocket | median | p90 |
+| --- | --- | --- | --- |
+| 3 m | 30/60, 50%, CI 38-62 | 1.16x | 2.33x |
+| 5 m | 36/60, 60%, CI 47-71 | 1.40x | 1.84x |
+| 8 m | 26/56, 46%, CI 34-59 | 1.16x | 1.45x |
+
+**Seeing further does not stop the planner choosing wrong.** The rate is flat
+across a horizon that nearly triples, and the three intervals overlap. What
+falls is the price of being wrong: the 90th percentile detour drops from 2.33x
+to 1.45x, because the rover discovers its mistake earlier and backs out sooner.
+
+That is worth stating precisely, because it says what kind of error this is.
+Taking the pocket is a decision error, not a perception error. What the rover
+needs at the moment it commits is not a longer range but the knowledge that
+this neck does not lead anywhere, and that knowledge is not in the scan from
+where it is standing at any of these ranges. It is in the demonstration.
+
+Four of the sixty drives failed outright at the 8 m horizon and none did at
+3 m, which is a small number on a sample of sixty and is not read here as a
+finding.
+
 ## 7. On a hazard with a choice, the frame is what carries the intent
 
 Six synthetic demonstrations were made on branching fissures by taking the

@@ -243,6 +243,14 @@ def figure_branching(path: Path) -> None:
     with path.open() as handle:
         for row in csv.DictReader(handle):
             rows.append({k: float(v) for k, v in row.items()})
+    # The study may drive each layout at several horizons, which puts more than
+    # one row per layout in the file. This figure is about one horizon, so it
+    # takes the shortest, the condition the rest of the study reports.
+    shortest_label = "3 m"
+    if rows and "horizon_m" in rows[0]:
+        shortest = min(r["horizon_m"] for r in rows)
+        shortest_label = f"{shortest:g} m"
+        rows = [r for r in rows if r["horizon_m"] == shortest]
     both = [r for r in rows if r["alone_success"] and r["guided_success"]]
     both.sort(key=lambda r: r["alone_ratio"])
     rank = np.arange(1, len(both) + 1)
@@ -281,8 +289,8 @@ def figure_branching(path: Path) -> None:
     ax.legend(frameon=False, fontsize=8.5, labelcolor=INK, loc="upper left")
     fig.suptitle("Half the time the planner walks into the dead end",
                  x=0.012, ha="left", color=INK, fontsize=13, fontweight="bold")
-    ax.set_title("Branching fissures, 3 m sensing horizon. Both reached the "
-                 "goal on every layout; this is what it cost them.",
+    ax.set_title(f"Branching fissures, {shortest_label} sensing horizon. Both "
+                 "reached the goal on every layout; this is what it cost them.",
                  loc="left", color=MUTED, fontsize=9.5, pad=10)
     fig.subplots_adjust(right=0.88, top=0.84)
     fig.savefig(OUT / "slide_crevice_branching.png", dpi=200, facecolor=SURFACE)
