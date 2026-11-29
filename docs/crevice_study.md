@@ -277,7 +277,38 @@ size as the drift it was meant to cancel. No improvement.
 So under pose uncertainty the answer is not a better frame, it is keeping a
 planner in the loop that can see. The planner's own map is self-consistent
 with its drifted belief, which is exactly why guidance survives drift where
-open-loop replay does not.
+open-loop replay does not. Over 600 drives on the eight crack demonstrations:
+
+Crossed the crack without touching it, by drift in metres per root metre:
+
+| method | 0 | 0.04 | 0.08 | 0.12 | 0.20 |
+| --- | --- | --- | --- | --- | --- |
+| local A*, nothing stored | 100% | 98% | 83% | 60% | 23% |
+| guided, world frame | 100% | 98% | 100% | 92% | **54%** |
+| guided, re-anchored to the crack | 100% | 100% | 100% | 90% | 44% |
+
+Collided with the crack:
+
+| method | 0 | 0.04 | 0.08 | 0.12 | 0.20 |
+| --- | --- | --- | --- | --- | --- |
+| local A*, nothing stored | 0% | 0% | 2% | 12% | 44% |
+| guided, world frame | 0% | 0% | 0% | **0%** | 29% |
+| guided, re-anchored to the crack | 0% | 0% | 0% | 2% | 40% |
+
+Guidance is worth more as the rover's position gets worse, not less. At 0.12 it
+takes safe crossings from 60 to 92 percent and collisions from 12 to zero; at
+0.20 it more than doubles safe crossings. The stored manoeuvre is supplying the
+thing drift destroys, which is a decision about where to cross, while the
+planner's live map supplies the clearance.
+
+Re-anchoring remains no better than the world frame and is slightly worse at
+the largest drift, 44% against 54%, which is the same null as everywhere else
+in this section.
+
+Arrival at the goal collapses for every method, 100% down to 4% at 0.20,
+because a rover that does not know where it is also does not know where the
+goal is. No stored manoeuvre addresses that, which is why it is reported
+separately rather than folded into one success number.
 
 Two mechanisms were proposed before the forced-offset test settled this, and
 both were wrong. One of them, that the scan sees the crack's near face rather

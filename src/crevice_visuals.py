@@ -297,6 +297,49 @@ def figure_branching(path: Path) -> None:
     plt.close(fig)
 
 
+def figure_localisation(path: Path) -> None:
+    """Safe crossings against pose drift, which is where guidance earns most."""
+    rows = []
+    with path.open() as handle:
+        for row in csv.DictReader(handle):
+            rows.append(dict(method=row["method"], sigma=float(row["sigma"]),
+                             crossed=int(row["crossed"]),
+                             collided=int(row["collided"])))
+    sigmas = sorted({r["sigma"] for r in rows})
+    series = (("local_astar", TEAL, "Local A*, nothing stored"),
+              ("guided_world", OCHRE, "Guided by the stored manoeuvre"),
+              ("guided_reanchored", INDIGO, "Guided, re-anchored to the crack"))
+
+    fig, axes = plt.subplots(1, 2, figsize=(10.4, 4.6))
+    for ax, key, title in ((axes[0], "crossed", "Crossed the crack safely"),
+                           (axes[1], "collided", "Collided with the crack")):
+        style(ax)
+        for method, colour, label in series:
+            ys = [100 * np.mean([r[key] for r in rows if r["method"] == method
+                                 and r["sigma"] == s]) for s in sigmas]
+            ax.plot(sigmas, ys, color=colour, linewidth=2.0, marker="o",
+                    markersize=5.5, markeredgecolor=SURFACE,
+                    markeredgewidth=1.6, label=label, zorder=3)
+        ax.set_title(title, loc="left", color=INK, fontsize=10.5,
+                     fontweight="bold", pad=8)
+        ax.set_xlabel("Pose drift (m per root metre driven)", color=MUTED,
+                      fontsize=9)
+        ax.set_ylim(-4, 104)
+    axes[0].set_ylabel("Drives (%)", color=MUTED, fontsize=9.5)
+    axes[0].legend(frameon=False, fontsize=8.5, labelcolor=INK,
+                   loc="lower left")
+    fig.suptitle("A stored manoeuvre is worth more as the rover's position "
+                 "gets worse", x=0.012, ha="left", color=INK, fontsize=13,
+                 fontweight="bold")
+    fig.text(0.012, 0.90, "Re-anchoring to the observed crack does not beat "
+             "the world frame: the error that matters is along the crack, and "
+             "a crack line cannot resolve it.", color=MUTED, fontsize=9)
+    fig.subplots_adjust(top=0.80, bottom=0.14, wspace=0.18)
+    fig.savefig(OUT / "slide_crevice_localisation.png", dpi=200,
+                facecolor=SURFACE)
+    plt.close(fig)
+
+
 def figure_paths(demos_path: str) -> None:
     demos = load_demonstrations(demos_path)
     cracks = [d for d in demos if all(c.has_neck for c in d.layout.crevices)]
@@ -388,6 +431,10 @@ def main() -> int:
         print(f"wrote two figures from {len(rows)} trials")
     else:
         print(f"no sweep results at {csv_path}; skipping figures 1 and 2")
+    localisation = OUT / "localisation.csv"
+    if localisation.exists():
+        figure_localisation(localisation)
+        print("wrote the localisation figure")
     branching = OUT / "branching.csv"
     if branching.exists():
         figure_branching(branching)
