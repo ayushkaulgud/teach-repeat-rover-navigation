@@ -1,155 +1,202 @@
 # Re-using a human crevice manoeuvre
 
-## The premise, and whether it holds
+A rover driving itself meets a hazard its autonomy cannot handle. A human
+teleoperates it through. The next time it meets something similar, it should
+re-use what the human did instead of calling for another human.
 
-The study rests on a claim that had never been measured: that a rover meets a
-hazard its own autonomy cannot handle, so a human is called in, and the
-manoeuvre they drive is worth storing.
+Every clause of that sentence turned out to be a claim worth measuring, and
+three of them failed. What follows is in the order the measurements happened,
+because the order is the argument.
 
-On the hazards recorded so far, the claim is false.
+## 1. Is a demonstration ever needed?
 
-A local planner that sees only 3 m ahead reached the goal in **300 of 300
-trials** across all five demonstrated layouts, five lateral start offsets and
-three heading offsets each, at 0.91 to 1.15 times the distance of a planner
-handed the entire map. Seeing further changed nothing because there was nothing
-to discover.
+A local planner seeing 3 m ahead reached the goal in **300 of 300 trials**
+across five demonstrated layouts, five lateral start offsets and three heading
+offsets each, at 0.91 to 1.15 times the distance of a planner handed the whole
+map. Seeing 20 m ahead changed nothing, because there was nothing to discover.
 
-The reason is geometric rather than incidental. A straight slit with free ends
-is a convex obstacle, and a convex obstacle can always be rounded: there is no
-local minimum for a limited-horizon planner to fall into. No human was ever
-needed, so nothing was worth storing, and a method comparison on these layouts
-would have put every method near 100% and separated nothing — the same tie the
-earlier Freiburg disturbance study ran into, for the same underlying reason.
+A straight slit with free ends is convex, and a convex obstacle can always be
+rounded. There is no local minimum to trap a limited-horizon planner. No human
+was needed on any of these layouts, so nothing on them was worth storing.
 
-This is reported first because it is the result that reshaped the study.
+A method comparison here would have put every method near 100% and separated
+nothing.
 
-## What the same run did show
+## 2. Does the human at least do something different?
 
-The human and the planner do not agree about which way to go around.
-
-| Demonstration | Human | Planner | Agree |
-| --- | --- | --- | --- |
-| 1 | R, L | R, R | 1/2 |
-| 2 | L, L, L | R, R, R | 0/3 |
-| 3 | L, L | R, L | 1/2 |
-| 4 | R, L | R, L | 2/2 |
-| 5 | R | R | 1/1 |
-
-Five of ten. The planner also drives closer to the hazard than the human did:
-0.13 m median clearance against 0.13 to 0.73 m.
+Yes, and this is what kept the study alive. Comparing which end of each crevice
+the human rounded against which end the planner chose: **five of ten agree.**
+The planner also drives closer to the hazard, 0.13 m median clearance against
+the human's 0.13 to 0.73 m.
 
 So the demonstration carries a choice the map does not justify. If that choice
-encodes something the sensor cannot see — loose regolith on one flank, a slope
-limit, a comms line of sight — then a planner that reaches the goal around the
-other end has not done the task, however good its success rate looks.
+encodes something the sensor cannot see, a planner that reaches the goal around
+the other end has not done the task however good its success rate looks.
 
-## A hazard that autonomy cannot simply round
+## 3. A hazard that cannot be rounded
 
-A crack that runs past both walls cannot be rounded, only crossed at its neck.
-Finding that neck is a search whose cost scales with the crack's length rather
-than with the sensing horizon, which is the property free-ended slits lack.
+A crack running past both walls can only be crossed at its neck. Finding that
+neck is a search whose cost scales with the crack's length rather than with the
+sensing horizon.
 
-Measured on necked cracks, 2.4 m neck, three start offsets, travel budget four
-times the straight-line distance:
+| Layout, 3 m horizon | Optimistic | Conservative |
+| --- | --- | --- |
+| one crack, neck at 25% | 3/3 at 1.89x | 3/3 at 1.56x |
+| one crack, neck at 70% | 3/3 at 1.23x | 3/3 at 1.32x |
+| one tilted crack, neck at 25% | 3/3 at 1.93x | 1/3 |
+| two cracks, necks 25% / 70% | 3/3 at 1.50x | 1/3 |
+| **two cracks, both necks at 22%** | **0/3** | **0/3** |
 
-| Layout | Horizon | Optimistic | Conservative |
-| --- | --- | --- | --- |
-| one crack, neck at 25% | 3 m | 3/3 at 1.89x | 3/3 at 1.56x |
-| one crack, neck at 70% | 3 m | 3/3 at 1.23x | 3/3 at 1.32x |
-| one tilted crack, neck at 25% | 3 m | 3/3 at 1.93x | 1/3 |
-| two cracks, necks 25% / 70% | 3 m | 3/3 at 1.50x | 1/3 |
-| **two cracks, both necks at 22%** | **3 m** | **0/3** | **0/3** |
-| two cracks, both necks at 22% | 5 m | 0/3 | 1/3 |
+Mostly a cost curve rather than a cliff: autonomy arrives, paying 1.2 to 1.9
+times the distance. Distance is energy and sols, so a repeated 1.9x is a real
+cost. The last row is the cliff, and it is the only one that survived a
+correction to the planner described in section 7.
 
-Two readings, and both belong in the report.
+## 4. Replaying a stored path blind loses to autonomy
 
-For most of these layouts it is a cost curve rather than a cliff. Autonomy
-still arrives; it pays 1.2 to 1.9 times the distance to do it. On a rover,
-distance is energy and sols, so a repeated 1.9x is a real cost even where it is
-not a failure.
+Eight demonstrations were recorded on necked cracks. Replaying them open-loop
+loses to a local planner on every one.
 
-The last layout is the cliff. Two cracks whose necks sit on the same side
-defeat both frontier assumptions at both horizons, every one of them running
-out of travel budget rather than finding the second neck, while a planner
-holding the whole map crosses in 22.7 m at 0.56 m clearance. Nothing is wrong
-with the layout; the information to solve it simply is not available within the
-sensing horizon. That is the regime a stored manoeuvre exists for, and it is
-the one to record demonstrations on.
+| demo (neck positions) | local A* | waypoint replay | DMP start-goal | DMP crevice frame |
+| --- | --- | --- | --- | --- |
+| 1 (+0.19, -0.01) | 15/15 | 7/15 | 7/15 | 6/15 |
+| 2 (-0.66) | 15/15 | 13/15 | 10/15 | 13/15 |
+| 3 (-0.01, -0.03, -0.08) | 12/15 | 5/15 | 6/15 | 4/15 |
+| 4 (+0.78, +0.52) | 11/15 | 10/15 | 11/15 | 12/15 |
+| 5 (+0.42, +0.12) | 15/15 | 8/15 | 7/15 | 7/15 |
+| 11 (-0.54) | 14/15 | 10/15 | 10/15 | 10/15 |
+| 12 (-0.09, -0.18) | 15/15 | 13/15 | 13/15 | 13/15 |
+| 13 (-0.07, -0.14) | 15/15 | 6/15 | 6/15 | 5/15 |
 
-An earlier version of this table showed outright failure almost everywhere.
-Those numbers came from a planner that gave up when occlusion sealed the goal
-off instead of driving to a frontier to see more. Once it explores properly,
-most of those failures become detours. The weaker claim is the true one.
+The controller is not at fault: tracking error is 0.05 to 0.2 m. The stored
+reference itself ends up inside the crack once the hazard moves. A 2 m neck
+leaves about 0.5 m of margin, and a few degrees of crack rotation turns the
+crossing oblique enough to clip a corner. Frame choice showed nothing because
+everything failed for that one geometric reason.
 
-## Methods under comparison
+The design was wrong, not the result. A stored path replayed open-loop was
+being measured against a planner with a live sensor, which is not what any
+teach-and-repeat system does and asks the demonstration to steer around
+centimetres.
 
-| Method | What it stores |
-| --- | --- |
-| `raw_waypoints` | the demonstrated coordinates, replayed as recorded |
-| `anchored_waypoints` | the same path, rigidly placed at the new start pose |
-| `local_astar` | nothing; plans from what the sensor has seen |
-| `dmp_start_goal` | one DMP in the start-to-goal frame, Hoffmann coupling |
-| `dmp_obstacle_frame` | one DMP per crevice, in that crevice's own frame |
+## 5. The standard obstacle coupling is worse than nothing here
 
-`local_astar` is the control that answers whether the human was needed at all.
-`dmp_obstacle_frame` exists because the Hoffmann coupling is symmetric in the
-obstacle's normal: it pushes away from a crack but holds no opinion about where
-along it to cross. The human's choice is not symmetric.
+Measured on the layouts the demonstrations were drawn on, where a DMP should
+reproduce its own demonstration:
 
-## Metrics
+| | deviation from the human path | drive |
+| --- | --- | --- |
+| DMP, no coupling | 0.10 m | reaches the goal |
+| DMP + Hoffmann coupling | 2.62 m | collides |
+| DMP in crevice frame, no coupling | 0.10 m | reaches the goal |
+| DMP in crevice frame + coupling | 1.60 m | collides |
 
-**Crossing offset.** Where the path crossed each crevice, in that crevice's own
-frame, as a fraction of half-length. On a necked crack this is the entire task.
-On a free-ended slit its sign is the side the human chose.
+The fit is fine. Hoffmann's velocity-dependent steering turns away from
+whatever it approaches, which is what rounding an obstacle requires and the
+opposite of what threading a gap requires: inside a neck it is pushed off both
+cut faces and shoved out along the crack. On a hazard that must be crossed
+rather than rounded, the coupling term everyone cites is not a refinement, it
+is harmful. It is reported as its own arm rather than folded into every DMP,
+which would have charged this to the DMP.
 
-**Configuration distance.** How far a test layout sits from the demonstrated
-one, combining start pose, crevice position, length and angle in metres. A
-method that holds up as this grows is the only kind worth storing.
+## 6. Guiding a planner that can still see
 
-**Minimum clearance** and **distance driven against a planner with the full
-map**, which bounds what any method could have achieved on that layout.
+A stored path now contributes a cost penalty for straying from it, inside the
+same local planner. It can never make a blocked cell passable, so it cannot
+lead the rover into a crack. Where the map offers several ways through, the
+planner prefers the one demonstrated. Sensing handles the centimetres; the
+demonstration carries which way.
 
-## Defects found and fixed
+On the single-neck demonstrations this changed nothing at all, and that is the
+finding: guided and unguided matched on success and on where they crossed, to
+three decimals. **A crack with one neck poses no question.** There is one way
+through, a planner that can see finds it, and a demonstration can only matter
+where a choice exists.
 
-Each of these made a baseline look worse than it is, which is the direction of
-error that flatters the thing being proposed.
+So the hazard changed again. A branching fissure is one crack with two necks
+and, behind one of them, a pocket closed by a branch along the top and another
+down its side. From below the crack both necks look equally good.
+
+On ten layouts produced by the generator without tuning, 3 m horizon:
+
+| | local A* alone | guided through the correct neck |
+| --- | --- | --- |
+| 3 of 10 layouts | 1.6 to 2.2x the feasible distance | 0.98x |
+| 7 of 10 layouts | 0.93 to 1.00x | unchanged |
+
+The planner takes the pocket about a third of the time, and when it does, being
+shown which neck roughly halves the distance driven. On the rest the
+demonstration is dead weight. The generator is deliberately left neutral: how
+often the planner chooses wrong is the result, so arranging for it would be
+arranging the answer.
+
+## 7. Defects found, and what each one cost
+
+Each made a baseline look worse than it is, which is the direction of error
+that flatters whatever is being proposed.
 
 **A necked crack modelled as a notch subtracted from one rectangle** gives a
 signed distance that is wrong at the reflex corner where the cut meets the slit
 face. A* routed through that corner and reported 0.03 m of clearance it did not
-have. Two exact rectangles replace the subtraction, in the recorder as well, so
-the geometry drawn is the geometry scored.
+have. Two exact rectangles replace the subtraction, in the recorder too, so the
+geometry drawn is the geometry scored.
 
-**The local planner tunnelled through thin obstacles.** Space behind a return
-was unknown, unknown was free, and the inflated footprint of the near face did
-not reach the far side of a 0.7 m slit. Marking that space occupied fixed it
-and introduced something worse: one scan condemned the whole far field, so a
-20 m sensor solved nothing while a 3 m sensor solved everything. The occlusion
-band is now bounded at 1 m, and a test fails if a longer horizon ever loses a
-solved case.
+**The local planner tunnelled through thin obstacles**, because space behind a
+return was unknown and unknown was free. Marking it occupied fixed that and
+introduced something worse: one scan condemned the whole far field, so a 20 m
+sensor solved nothing while a 3 m sensor solved everything. The occlusion band
+is bounded at 1 m, and a test fails if a longer horizon ever loses a solved
+case again.
 
 **The planner gave up instead of exploring** when occlusion sealed the goal off
-from where it stood. It now drives to a frontier first and fails only when no
-frontier remains. This is what turned most of the apparent outright failures
-above into detours.
+from where it stood. It now drives to a frontier first. This turned most of the
+apparent outright failures in section 3 into detours, and the table there is
+the corrected one.
 
-## What this does not establish
+**The frontier search cost up to forty A\* passes per replan**, making one hard
+drive take a minute. One connected-component pass replaces it, six times faster
+with the same outcomes.
+
+**The sweep wrote its CSV only at the end.** It now checkpoints after every
+demonstration, which is the failure that already cost an hour of completed work
+earlier in this project.
+
+## 8. What this does not establish
 
 The world is planar, the rover is a disk, and the demonstrations are mouse
 drags rather than driven trajectories, so nothing here speaks to wheel slip,
 tip-over limits, or the difference between a path and a drivable path.
 
-Localisation is exact. The earlier closed-loop ICP work measured what pose
-error actually looks like under registration, and none of that is wired in
-here yet; adding it can only make transfer harder.
+Localisation is exact. The closed-loop ICP work measured what pose error
+actually looks like under registration and none of it is wired in here; adding
+it can only make transfer harder.
 
-The hazard family is one shape with a few parameters. A method tuned to
-rectangular slits with a rectangular neck is not thereby a method for crevices.
+Recognising that a new hazard resembles a stored one is assumed, not solved.
+Every trial is told which demonstration applies.
+
+The hazard family is rectangular slits with rectangular necks. A method that
+works on those is not thereby a method for crevices.
 
 ## Reproducing
 
 ```bash
-python src/crevice_autonomy_probe.py     # is a demonstration ever needed
-python src/crevice_trap_probe.py         # on necked cracks, is it needed there
-python src/crevice_transfer_study.py     # the five-method sweep
+python src/crevice_autonomy_probe.py      # is a demonstration ever needed
+python src/crevice_trap_probe.py          # on necked cracks, is it needed there
+python src/crevice_transfer_study.py --only-necked   # nine arms, blind and guided
+python src/crevice_branching_study.py     # how often the planner takes the pocket
+python src/crevice_summary.py             # the tables above
+python src/crevice_visuals.py             # the figures
 ```
+
+## References
+
+1. A. J. Ijspeert, J. Nakanishi, H. Hoffmann, P. Pastor and S. Schaal,
+   "Dynamical movement primitives: learning attractor models for motor
+   behaviors," *Neural Computation*, vol. 25, no. 2, pp. 328-373, 2013.
+2. H. Hoffmann, P. Pastor, D.-H. Park and S. Schaal, "Biologically-inspired
+   dynamical systems for movement generation: automatic real-time goal
+   adaptation and obstacle avoidance," *IEEE ICRA*, pp. 2587-2592, 2009.
+3. P. Furgale and T. D. Barfoot, "Visual teach and repeat for long-range rover
+   autonomy," *Journal of Field Robotics*, vol. 27, no. 5, pp. 534-560, 2010.
+4. P. J. Besl and N. D. McKay, "A method for registration of 3-D shapes,"
+   *IEEE TPAMI*, vol. 14, no. 2, pp. 239-256, 1992.
