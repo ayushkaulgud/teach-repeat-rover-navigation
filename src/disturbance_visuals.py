@@ -75,6 +75,16 @@ def _figure(width, height):
     return fig, ax
 
 
+def _wrap(method):
+    """Two-line axis label so the four method names do not collide."""
+    return {
+        "Direct waypoints": "Direct\nwaypoints",
+        "Local A*": "Local A*",
+        "Online DMP": "Online\nDMP",
+        "Online obstacle-aware DMP": "Online DMP\n+ obstacles",
+    }.get(method, method)
+
+
 def _load_trials():
     path = OUT / "trials.csv"
     if not path.exists():
@@ -243,16 +253,14 @@ def slide_shape(rows):
             patch.set_edgecolor(SURFACE)
             patch.set_linewidth(2)
         ax.set_xticks(range(1, len(present) + 1))
-        ax.set_xticklabels([m.replace("Online ", "Online\n").replace(" ", "\n", 1)
-                            if len(m) > 16 else m for m in present], fontsize=8.4)
+        ax.set_xticklabels(
+            [f"{_wrap(m)}\nn={len(data[m])}" for m in present], fontsize=8.4)
         ax.set_ylabel(unit, color=INK, fontsize=9.6)
-        ax.set_title(title, color=INK, fontsize=11, loc="left", pad=8)
-        for index, method in enumerate(present, start=1):
-            ax.text(index, ax.get_ylim()[1], f"n={len(data[method])}",
-                    ha="center", va="bottom", fontsize=7.6, color=MUTED)
+        ax.set_title(title, color=INK, fontsize=11, loc="left", pad=10)
 
     fig.suptitle("Does the repeat pass still look like the taught route?",
-                 color=INK, fontsize=12.5, weight="bold", x=.008, ha="left")
+                 color=INK, fontsize=12.5, weight="bold", x=.008, ha="left",
+                 y=1.04)
     fig.text(.008, -.035,
              "Completed drives only, pooled across mined routes and disturbance levels. "
              "Deviation is the distance from the driven trace to the nearest point of the taught "
