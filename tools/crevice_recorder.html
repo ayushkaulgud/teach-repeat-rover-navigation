@@ -241,6 +241,7 @@
   var seed = 7;
   var demos = [];
   var drag = null;          // {points: [{x,y,t}], crossed: bool, minClear: number}
+  var active = false;       // pointer is down right now, so moves extend the drag
   var layout = null;
 
   function rand(s) { var x = Math.sin(s) * 10000; return x - Math.floor(x); }
@@ -413,6 +414,7 @@
     var p = toWorld(ev);
     drag = { points: [{ x: p.x, y: p.y, t: performance.now() }], crossed: false, minClear: clearanceAt(p.x, p.y) };
     if (drag.minClear < 0) drag.crossed = true;
+    active = true;
     canvas.setPointerCapture(ev.pointerId);
     draw(); stats();
   }
@@ -420,7 +422,10 @@
   function move(ev) {
     var p = toWorld(ev);
     document.getElementById("pos").textContent = p.x.toFixed(1) + ", " + p.y.toFixed(1);
-    if (!drag) return;
+    // Only extend while the pointer is held. A finished drag stays on screen so
+    // it can be saved, and without this check every later mouse move appended
+    // to it, so releasing at F and moving back toward S kept drawing.
+    if (!drag || !active) return;
     var last = drag.points[drag.points.length - 1];
     if (Math.hypot(p.x - last.x, p.y - last.y) < 0.04) return;
     drag.points.push({ x: p.x, y: p.y, t: performance.now() });
@@ -432,6 +437,7 @@
 
   function end(ev) {
     if (!drag) return;
+    active = false;
     try { canvas.releasePointerCapture(ev.pointerId); } catch (e) {}
     draw(); stats();
   }
@@ -473,11 +479,11 @@
       min_clearance_m: drag.minClear,
       sides: sidesOf(pts)
     });
-    drag = null;
+    drag = null; active = false;
     renderList(); draw(); stats(); persist();
   });
 
-  document.getElementById("undo").addEventListener("click", function () { drag = null; draw(); stats(); });
+  document.getElementById("undo").addEventListener("click", function () { drag = null; active = false; draw(); stats(); });
   document.getElementById("clearAll").addEventListener("click", function () { demos = []; renderList(); draw(); persist(); });
 
   // ---- export -------------------------------------------------------------
@@ -526,7 +532,7 @@
     out.starth.textContent = ui.starth.value + "°";
   }
   function refresh() {
-    syncLabels(); layout = buildLayout(); drag = null; draw(); stats();
+    syncLabels(); layout = buildLayout(); drag = null; active = false; draw(); stats();
   }
   Object.keys(ui).forEach(function (k) { ui[k].addEventListener("input", refresh); });
   document.getElementById("shuffle").addEventListener("click", function () { seed = Math.random() * 1000; refresh(); });
