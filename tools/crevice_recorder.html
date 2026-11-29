@@ -293,20 +293,32 @@
     return best;
   }
 
-  // Which side of each crevice the path passed, in the crevice's own frame.
-  // This is the choice a repulsive avoidance term cannot represent.
+  // Which END of each crevice the path rounded, in that crevice's own frame.
+  // This is the choice a repulsive avoidance term cannot represent: a field
+  // pushes away from whatever it approaches and cannot encode that the human
+  // chose one end for a reason the sensor does not see.
+  //
+  // The axis matters. An earlier version measured which side of the slit's long
+  // axis the path sat on, which for a long horizontal crevice is above versus
+  // below. The rover cannot cross the slit at all, so that was never the choice
+  // being made. What it chooses is which tip to go around, so the side is read
+  // where the path crosses the slit's centreline, from the sign of the
+  // along-slit coordinate there.
   function sidesOf(points) {
     return layout.crevices.map(function (c) {
-      var sum = 0, weight = 0;
-      points.forEach(function (p) {
-        var dx = p.x - c.cx, dy = p.y - c.cy;
-        var ca = Math.cos(-c.angle), sa = Math.sin(-c.angle);
-        var ly = dx * sa + dy * ca;
-        var d = Math.hypot(dx, dy);
-        var w = 1 / (1 + d * d);     // weight by proximity to that crevice
-        sum += w * Math.sign(ly); weight += w;
-      });
-      return weight > 0 && sum / weight < 0 ? -1 : 1;
+      var ca = Math.cos(-c.angle), sa = Math.sin(-c.angle);
+      var prev = null;
+      for (var i = 0; i < points.length; i++) {
+        var dx = points[i].x - c.cx, dy = points[i].y - c.cy;
+        var cur = { lx: dx * ca - dy * sa, ly: dx * sa + dy * ca };
+        if (prev && prev.ly !== 0 && Math.sign(cur.ly) !== Math.sign(prev.ly)) {
+          var f = Math.abs(prev.ly) / (Math.abs(prev.ly) + Math.abs(cur.ly) || 1);
+          var lx = prev.lx + f * (cur.lx - prev.lx);
+          return lx < 0 ? -1 : 1;
+        }
+        prev = cur;
+      }
+      return 0;   // the path never crossed this crevice's centreline
     });
   }
 
@@ -454,7 +466,7 @@
     document.getElementById("emptyNote").hidden = demos.length > 0;
     demos.forEach(function (d, i) {
       var li = document.createElement("li");
-      var sideText = d.sides.map(function (s) { return s < 0 ? "L" : "R"; }).join("");
+      var sideText = d.sides.map(function (s) { return s === 0 ? "·" : (s < 0 ? "L" : "R"); }).join("");
       li.innerHTML = '<span class="tag">#' + (i + 1) + '</span>' +
         '<span>' + d.length_m.toFixed(1) + ' m &middot; ' + d.duration_s.toFixed(1) + ' s &middot; ' +
         d.points.length + ' pts &middot; clr ' + d.min_clearance_m.toFixed(2) + ' &middot; side ' + sideText + '</span>';
@@ -492,7 +504,7 @@
       format: "crevice-demos/1",
       recorded_utc: new Date().toISOString(),
       world: { width_m: W, height_m: H, rover_radius_m: ROVER_R },
-      note: "Each demo carries the layout it was drawn on. t is seconds from the start of the drag. sides is the passing side per crevice in that crevice's own frame, -1 left, +1 right.",
+      note: "Each demo carries the layout it was drawn on. t is seconds from the start of the drag. sides gives which end of each crevice the path rounded, read where the path crosses that crevice's centreline: -1 the negative-x tip, +1 the positive-x tip, 0 if it never crossed.",
       demos: demos
     }, null, 1);
   }
