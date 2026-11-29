@@ -344,10 +344,79 @@ def slide_executor_attempts():
     plt.close(fig)
 
 
+def slide_localisation():
+    """Measured registration error against the error model that was assumed."""
+    path = ROOT / "results/closed_loop/trials.csv"
+    if not path.exists():
+        return
+    rows = list(csv.DictReader(path.open(newline="")))
+
+    order = ["exact", "synthetic noise_mid", "synthetic noise_high",
+             "closed-loop ICP", "dead reckoning"]
+    label = {
+        "exact": "Exact pose\n(what Oct assumed)",
+        "synthetic noise_mid": "Assumed\n0.12 m / 3\u00b0",
+        "synthetic noise_high": "Assumed\n0.20 m / 5\u00b0",
+        "closed-loop ICP": "Measured\nclosed-loop ICP",
+        "dead reckoning": "Measured\nodometry only",
+    }
+    colour = {
+        "exact": "#9aa3a0",
+        "synthetic noise_mid": OCHRE,
+        "synthetic noise_high": OCHRE,
+        "closed-loop ICP": TEAL,
+        "dead reckoning": RED,
+    }
+
+    present, medians, spreads = [], [], []
+    for mode in order:
+        values = [float(r["median_pose_error_m"]) for r in rows
+                  if r["mode"] == mode and r.get("median_pose_error_m")]
+        if not values:
+            continue
+        present.append(mode)
+        medians.append(float(np.median(values)))
+        spreads.append((float(np.percentile(values, 10)),
+                        float(np.percentile(values, 90))))
+
+    fig, ax = _figure(10.4, 4.9)
+    for index, mode in enumerate(present):
+        low, high = spreads[index]
+        ax.plot([low, high], [index, index], color=colour[mode], lw=2.2,
+                alpha=.32, solid_capstyle="round", zorder=2)
+        ax.scatter([medians[index]], [index], s=132, color=colour[mode],
+                   edgecolor=SURFACE, linewidth=1.6, zorder=4)
+        ax.text(high + .02, index, f"{medians[index]:.3f} m", va="center",
+                fontsize=9.4, color=INK,
+                weight="bold" if mode == "closed-loop ICP" else "normal")
+
+    ax.set_yticks(range(len(present)))
+    ax.set_yticklabels([label[m] for m in present], fontsize=9)
+    ax.invert_yaxis()
+    ax.xaxis.grid(True, color=GRID, lw=.7)
+    ax.yaxis.grid(False)
+    ax.set_xlim(left=0)
+    ax.set_xlabel("Pose estimate error  (m)   \u00b7   dot = median drive, bar = 10th to 90th percentile",
+                  color=INK, fontsize=9.6)
+    ax.set_title("The error we assumed, against the error registration actually produces",
+                 color=INK, fontsize=12.5, weight="bold", loc="left", pad=12)
+    fig.text(.008, -.03,
+             "Registration runs inside the drive: the rover propagates its pose from encoder readings and "
+             "corrects it twice a second against the map stored during the teach pass. The offline "
+             "validation reported 0.149 m median over 68 held-out registrations, so the closed-loop figure "
+             "is consistent with it. The laser is simulated and omits beam divergence, mixed pixels and "
+             "incidence-angle dropout, so a real outdoor lidar would register worse.",
+             fontsize=8.3, color=MUTED, ha="left")
+    fig.savefig(OUT / "slide_localisation.png", dpi=190,
+                facecolor=SURFACE, bbox_inches="tight")
+    plt.close(fig)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     slide_route_mining()
     slide_executor_attempts()
+    slide_localisation()
     rows = _load_trials()
     slide_disturbance(rows)
     slide_shape(rows)
