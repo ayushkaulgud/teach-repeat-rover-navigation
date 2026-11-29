@@ -185,7 +185,7 @@
           <label><input type="radio" name="hazard" value="cracks">Wall-to-wall cracks</label>
           <label><input type="radio" name="hazard" value="branching">Branching fissures</label>
         </fieldset>
-        <p class="hint" id="modeNote" style="margin:-2px 0 10px">A slit with free ends is convex, so a planner can always round it: local planning solved 300 of 300 trials on those. A wall-to-wall crack can only be crossed at its neck, but with one neck there is no choice to make, and guiding the planner changed nothing. A branching fissure has two necks, and behind one of them a closed pocket. On 3 of 10 generated layouts the planner picked the pocket and drove 1.6 to 2.2 times further; showing it which neck to take brought that back to 0.98. These are the ones worth recording.</p>
+        <p class="hint" id="modeNote" style="margin:-2px 0 10px">A slit with free ends is convex, so a planner can always round it: local planning solved 300 of 300 trials on those. A wall-to-wall crack can only be crossed at its neck, but with one neck there is no choice to make, and guiding the planner changed nothing. A branching fissure has two necks, and behind one of them a closed pocket. On 60 generated layouts the planner picked the pocket half the time and drove 2.1 times further than it needed to; showing it which neck to take brought that back to 0.98. These are the ones worth recording.</p>
         <div class="row"><label for="ncrev">Crevices</label><output id="ncrevOut">2</output>
           <input type="range" id="ncrev" min="1" max="3" step="1" value="2"></div>
         <div class="row" id="neckRow" hidden><label for="neck" id="neckLabel">Neck position</label><output id="neckOut">25%</output>

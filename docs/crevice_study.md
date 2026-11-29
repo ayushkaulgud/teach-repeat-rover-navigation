@@ -117,18 +117,28 @@ So the hazard changed again. A branching fissure is one crack with two necks
 and, behind one of them, a pocket closed by a branch along the top and another
 down its side. From below the crack both necks look equally good.
 
-On ten layouts produced by the generator without tuning, 3 m horizon:
+On 60 layouts produced by the generator without tuning, 3 m horizon, guided by
+the route a planner holding the whole map would take:
 
-| | local A* alone | guided through the correct neck |
-| --- | --- | --- |
-| 3 of 10 layouts | 1.6 to 2.2x the feasible distance | 0.98x |
-| 7 of 10 layouts | 0.93 to 1.00x | unchanged |
+| distance driven, against feasible | median | p90 | worst |
+| --- | --- | --- | --- |
+| planner alone | 1.16x | 2.33x | 2.70x |
+| guided | 0.98x | 0.99x | 0.99x |
 
-The planner takes the pocket about a third of the time, and when it does, being
-shown which neck roughly halves the distance driven. On the rest the
-demonstration is dead weight. The generator is deliberately left neutral: how
-often the planner chooses wrong is the result, so arranging for it would be
-arranging the answer.
+**The planner took the pocket on 30 of 60 layouts, 50%, 95% CI 38 to 62.** On
+those, driving fell from 2.10x feasible to 0.98x, a saving of 53%. On the other
+half the planner chose correctly and the demonstration was dead weight.
+
+Both reached the goal on all 60, so this is a cost result and not a success
+result. The travel budget is four times the straight-line distance and the
+worst detour was 2.70x, which fits inside it. A deeper pocket would turn some
+of these into outright failures; that is a knob and it has not been turned.
+
+An earlier run of ten layouts put the rate at 3 of 10. Fifty percent is the
+figure from 60 and the two agree inside the interval.
+
+The generator is deliberately left neutral: how often the planner chooses wrong
+is the result, so arranging for it would be arranging the answer.
 
 ## 7. Defects found, and what each one cost
 
