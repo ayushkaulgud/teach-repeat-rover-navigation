@@ -34,6 +34,21 @@ from crevice_world import (Crevice, Demonstration, Layout, crossing_offsets,
                            load_demonstrations, rounded_ends)
 
 
+def displace_start(layout: Layout, rng: np.random.Generator, *,
+                   lateral_m: float, heading_deg: float) -> Layout:
+    """Move only where the rover starts from, leaving the hazard untouched.
+
+    This is the original question the project was set up to ask: the same
+    crevice, approached from somewhere the human never started. Bundling it
+    into the general perturbation made it unreportable, because one number
+    then covered both the start moving and the hazard moving.
+    """
+    return layout.replace_start(
+        float(layout.start[0] + rng.normal(0.0, lateral_m)),
+        float(layout.start[1]),
+        float(layout.start_heading + np.radians(rng.normal(0.0, heading_deg))))
+
+
 def perturb(layout: Layout, rng: np.random.Generator, *, strength: float,
             neck_jitter: float = 0.04) -> Layout:
     """Move the hazard without changing what kind of hazard it is.
