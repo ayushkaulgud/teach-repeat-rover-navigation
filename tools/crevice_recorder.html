@@ -105,6 +105,10 @@
 
   .row { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; margin-bottom: 9px; }
   .row label { color: var(--muted); font-size: 0.82rem; }
+  .modes { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px 9px; margin: 0 0 10px; }
+  .modes legend { color: var(--muted); font-size: 0.82rem; padding: 0 4px; }
+  .modes label { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; padding: 3px 0; cursor: pointer; }
+  .modes input { accent-color: var(--track); margin: 0; }
   .row output { font-family: var(--font-mono); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
   input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--track); margin: 0; }
   [hidden] { display: none !important; }
@@ -175,8 +179,11 @@
     <div>
       <div class="card">
         <h2>Layout</h2>
-        <div class="row"><label for="mode">Hazard</label><output id="modeOut">free-ended slits</output>
-          <input type="range" id="mode" min="0" max="1" step="1" value="0"></div>
+        <fieldset class="modes">
+          <legend>Hazard</legend>
+          <label><input type="radio" name="hazard" value="slits" checked>Free-ended slits</label>
+          <label><input type="radio" name="hazard" value="cracks">Wall-to-wall cracks</label>
+        </fieldset>
         <p class="hint" id="modeNote" style="margin:-2px 0 10px">A slit with free ends is convex, so a planner can always round it. Measured: local planning solved 300 of 300 trials on those. A crack spanning wall to wall cannot be rounded, only crossed at its neck.</p>
         <div class="row"><label for="ncrev">Crevices</label><output id="ncrevOut">2</output>
           <input type="range" id="ncrev" min="1" max="3" step="1" value="2"></div>
@@ -236,17 +243,21 @@
   var ctx = canvas.getContext("2d");
 
   var ui = {};
-  ["mode","ncrev","neck","neckw","offset","angle","length","gapw","startx","starth"]
+  ["ncrev","neck","neckw","offset","angle","length","gapw","startx","starth"]
     .forEach(function (k) { ui[k] = document.getElementById(k); });
+  var hazardRadios = Array.prototype.slice.call(
+    document.querySelectorAll('input[name="hazard"]'));
   var out = {
-    mode: document.getElementById("modeOut"),
     ncrev: document.getElementById("ncrevOut"), neck: document.getElementById("neckOut"),
     neckw: document.getElementById("neckwOut"), offset: document.getElementById("offsetOut"),
     angle: document.getElementById("angleOut"), length: document.getElementById("lengthOut"),
     gapw: document.getElementById("gapwOut"), startx: document.getElementById("startxOut"),
     starth: document.getElementById("starthOut")
   };
-  function crackMode() { return +ui.mode.value === 1; }
+  function crackMode() {
+    var picked = hazardRadios.filter(function (r) { return r.checked; })[0];
+    return !!picked && picked.value === "cracks";
+  }
 
   var seed = 7;
   var demos = [];
@@ -621,7 +632,6 @@
   // ---- wiring -------------------------------------------------------------
   function syncLabels() {
     var crack = crackMode();
-    out.mode.textContent = crack ? "wall-to-wall cracks" : "free-ended slits";
     document.getElementById("neckRow").hidden = !crack;
     document.getElementById("neckWRow").hidden = !crack;
     document.getElementById("length").parentElement.hidden = crack;
@@ -639,9 +649,46 @@
     syncLabels(); layout = buildLayout(); drag = null; active = false; draw(); stats();
   }
   Object.keys(ui).forEach(function (k) { ui[k].addEventListener("input", refresh); });
-  document.getElementById("shuffle").addEventListener("click", function () { seed = Math.random() * 1000; refresh(); });
+  // The hazard choice is deliberately not a layout parameter. Recording a set
+  // means holding the hazard family fixed and varying everything else, so
+  // "New layout" must never flip it.
+  hazardRadios.forEach(function (r) { r.addEventListener("change", refresh); });
+
+  // Pick a random step-aligned value for a range input, optionally inside a
+  // narrower window than the slider allows.
+  function randomise(input, lo, hi) {
+    var min = lo === undefined ? +input.min : lo;
+    var max = hi === undefined ? +input.max : hi;
+    var step = +input.step || 1;
+    var steps = Math.floor((max - min) / step);
+    input.value = (min + step * Math.round(Math.random() * steps)).toFixed(4);
+  }
+
+  document.getElementById("shuffle").addEventListener("click", function () {
+    // Several attempts, because a random layout can bury the start or the goal
+    // inside a crevice, and an unusable layout is not a new layout.
+    for (var attempt = 0; attempt < 40; attempt++) {
+      seed = Math.random() * 1000;
+      randomise(ui.ncrev);
+      randomise(ui.offset);
+      randomise(ui.angle);
+      randomise(ui.length);
+      randomise(ui.gapw, 0.4, 1.2);
+      randomise(ui.startx);
+      randomise(ui.starth);
+      randomise(ui.neck, 12, 88);
+      randomise(ui.neckw, 1.8, 3.2);   // narrower than this and the rover cannot cross
+      syncLabels();
+      layout = buildLayout();
+      if (clearanceAt(layout.start.x, layout.start.y) > 0.15 &&
+          clearanceAt(layout.goal.x, layout.goal.y) > 0.15) break;
+    }
+    drag = null; active = false; draw(); stats();
+  });
+
   document.getElementById("reset").addEventListener("click", function () {
-    ui.mode.value = 0; ui.ncrev.value = 2; ui.offset.value = 0; ui.angle.value = 0;
+    hazardRadios[0].checked = true;
+    ui.ncrev.value = 2; ui.offset.value = 0; ui.angle.value = 0;
     ui.length.value = 7; ui.gapw.value = 0.7; ui.startx.value = 0; ui.starth.value = 90;
     ui.neck.value = 25; ui.neckw.value = 2.4;
     seed = 7; refresh();
