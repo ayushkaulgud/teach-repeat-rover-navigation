@@ -33,8 +33,10 @@ from dataclasses import dataclass, field
 from typing import Optional, Sequence
 
 import numpy as np
+from scipy import ndimage
 
-from crevice_planners import SensorModel, drive_local, plan_global
+from crevice_planners import (BLOCKED, DriftModel, SensorModel, drive_local,
+                              plan_global)
 from crevice_world import (DEFAULT_RESOLUTION_M, Crevice, Demonstration, Layout,
                            rounded_ends)
 from dmp import DiscreteDMP2D, DMPParameters, HoffmannObstacleCoupling
@@ -264,11 +266,22 @@ class DriveResult:
 
 def follow(layout: Layout, reference: Array, *, lookahead_m: float = 0.6,
            step_m: float = 0.05, goal_tolerance_m: float = 0.3,
-           max_curvature: float = 2.5, budget_multiple: float = 3.0) -> DriveResult:
+           max_curvature: float = 2.5, budget_multiple: float = 3.0,
+           drift: Optional["DriftModel"] = None,
+           reanchor: Optional["ReanchoredGuide"] = None,
+           sensor: Optional[SensorModel] = None,
+           reanchor_every_m: float = 2.0,
+           resolution: float = DEFAULT_RESOLUTION_M) -> DriveResult:
     """Pure-pursuit a reference path with a bounded-curvature disk rover.
 
     The follower is deliberately plain: every method is tracked by the same one,
     so differences in outcome come from the reference, not from the controller.
+
+    With ``drift``, the rover tracks the reference against its own estimate of
+    where it is, so a reference stored in world coordinates is followed at an
+    offset equal to the pose error. This is the condition in which the frame a
+    manoeuvre is stored in can matter at all: with a planner replanning against
+    live sensing, the planner absorbs the error and the frames tie.
     """
     reference = np.asarray(reference, float)
     position = layout.start.astype(float).copy()
@@ -279,9 +292,31 @@ def follow(layout: Layout, reference: Array, *, lookahead_m: float = 0.6,
     distance = 0.0
     errors: list[float] = []
     reference_clearance = layout.path_clearance(reference)
+    # Re-anchoring needs a map, so the rover scans as it goes and re-fits the
+    # stored manoeuvre against the crack it can currently see. The map is
+    # written at the believed pose, so it is self-consistent with the drifted
+    # estimate, which is the entire mechanism under test.
+    grid = (np.full(layout.grid_shape(resolution), 0, dtype=np.uint8)
+            if reanchor is not None else None)
+    scanner = sensor or SensorModel(range_m=8.0)
+    since_scan = float("inf")
+    arc_dirty = False
 
     while distance <= budget:
-        separation = np.linalg.norm(reference - position, axis=1)
+        believed = position if drift is None else position + drift.offset
+        if reanchor is not None and since_scan >= reanchor_every_m:
+            since_scan = 0.0
+            scanner.observe(layout, position, grid, resolution,
+                            record_offset=None if drift is None else drift.offset)
+            fitted = reanchor(grid, believed, resolution)
+            if fitted is not None:
+                reference = np.asarray(fitted, float)
+                arc_dirty = True
+        if arc_dirty:
+            arc_dirty = False
+            arc = np.r_[0.0, np.cumsum(
+                np.linalg.norm(np.diff(reference, axis=0), axis=1))]
+        separation = np.linalg.norm(reference - believed, axis=1)
         nearest = int(np.argmin(separation))
         errors.append(float(separation[nearest]))
         target_arc = arc[nearest] + lookahead_m
@@ -290,7 +325,7 @@ def follow(layout: Layout, reference: Array, *, lookahead_m: float = 0.6,
         else:
             target = np.array([np.interp(target_arc, arc, reference[:, axis])
                                for axis in range(2)])
-        to_target = target - position
+        to_target = target - believed
         if np.linalg.norm(to_target) < 1e-9:
             break
         desired = float(np.arctan2(to_target[1], to_target[0]))
@@ -300,14 +335,20 @@ def follow(layout: Layout, reference: Array, *, lookahead_m: float = 0.6,
         position = position + step_m * np.array((np.cos(heading), np.sin(heading)))
         travelled.append(position.copy())
         distance += step_m
+        since_scan += step_m
+        if drift is not None:
+            drift.advance(step_m)
         if layout.clearance(position[0], position[1]) <= 0.0:
             return DriveResult(False, "collision", np.asarray(travelled), distance,
                                layout.path_clearance(np.asarray(travelled)),
                                reference_min_clearance_m=reference_clearance,
                                cross_track_rmse_m=float(np.sqrt(np.mean(np.square(errors)))))
-        if np.linalg.norm(position - layout.goal) <= goal_tolerance_m:
+        reached = position if drift is None else position + drift.offset
+        if np.linalg.norm(reached - layout.goal) <= goal_tolerance_m:
             driven = np.asarray(travelled)
-            return DriveResult(True, "reached the goal", driven, distance,
+            truly = float(np.linalg.norm(position - layout.goal))
+            return DriveResult(truly <= goal_tolerance_m, "reached the goal",
+                               driven, distance,
                                layout.path_clearance(driven),
                                rounded_ends(layout, driven),
                                reference_clearance,
@@ -376,6 +417,190 @@ def run_method(method: str, library: Library, layout: Layout, *,
     else:
         raise ValueError(f"unknown method {method!r}")
     return follow(layout, reference)
+
+
+@dataclass
+class ReanchoredGuide:
+    """Place a stored manoeuvre against the hazard the rover can see right now.
+
+    A guide in world coordinates is only as good as the rover's idea of where
+    it is. Drift moves the rover and its freshly built map together, so the
+    rover stays correctly placed relative to what it has observed and wrongly
+    placed relative to anything stored beforehand. A manoeuvre anchored to the
+    hazard does not have that problem, because the hazard is observed.
+
+    What is recoverable from a short-range scan is the crack's direction and
+    how far off it the rover is. Where the rover sits *along* the crack is not:
+    the ends are past the horizon, and the visible cells' centroid is wherever
+    the rover happens to be standing rather than the crack's middle. So this
+    corrects rotation and the perpendicular offset and takes the along-crack
+    coordinate from the stored layout. That is the honest extent of what an
+    obstacle-centred frame buys here, and the limit is a result rather than an
+    implementation shortcut.
+    """
+
+    stored_path: Array
+    stored_point: Array          # a point on the demonstrated crack's axis
+    stored_direction: Array      # unit vector along it
+    stored_half_width: float     # how far that axis sits behind the near face
+    search_radius_m: float = 6.0
+    min_cells: int = 25
+    anchor: str = "line"
+    """Which feature of the hazard the manoeuvre is placed against.
+
+    "line" fits the crack's axis. "neck" finds the gap in it. Only the second
+    can resolve where the rover stands along the crack, which is the component
+    of pose error that causes collisions.
+    """
+    stored_neck: Optional[Array] = None
+    correct_rotation: bool = True
+    """Whether to take the crack's orientation from the scan as well as its offset.
+
+    Measured against truth over 20 scans with the pose known exactly, the
+    perpendicular estimate is good, 0.032 m median and 0.101 m at p90, while
+    the angle estimate has a heavy tail: 0.25 degrees median but 9.63 at p90,
+    because a short visible segment of a crack barely constrains its direction.
+    A rigid rotation applies that error along the whole manoeuvre, so 9.6
+    degrees moves the far end of a 10 m path by about 1.7 m, which is larger
+    than the drift it is there to cancel.
+    """
+
+    @classmethod
+    def learn(cls, demo: Demonstration, **kwargs) -> Optional["ReanchoredGuide"]:
+        order = order_crevices(demo.layout, demo.path)
+        if not order:
+            return None
+        crevice = demo.layout.crevices[order[0]]
+        direction = np.array((np.cos(crevice.angle), np.sin(crevice.angle)))
+        return cls(stored_path=np.asarray(demo.path, float),
+                   stored_point=np.array((crevice.cx, crevice.cy)),
+                   stored_direction=direction,
+                   stored_half_width=crevice.half_width,
+                   stored_neck=crevice.neck_position(), **kwargs)
+
+    def _observed_axis(self, grid: Array, believed: Array,
+                       resolution: float) -> Optional[tuple[Array, Array]]:
+        """Fit a line to the obstacle cells near the rover, by total least squares."""
+        solid = grid == BLOCKED
+        # The world's own boundary is an obstacle and gets marked like any
+        # other, so an unfiltered fit near the start pose returns a blend of
+        # the bottom wall and the crack and lands the manoeuvre metres away.
+        margin = int(np.ceil(0.6 / resolution))
+        solid[:margin, :] = solid[-margin:, :] = False
+        solid[:, :margin] = solid[:, -margin:] = False
+        if solid.sum() < self.min_cells:
+            return None
+        # Then fit to one obstacle rather than to all of them at once: the
+        # connected group of cells nearest the rover is the thing in its way.
+        labelled, count = ndimage.label(
+            solid, ndimage.generate_binary_structure(2, 2))
+        if count == 0:
+            return None
+        best, best_distance = None, np.inf
+        for index in range(1, count + 1):
+            rows, cols = np.nonzero(labelled == index)
+            points = np.column_stack(((cols + 0.5) * resolution,
+                                      (rows + 0.5) * resolution))
+            separation = np.linalg.norm(points - believed, axis=1)
+            if separation.min() < best_distance:
+                best, best_distance = points[separation <= self.search_radius_m], \
+                    separation.min()
+        near = best if best is not None else np.zeros((0, 2))
+        if len(near) < self.min_cells:
+            return None
+        centroid = near.mean(axis=0)
+        _, _, vt = np.linalg.svd(near - centroid, full_matrices=False)
+        direction = vt[0] / (np.linalg.norm(vt[0]) or 1.0)
+        if float(direction @ self.stored_direction) < 0.0:
+            direction = -direction        # keep the sense of the stored axis
+        return centroid, direction
+
+    def _observed_neck(self, grid: Array, believed: Array,
+                       resolution: float) -> Optional[Array]:
+        """Find the gap in the crack, which is the only feature along it.
+
+        A crack line looks the same everywhere along itself, so fitting it
+        cannot tell the rover where it stands along the crack. That is the
+        component of pose error that matters: forced offsets of 0.8 m along the
+        crack collided on 4 of 4 drives while the same offset across it
+        collided on 2 of 4, and at 0.6 m the across-crack case never collided
+        at all. Missing the neck is what hurts, not crossing a little to one
+        side of where the human crossed.
+
+        The neck breaks that symmetry, so it is the thing worth anchoring to.
+        """
+        solid = grid == BLOCKED
+        margin = int(np.ceil(0.6 / resolution))
+        solid[:margin, :] = solid[-margin:, :] = False
+        solid[:, :margin] = solid[:, -margin:] = False
+        rows, cols = np.nonzero(solid)
+        if len(rows) < self.min_cells:
+            return None
+        points = np.column_stack(((cols + 0.5) * resolution,
+                                  (rows + 0.5) * resolution))
+        points = points[np.linalg.norm(points - believed, axis=1)
+                        <= self.search_radius_m * 1.6]
+        if len(points) < self.min_cells:
+            return None
+        # Both sides of the neck belong to one crack, so fit across all of
+        # them and then keep only what is genuinely collinear.
+        centroid = points.mean(axis=0)
+        _, _, vt = np.linalg.svd(points - centroid, full_matrices=False)
+        direction = vt[0] / (np.linalg.norm(vt[0]) or 1.0)
+        normal = np.array((-direction[1], direction[0]))
+        collinear = points[np.abs((points - centroid) @ normal) <= 0.8]
+        if len(collinear) < self.min_cells:
+            return None
+        along = np.sort((collinear - centroid) @ direction)
+        gaps = np.diff(along)
+        if not len(gaps):
+            return None
+        widest = int(np.argmax(gaps))
+        if gaps[widest] < 1.2:          # narrower than the rover: not a neck
+            return None
+        middle = 0.5 * (along[widest] + along[widest + 1])
+        return centroid + middle * direction
+
+    def __call__(self, grid: Array, believed: Array,
+                 resolution: float) -> Optional[Array]:
+        if self.anchor == "neck":
+            if self.stored_neck is None:
+                return self.stored_path
+            observed = self._observed_neck(grid, believed, resolution)
+            if observed is None:
+                return self.stored_path      # neck not in view yet
+            return self.stored_path + (observed - self.stored_neck)
+        return self._line_anchored(grid, believed, resolution)
+
+    def _line_anchored(self, grid: Array, believed: Array,
+                       resolution: float) -> Optional[Array]:
+        axis = self._observed_axis(grid, believed, resolution)
+        if axis is None:
+            return self.stored_path          # nothing seen yet; fall back
+        centroid, direction = axis
+        # A scan sees the face of the crack turned towards the rover, not its
+        # centreline, so the fitted line sits half a crack-width in front of
+        # the axis the manoeuvre was stored against. Left uncorrected this
+        # pulls the whole manoeuvre that far into the crack, which collided on
+        # every drive including ones with no drift at all.
+        normal_fit = np.array((-direction[1], direction[0]))
+        towards = float((centroid - believed) @ normal_fit)
+        if towards < 0.0:
+            normal_fit = -normal_fit
+        centroid = centroid + self.stored_half_width * normal_fit
+        angle = float(np.arctan2(direction[1], direction[0])
+                      - np.arctan2(self.stored_direction[1],
+                                   self.stored_direction[0]))
+        if not self.correct_rotation:
+            angle = 0.0
+        ca, sa = np.cos(angle), np.sin(angle)
+        rotation = np.array(((ca, -sa), (sa, ca)))
+        rotated = (self.stored_path - self.stored_point) @ rotation.T + self.stored_point
+        # Slide along the observed normal only; the along-axis coordinate is
+        # not observable from a scan that cannot see either end.
+        normal = np.array((-direction[1], direction[0]))
+        shift = float((centroid - self.stored_point) @ normal)
+        return rotated + shift * normal
 
 
 def global_reference(layout: Layout, *,

@@ -109,13 +109,27 @@ class SensorModel:
     """
 
     def observe(self, layout: Layout, position: Array, grid: Array,
-                resolution: float) -> None:
-        """Mark cells FREE up to the first return on each ray, then BLOCKED."""
+                resolution: float, record_offset: Optional[Array] = None) -> None:
+        """Mark cells FREE up to the first return on each ray, then BLOCKED.
+
+        ``record_offset`` separates where the rover *is* from where it *thinks
+        it is*. Rays are cast from the true position, because that is where the
+        laser physically is, and the returns are written into the grid shifted
+        by the offset, because the rover can only file what it sees against its
+        own estimate of its pose. The consequence is the one that matters: a
+        drifted rover builds a map that is wrong in world coordinates but
+        internally consistent with its own belief, so it stays correctly placed
+        relative to what it has seen and wrongly placed relative to anything
+        stored in world coordinates beforehand.
+        """
         angles = np.linspace(0.0, 2 * np.pi, self.n_rays, endpoint=False)
         depths = np.arange(self.step_m, self.range_m + self.step_m, self.step_m)
         xs = position[0] + np.outer(np.cos(angles), depths)
         ys = position[1] + np.outer(np.sin(angles), depths)
         solid = layout.obstacle_distance(xs, ys) <= 0.0
+        if record_offset is not None:
+            xs = xs + float(record_offset[0])
+            ys = ys + float(record_offset[1])
         rows, cols = grid.shape
         r = np.clip((ys / resolution).astype(int), 0, rows - 1)
         c = np.clip((xs / resolution).astype(int), 0, cols - 1)
@@ -141,6 +155,48 @@ class SensorModel:
 
 
 @dataclass
+class DriftModel:
+    """Pose error that grows with distance driven, optionally corrected.
+
+    The growth is a random walk in each axis, so error grows as the square root
+    of distance rather than linearly, which is what odometry on a rover
+    actually does. ``correction_interval_m`` and ``correction_residual_m``
+    stand in for registering against a stored map: every so often the estimate
+    snaps back to within the residual, which is roughly what the closed-loop
+    ICP work measured on this project, 0.10 m when it holds lock.
+
+    Nothing here models losing lock. That failure branch is real and was
+    measured, and leaving it out makes these results optimistic.
+    """
+
+    metres_per_sqrt_m: float = 0.05
+    correction_interval_m: float = float("inf")
+    correction_residual_m: float = 0.10
+    seed: int = 0
+
+    def __post_init__(self) -> None:
+        self._rng = np.random.default_rng(self.seed)
+        self._offset = np.zeros(2)
+        self._since_correction = 0.0
+
+    @property
+    def offset(self) -> Array:
+        return self._offset.copy()
+
+    def advance(self, distance: float) -> None:
+        if distance <= 0.0:
+            return
+        self._offset = self._offset + self._rng.normal(
+            0.0, self.metres_per_sqrt_m * np.sqrt(distance), 2)
+        self._since_correction += distance
+        if self._since_correction >= self.correction_interval_m:
+            self._since_correction = 0.0
+            direction = self._rng.normal(0.0, 1.0, 2)
+            norm = float(np.linalg.norm(direction)) or 1.0
+            self._offset = direction / norm * self.correction_residual_m
+
+
+@dataclass
 class LocalPlannerResult:
     success: bool
     reason: str
@@ -149,6 +205,7 @@ class LocalPlannerResult:
     min_clearance_m: float
     replans: int
     known_fraction: float
+    pose_error_m: float = 0.0
     sides: tuple[int, ...] = field(default_factory=tuple)
 
 
@@ -233,6 +290,7 @@ def drive_local(layout: Layout, *, sensor: SensorModel = SensorModel(),
                 commit_m: float = 0.8, goal_tolerance_m: float = 0.3,
                 budget_multiple: float = 4.0, unknown_is_free: bool = True,
                 guide: Optional[Array] = None, guide_weight: float = 3.0,
+                drift: Optional[DriftModel] = None,
                 max_replans: int = 400) -> LocalPlannerResult:
     """Sense, plan, drive a little, repeat.
 
@@ -252,10 +310,14 @@ def drive_local(layout: Layout, *, sensor: SensorModel = SensorModel(),
     straight = float(np.linalg.norm(layout.goal - layout.start))
     budget = budget_multiple * max(straight, 1.0)
     inflation = int(np.ceil(layout.rover_radius / resolution))
-    cost = (None if guide is None else
+    dynamic_guide = callable(guide)
+    cost = (None if guide is None or dynamic_guide else
             guide_cost(layout, guide, resolution, weight=guide_weight))
     distance = 0.0
     replans = 0
+
+    def offset() -> Array:
+        return np.zeros(2) if drift is None else drift.offset
 
     def finish(success: bool, reason: str) -> LocalPlannerResult:
         path = np.asarray(travelled)
@@ -264,17 +326,26 @@ def drive_local(layout: Layout, *, sensor: SensorModel = SensorModel(),
             success=success, reason=reason, path=path, distance_m=distance,
             min_clearance_m=layout.path_clearance(path) if len(path) > 1
             else float(layout.clearance(*path[0])),
-            replans=replans, known_fraction=known)
+            replans=replans, known_fraction=known,
+            pose_error_m=float(np.linalg.norm(offset())))
 
     while replans < max_replans:
-        sensor.observe(layout, position, grid, resolution)
+        believed = position + offset()
+        sensor.observe(layout, position, grid, resolution, record_offset=offset())
+        if dynamic_guide:
+            # Re-fitted every replan, because the whole point of a guide
+            # expressed against the hazard is that it is placed from what the
+            # rover can see now rather than from where it thinks it is.
+            fitted = guide(grid, believed, resolution)
+            cost = (None if fitted is None else
+                    guide_cost(layout, fitted, resolution, weight=guide_weight))
         solid = (grid == BLOCKED) | (grid == OCCLUDED)
         blocked = ndimage.binary_dilation(
             solid, ndimage.generate_binary_structure(2, 2), iterations=inflation)
         passable = ~blocked
         if not unknown_is_free:
             passable &= (grid == FREE)
-        start_cell = layout.to_cell(position, resolution)
+        start_cell = layout.to_cell(believed, resolution)
         if not passable[start_cell]:
             passable[start_cell] = True  # never declare the current pose illegal
         cells = astar(passable, start_cell, goal_cell, cost=cost)
@@ -295,7 +366,10 @@ def drive_local(layout: Layout, *, sensor: SensorModel = SensorModel(),
         # Drive along the plan for commit_m, checking the true world as we go.
         remaining = commit_m
         for target in waypoints[1:]:
-            step = target - position
+            # The plan is expressed where the rover believes it is, so what it
+            # can actually execute is the displacement, applied to where it
+            # really is.
+            step = target - (position + offset())
             length = float(np.linalg.norm(step))
             if length < 1e-9:
                 continue
@@ -310,12 +384,18 @@ def drive_local(layout: Layout, *, sensor: SensorModel = SensorModel(),
             travelled.append(position.copy())
             distance += take
             remaining -= take
-            if np.linalg.norm(position - layout.goal) <= goal_tolerance_m:
-                return finish(True, "reached the goal")
+            if drift is not None:
+                drift.advance(take)
+            # The rover stops when it believes it has arrived. Whether it
+            # really has is measured against the truth, which is the whole
+            # point of running this with a drifting estimate.
+            if np.linalg.norm(position + offset() - layout.goal) <= goal_tolerance_m:
+                arrived = float(np.linalg.norm(position - layout.goal))
+                return finish(arrived <= goal_tolerance_m,
+                              "reached the goal" if arrived <= goal_tolerance_m
+                              else f"believed it had arrived, {arrived:.2f} m away")
             if distance > budget:
                 return finish(False, f"exceeded travel budget of {budget:.1f} m")
             if remaining <= 1e-9:
                 break
-        if np.linalg.norm(position - layout.goal) <= goal_tolerance_m:
-            return finish(True, "reached the goal")
     return finish(False, f"exceeded {max_replans} replans")
