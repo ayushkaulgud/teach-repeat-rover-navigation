@@ -75,22 +75,22 @@ def _crossing_indices(crevice: Crevice, path: Array) -> list[int]:
 
 
 def order_crevices(layout: Layout, path: Array) -> list[int]:
-    """Crevices in the order the demonstrated path crossed their centrelines.
+    """Crevices in the order the path crossed their centrelines.
 
-    A crevice the path never crossed is appended at the end, ordered by how
-    close the path came, so that chaining still has a defined sequence.
+    A crevice the path never crossed is left out rather than appended. It
+    defines no frame for this manoeuvre: the rover went past it, not through
+    it, and nothing about where it crossed is expressed relative to it. This
+    matters for branching fissures, where the pocket's lid and side wall are
+    obstacles the path never crosses and would otherwise each get a segment of
+    their own.
     """
     path = np.asarray(path, float)
     crossed: list[tuple[int, int]] = []
-    skipped: list[tuple[float, int]] = []
     for index, crevice in enumerate(layout.crevices):
         crossings = _crossing_indices(crevice, path)
         if crossings:
             crossed.append((crossings[0], index))
-        else:
-            distance = float(np.min(crevice.signed_distance(path[:, 0], path[:, 1])))
-            skipped.append((distance, index))
-    return [i for _, i in sorted(crossed)] + [i for _, i in sorted(skipped)]
+    return [i for _, i in sorted(crossed)]
 
 
 def segment_at_crossings(layout: Layout, path: Array,
@@ -186,13 +186,13 @@ class ObstacleFrameManoeuvre:
                 exits.append(to_crevice_frame(nxt, segment[-1]))
         return cls(dmps, exits,
                    final_offset=demo.path[-1] - layout.goal,
-                   demo_index=demo.index, n_crevices=len(layout.crevices))
+                   demo_index=demo.index, n_crevices=len(order))
 
     def reference(self, layout: Layout, *, samples_per_segment: int = 401,
                   coupling: bool = True) -> Optional[Array]:
-        if len(layout.crevices) != self.n_crevices:
-            return None
         order = order_crevices(layout, _goal_ray(layout))
+        if len(order) != self.n_crevices:
+            return None
         obstacles = layout.obstacle_points()
         pieces: list[Array] = []
         position = layout.start.astype(float).copy()

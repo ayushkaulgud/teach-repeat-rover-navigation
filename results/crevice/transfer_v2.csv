@@ -1097,3 +1097,282 @@ demo,necked,method,strength,neck_jitter,trial,configuration_distance_m,success,r
 4,1,guided_waypoints,1.0,0.04,9,1.2014,1,reached the goal,0.1755,26.292,25.799,0.081,1.0,0.0
 4,1,guided_start_goal,1.0,0.04,9,1.2014,1,reached the goal,0.1755,26.942,25.799,0.0587,1.0,0.0
 4,1,guided_crevice_frame,1.0,0.04,9,1.2014,1,reached the goal,0.1754,25.6,25.799,0.052,1.0,0.0
+5,1,local_astar,0.0,0.04,0,0.0,1,reached the goal,0.1535,15.939,17.231,0.041,1.0,0.0
+5,1,raw_waypoints,0.0,0.04,0,0.0,1,reached the goal,0.0619,16.85,17.231,0.0062,1.0,0.0725
+5,1,anchored_waypoints,0.0,0.04,0,0.0,1,reached the goal,0.056,16.85,17.231,0.009,1.0,0.073
+5,1,dmp_hoffmann,0.0,0.04,0,0.0,0,collision,-0.0352,9.75,17.231,nan,nan,0.081
+5,1,dmp_start_goal,0.0,0.04,0,0.0,1,reached the goal,0.0734,16.9,17.231,0.0064,1.0,0.0658
+5,1,dmp_crevice_frame,0.0,0.04,0,0.0,1,reached the goal,0.0707,16.85,17.231,0.0064,1.0,0.0667
+5,1,guided_waypoints,0.0,0.04,0,0.0,1,reached the goal,0.2118,18.305,17.231,0.0034,1.0,0.0
+5,1,guided_start_goal,0.0,0.04,0,0.0,1,reached the goal,0.2119,18.137,17.231,0.0024,1.0,0.0
+5,1,guided_crevice_frame,0.0,0.04,0,0.0,1,reached the goal,0.2119,17.995,17.231,0.0034,1.0,0.0
+5,1,local_astar,0.2,0.04,0,0.2938,1,reached the goal,0.1758,15.46,16.958,0.0778,1.0,0.0
+5,1,raw_waypoints,0.2,0.04,0,0.2938,0,collision,-0.0396,12.6,16.958,0.0154,1.0,0.0837
+5,1,anchored_waypoints,0.2,0.04,0,0.2938,0,collision,-0.0389,13.0,16.958,0.0238,1.0,0.0789
+5,1,dmp_hoffmann,0.2,0.04,0,0.2938,0,collision,-0.0404,10.15,16.958,0.1096,1.0,0.079
+5,1,dmp_start_goal,0.2,0.04,0,0.2938,0,collision,-0.0227,12.55,16.958,0.0049,1.0,0.0732
+5,1,dmp_crevice_frame,0.2,0.04,0,0.2938,0,collision,-0.0044,12.65,16.958,0.0018,1.0,0.0743
+5,1,guided_waypoints,0.2,0.04,0,0.2938,1,reached the goal,0.1274,18.641,16.958,0.027,1.0,0.0
+5,1,guided_start_goal,0.2,0.04,0,0.2938,1,reached the goal,0.1266,18.4,16.958,0.0258,1.0,0.0
+5,1,guided_crevice_frame,0.2,0.04,0,0.2938,1,reached the goal,0.1266,18.527,16.958,0.03,1.0,0.0
+5,1,local_astar,0.2,0.04,1,0.3641,1,reached the goal,0.1632,15.999,17.165,0.0644,1.0,0.0
+5,1,raw_waypoints,0.2,0.04,1,0.3641,0,collision,-0.0017,5.35,17.165,nan,nan,0.0921
+5,1,anchored_waypoints,0.2,0.04,1,0.3641,0,collision,-0.0061,5.2,17.165,nan,nan,0.0812
+5,1,dmp_hoffmann,0.2,0.04,1,0.3641,0,collision,-0.0172,9.8,17.165,0.1301,1.0,0.0787
+5,1,dmp_start_goal,0.2,0.04,1,0.3641,1,reached the goal,0.038,16.9,17.165,0.0269,1.0,0.0652
+5,1,dmp_crevice_frame,0.2,0.04,1,0.3641,1,reached the goal,0.2501,17.9,17.165,0.0127,1.0,0.0647
+5,1,guided_waypoints,0.2,0.04,1,0.3641,1,reached the goal,0.1883,18.016,17.165,0.0108,1.0,0.0
+5,1,guided_start_goal,0.2,0.04,1,0.3641,1,reached the goal,0.1807,18.176,17.165,0.0226,1.0,0.0
+5,1,guided_crevice_frame,0.2,0.04,1,0.3641,1,reached the goal,0.2051,19.075,17.165,0.0143,1.0,0.0
+5,1,local_astar,0.2,0.04,2,0.2281,1,reached the goal,0.1749,17.21,18.931,0.0022,1.0,0.0
+5,1,raw_waypoints,0.2,0.04,2,0.2281,0,collision,-0.0043,5.8,18.931,nan,nan,0.0758
+5,1,anchored_waypoints,0.2,0.04,2,0.2281,0,collision,-0.0058,4.55,18.931,nan,nan,0.0858
+5,1,dmp_hoffmann,0.2,0.04,2,0.2281,0,collision,-0.0225,8.9,18.931,nan,nan,0.0782
+5,1,dmp_start_goal,0.2,0.04,2,0.2281,0,collision,-0.0023,6.0,18.931,nan,nan,0.0739
+5,1,dmp_crevice_frame,0.2,0.04,2,0.2281,0,collision,-0.0011,4.9,18.931,nan,nan,0.0818
+5,1,guided_waypoints,0.2,0.04,2,0.2281,1,reached the goal,0.175,18.729,18.931,0.0064,1.0,0.0
+5,1,guided_start_goal,0.2,0.04,2,0.2281,1,reached the goal,0.175,18.598,18.931,0.0073,1.0,0.0
+5,1,guided_crevice_frame,0.2,0.04,2,0.2281,1,reached the goal,0.175,18.579,18.931,0.001,1.0,0.0
+5,1,local_astar,0.2,0.04,3,0.0855,1,reached the goal,0.1622,15.96,17.189,0.0405,1.0,0.0
+5,1,raw_waypoints,0.2,0.04,3,0.0855,1,reached the goal,0.0028,16.85,17.189,0.0054,1.0,0.0731
+5,1,anchored_waypoints,0.2,0.04,3,0.0855,1,reached the goal,0.0117,16.85,17.189,0.0051,1.0,0.073
+5,1,dmp_hoffmann,0.2,0.04,3,0.0855,0,collision,-0.0196,9.85,17.189,0.0945,1.0,0.0766
+5,1,dmp_start_goal,0.2,0.04,3,0.0855,1,reached the goal,0.0151,16.85,17.189,0.0051,1.0,0.0655
+5,1,dmp_crevice_frame,0.2,0.04,3,0.0855,1,reached the goal,0.0281,16.75,17.189,0.0059,1.0,0.067
+5,1,guided_waypoints,0.2,0.04,3,0.0855,1,reached the goal,0.2226,18.369,17.189,0.0032,1.0,0.0
+5,1,guided_start_goal,0.2,0.04,3,0.0855,1,reached the goal,0.2074,18.277,17.189,0.008,1.0,0.0
+5,1,guided_crevice_frame,0.2,0.04,3,0.0855,1,reached the goal,0.1984,17.976,17.189,0.0032,1.0,0.0
+5,1,local_astar,0.2,0.04,4,0.2915,1,reached the goal,0.1801,15.351,16.424,0.0578,1.0,0.0
+5,1,raw_waypoints,0.2,0.04,4,0.2915,1,reached the goal,0.1795,16.85,16.424,0.0051,1.0,0.0735
+5,1,anchored_waypoints,0.2,0.04,4,0.2915,1,reached the goal,0.1437,16.85,16.424,0.0097,1.0,0.073
+5,1,dmp_hoffmann,0.2,0.04,4,0.2915,0,collision,-0.033,10.15,16.424,0.1067,1.0,0.079
+5,1,dmp_start_goal,0.2,0.04,4,0.2915,1,reached the goal,0.1855,16.85,16.424,0.0049,1.0,0.0654
+5,1,dmp_crevice_frame,0.2,0.04,4,0.2915,1,reached the goal,0.1272,16.85,16.424,0.0062,1.0,0.067
+5,1,guided_waypoints,0.2,0.04,4,0.2915,1,reached the goal,0.1805,18.222,16.424,0.0011,1.0,0.0
+5,1,guided_start_goal,0.2,0.04,4,0.2915,1,reached the goal,0.1802,18.077,16.424,0.0049,1.0,0.0
+5,1,guided_crevice_frame,0.2,0.04,4,0.2915,1,reached the goal,0.1811,18.018,16.424,0.0031,1.0,0.0
+5,1,local_astar,0.2,0.04,5,0.2101,1,reached the goal,0.1295,16.0,17.789,0.0338,1.0,0.0
+5,1,raw_waypoints,0.2,0.04,5,0.2101,1,reached the goal,0.1382,16.9,17.789,0.0121,1.0,0.0772
+5,1,anchored_waypoints,0.2,0.04,5,0.2101,0,collision,-0.0116,6.15,17.789,nan,nan,0.0764
+5,1,dmp_hoffmann,0.2,0.04,5,0.2101,0,collision,-0.0474,9.55,17.789,nan,nan,0.0813
+5,1,dmp_start_goal,0.2,0.04,5,0.2101,1,reached the goal,0.1733,16.85,17.789,0.0018,1.0,0.0654
+5,1,dmp_crevice_frame,0.2,0.04,5,0.2101,1,reached the goal,0.2466,17.0,17.789,0.003,1.0,0.0664
+5,1,guided_waypoints,0.2,0.04,5,0.2101,1,reached the goal,0.2432,17.562,17.789,0.0088,1.0,0.0
+5,1,guided_start_goal,0.2,0.04,5,0.2101,1,reached the goal,0.2493,18.125,17.789,0.0037,1.0,0.0
+5,1,guided_crevice_frame,0.2,0.04,5,0.2101,1,reached the goal,0.2803,18.1,17.789,0.0082,1.0,0.0
+5,1,local_astar,0.2,0.04,6,0.158,1,reached the goal,0.1356,15.902,17.565,0.046,1.0,0.0
+5,1,raw_waypoints,0.2,0.04,6,0.158,1,reached the goal,0.0663,16.85,17.565,0.0111,1.0,0.0727
+5,1,anchored_waypoints,0.2,0.04,6,0.158,1,reached the goal,0.0515,16.85,17.565,0.0116,1.0,0.073
+5,1,dmp_hoffmann,0.2,0.04,6,0.158,0,collision,-0.0074,9.8,17.565,nan,nan,0.0805
+5,1,dmp_start_goal,0.2,0.04,6,0.158,1,reached the goal,0.0257,16.85,17.565,0.0113,1.0,0.0655
+5,1,dmp_crevice_frame,0.2,0.04,6,0.158,0,collision,-0.0087,6.05,17.565,nan,nan,0.0749
+5,1,guided_waypoints,0.2,0.04,6,0.158,1,reached the goal,0.2044,18.244,17.565,0.0084,1.0,0.0
+5,1,guided_start_goal,0.2,0.04,6,0.158,1,reached the goal,0.1966,18.321,17.565,0.0082,1.0,0.0
+5,1,guided_crevice_frame,0.2,0.04,6,0.158,1,reached the goal,0.187,18.162,17.565,0.0117,1.0,0.0
+5,1,local_astar,0.2,0.04,7,0.2542,1,reached the goal,0.1236,14.205,15.551,0.0971,1.0,0.0
+5,1,raw_waypoints,0.2,0.04,7,0.2542,0,collision,-0.0259,7.6,15.551,nan,nan,0.0901
+5,1,anchored_waypoints,0.2,0.04,7,0.2542,0,collision,-0.0086,4.15,15.551,nan,nan,0.088
+5,1,dmp_hoffmann,0.2,0.04,7,0.2542,0,collision,-0.0452,7.95,15.551,nan,nan,0.0641
+5,1,dmp_start_goal,0.2,0.04,7,0.2542,0,collision,-0.0326,7.2,15.551,nan,nan,0.0707
+5,1,dmp_crevice_frame,0.2,0.04,7,0.2542,0,collision,-0.0061,7.25,15.551,nan,nan,0.0733
+5,1,guided_waypoints,0.2,0.04,7,0.2542,1,reached the goal,0.2117,17.023,15.551,0.0298,1.0,0.0
+5,1,guided_start_goal,0.2,0.04,7,0.2542,1,reached the goal,0.2117,17.084,15.551,0.034,1.0,0.0
+5,1,guided_crevice_frame,0.2,0.04,7,0.2542,1,reached the goal,0.2117,17.326,15.551,0.0298,1.0,0.0
+5,1,local_astar,0.2,0.04,8,0.243,1,reached the goal,0.1309,15.356,16.482,0.0598,1.0,0.0
+5,1,raw_waypoints,0.2,0.04,8,0.243,1,reached the goal,0.0666,16.85,16.482,0.0038,1.0,0.0728
+5,1,anchored_waypoints,0.2,0.04,8,0.243,0,collision,-0.0048,12.8,16.482,0.0139,1.0,0.0792
+5,1,dmp_hoffmann,0.2,0.04,8,0.243,0,collision,-0.0228,10.25,16.482,0.0946,1.0,0.0768
+5,1,dmp_start_goal,0.2,0.04,8,0.243,1,reached the goal,0.0559,16.85,16.482,0.0038,1.0,0.0655
+5,1,dmp_crevice_frame,0.2,0.04,8,0.243,1,reached the goal,0.0108,16.85,16.482,0.0018,1.0,0.0671
+5,1,guided_waypoints,0.2,0.04,8,0.243,1,reached the goal,0.201,18.309,16.482,0.0084,1.0,0.0
+5,1,guided_start_goal,0.2,0.04,8,0.243,1,reached the goal,0.193,18.275,16.482,0.0113,1.0,0.0
+5,1,guided_crevice_frame,0.2,0.04,8,0.243,1,reached the goal,0.2013,18.367,16.482,0.007,1.0,0.0
+5,1,local_astar,0.2,0.04,9,0.3,1,reached the goal,0.1806,17.88,19.462,0.0231,1.0,0.0
+5,1,raw_waypoints,0.2,0.04,9,0.3,0,collision,-0.0143,6.0,19.462,nan,nan,0.0759
+5,1,anchored_waypoints,0.2,0.04,9,0.3,0,collision,-0.0112,6.0,19.462,nan,nan,0.0767
+5,1,dmp_hoffmann,0.2,0.04,9,0.3,0,collision,-0.0085,8.2,19.462,nan,nan,0.0729
+5,1,dmp_start_goal,0.2,0.04,9,0.3,0,collision,-0.0115,6.05,19.462,nan,nan,0.074
+5,1,dmp_crevice_frame,0.2,0.04,9,0.3,0,collision,-0.0064,5.75,19.462,nan,nan,0.076
+5,1,guided_waypoints,0.2,0.04,9,0.3,1,reached the goal,0.1584,19.859,19.462,0.0182,1.0,0.0
+5,1,guided_start_goal,0.2,0.04,9,0.3,1,reached the goal,0.1584,19.513,19.462,0.0176,1.0,0.0
+5,1,guided_crevice_frame,0.2,0.04,9,0.3,1,reached the goal,0.1806,19.516,19.462,0.0156,1.0,0.0
+5,1,local_astar,0.5,0.04,0,0.6242,1,reached the goal,0.1416,14.693,16.192,0.0719,1.0,0.0
+5,1,raw_waypoints,0.5,0.04,0,0.6242,0,collision,-0.0352,12.15,16.192,0.0068,1.0,0.081
+5,1,anchored_waypoints,0.5,0.04,0,0.6242,0,collision,-0.0092,4.3,16.192,nan,nan,0.087
+5,1,dmp_hoffmann,0.5,0.04,0,0.6242,0,collision,-0.0348,10.3,16.192,0.088,1.0,0.0774
+5,1,dmp_start_goal,0.5,0.04,0,0.6242,0,collision,-0.006,12.1,16.192,0.0129,1.0,0.0736
+5,1,dmp_crevice_frame,0.5,0.04,0,0.6242,0,collision,-0.0124,11.75,16.192,0.0071,1.0,0.0754
+5,1,guided_waypoints,0.5,0.04,0,0.6242,1,reached the goal,0.1224,18.807,16.192,0.0223,1.0,0.0
+5,1,guided_start_goal,0.5,0.04,0,0.6242,1,reached the goal,0.1224,18.515,16.192,0.0223,1.0,0.0
+5,1,guided_crevice_frame,0.5,0.04,0,0.6242,1,reached the goal,0.1224,18.14,16.192,0.0169,1.0,0.0
+5,1,local_astar,0.5,0.04,1,0.3901,1,reached the goal,0.1691,15.882,17.465,0.055,1.0,0.0
+5,1,raw_waypoints,0.5,0.04,1,0.3901,1,reached the goal,0.2084,16.8,17.465,0.0241,1.0,0.0732
+5,1,anchored_waypoints,0.5,0.04,1,0.3901,0,collision,-0.0076,5.65,17.465,nan,nan,0.0784
+5,1,dmp_hoffmann,0.5,0.04,1,0.3901,0,collision,-0.0449,9.75,17.465,nan,nan,0.0834
+5,1,dmp_start_goal,0.5,0.04,1,0.3901,1,reached the goal,0.1794,16.9,17.465,0.0246,1.0,0.0654
+5,1,dmp_crevice_frame,0.5,0.04,1,0.3901,1,reached the goal,0.0923,16.15,17.465,0.0301,1.0,0.0681
+5,1,guided_waypoints,0.5,0.04,1,0.3901,1,reached the goal,0.2171,18.242,17.465,0.0206,1.0,0.0
+5,1,guided_start_goal,0.5,0.04,1,0.3901,1,reached the goal,0.2156,18.038,17.465,0.0176,1.0,0.0
+5,1,guided_crevice_frame,0.5,0.04,1,0.3901,1,reached the goal,0.2253,17.469,17.465,0.0229,1.0,0.0
+5,1,local_astar,0.5,0.04,2,0.2923,1,reached the goal,0.1911,15.758,16.914,0.0603,1.0,0.0
+5,1,raw_waypoints,0.5,0.04,2,0.2923,1,reached the goal,0.0958,17.0,16.914,0.0305,1.0,0.0852
+5,1,anchored_waypoints,0.5,0.04,2,0.2923,0,collision,-0.0149,3.95,16.914,nan,nan,0.0898
+5,1,dmp_hoffmann,0.5,0.04,2,0.2923,0,collision,-0.0221,9.75,16.914,0.1037,1.0,0.0796
+5,1,dmp_start_goal,0.5,0.04,2,0.2923,1,reached the goal,0.1056,16.85,16.914,0.0151,1.0,0.0653
+5,1,dmp_crevice_frame,0.5,0.04,2,0.2923,1,reached the goal,0.1614,17.05,16.914,0.0185,1.0,0.0661
+5,1,guided_waypoints,0.5,0.04,2,0.2923,1,reached the goal,0.1928,17.322,16.914,0.0268,1.0,0.0
+5,1,guided_start_goal,0.5,0.04,2,0.2923,1,reached the goal,0.1917,18.117,16.914,0.0223,1.0,0.0
+5,1,guided_crevice_frame,0.5,0.04,2,0.2923,1,reached the goal,0.1911,18.251,16.914,0.0231,1.0,0.0
+5,1,local_astar,0.5,0.04,3,0.5189,1,reached the goal,0.1439,15.957,17.241,0.0838,1.0,0.0
+5,1,raw_waypoints,0.5,0.04,3,0.5189,0,collision,-0.004,3.9,17.241,nan,nan,0.1214
+5,1,anchored_waypoints,0.5,0.04,3,0.5189,0,collision,-0.0165,2.75,17.241,nan,nan,0.1041
+5,1,dmp_hoffmann,0.5,0.04,3,0.5189,0,collision,-0.0137,10.0,17.241,0.1491,1.0,0.0655
+5,1,dmp_start_goal,0.5,0.04,3,0.5189,0,collision,-0.0041,4.2,17.241,nan,nan,0.0864
+5,1,dmp_crevice_frame,0.5,0.04,3,0.5189,0,collision,-0.0081,12.9,17.241,0.0735,1.0,0.0735
+5,1,guided_waypoints,0.5,0.04,3,0.5189,1,reached the goal,0.2108,18.364,17.241,0.0312,1.0,0.0
+5,1,guided_start_goal,0.5,0.04,3,0.5189,1,reached the goal,0.196,18.26,17.241,0.0359,1.0,0.0
+5,1,guided_crevice_frame,0.5,0.04,3,0.5189,1,reached the goal,0.1924,18.154,17.241,0.047,1.0,0.0
+5,1,local_astar,0.5,0.04,4,0.7147,1,reached the goal,0.13,14.038,15.234,0.0826,1.0,0.0
+5,1,raw_waypoints,0.5,0.04,4,0.7147,0,collision,-0.0052,7.4,15.234,nan,nan,0.0743
+5,1,anchored_waypoints,0.5,0.04,4,0.7147,0,collision,-0.027,8.15,15.234,nan,nan,0.0814
+5,1,dmp_hoffmann,0.5,0.04,4,0.7147,0,collision,-0.0398,8.25,15.234,nan,nan,0.0746
+5,1,dmp_start_goal,0.5,0.04,4,0.7147,0,collision,-0.0251,7.65,15.234,nan,nan,0.0724
+5,1,dmp_crevice_frame,0.5,0.04,4,0.7147,0,collision,-0.0448,7.75,15.234,nan,nan,0.07
+5,1,guided_waypoints,0.5,0.04,4,0.7147,1,reached the goal,0.1268,17.242,15.234,0.0019,1.0,0.0
+5,1,guided_start_goal,0.5,0.04,4,0.7147,1,reached the goal,0.2248,17.504,15.234,0.0019,1.0,0.0
+5,1,guided_crevice_frame,0.5,0.04,4,0.7147,1,reached the goal,0.1268,17.411,15.234,0.0102,1.0,0.0
+5,1,local_astar,0.5,0.04,5,0.5335,1,reached the goal,0.1586,15.64,16.892,0.0664,1.0,0.0
+5,1,raw_waypoints,0.5,0.04,5,0.5335,0,collision,-0.0083,3.1,16.892,nan,nan,0.0988
+5,1,anchored_waypoints,0.5,0.04,5,0.5335,0,collision,-0.0115,2.75,16.892,nan,nan,0.1041
+5,1,dmp_hoffmann,0.5,0.04,5,0.5335,0,collision,-0.0491,10.0,16.892,0.1135,1.0,0.0627
+5,1,dmp_start_goal,0.5,0.04,5,0.5335,0,collision,-0.0044,3.1,16.892,nan,nan,0.1011
+5,1,dmp_crevice_frame,0.5,0.04,5,0.5335,0,collision,-0.0037,3.25,16.892,nan,nan,0.0976
+5,1,guided_waypoints,0.5,0.04,5,0.5335,1,reached the goal,0.1584,17.746,16.892,0.0339,1.0,0.0
+5,1,guided_start_goal,0.5,0.04,5,0.5335,1,reached the goal,0.1589,17.881,16.892,0.0293,1.0,0.0
+5,1,guided_crevice_frame,0.5,0.04,5,0.5335,1,reached the goal,0.1634,17.516,16.892,0.0386,1.0,0.0
+5,1,local_astar,0.5,0.04,6,0.5247,1,reached the goal,0.1349,15.37,16.648,0.0587,1.0,0.0
+5,1,raw_waypoints,0.5,0.04,6,0.5247,0,collision,-0.0046,5.6,16.648,nan,nan,0.1295
+5,1,anchored_waypoints,0.5,0.04,6,0.5247,1,reached the goal,0.2607,17.9,16.648,0.0481,1.0,0.1184
+5,1,dmp_hoffmann,0.5,0.04,6,0.5247,0,collision,-0.0412,10.1,16.648,0.0945,1.0,0.0756
+5,1,dmp_start_goal,0.5,0.04,6,0.5247,0,collision,-0.0031,4.8,16.648,nan,nan,0.0823
+5,1,dmp_crevice_frame,0.5,0.04,6,0.5247,0,collision,-0.006,4.7,16.648,nan,nan,0.0836
+5,1,guided_waypoints,0.5,0.04,6,0.5247,1,reached the goal,0.2,17.405,16.648,0.014,1.0,0.0
+5,1,guided_start_goal,0.5,0.04,6,0.5247,1,reached the goal,0.1858,18.046,16.648,0.0077,1.0,0.0
+5,1,guided_crevice_frame,0.5,0.04,6,0.5247,1,reached the goal,0.135,17.583,16.648,0.0342,1.0,0.0
+5,1,local_astar,0.5,0.04,7,0.6024,1,reached the goal,0.1439,16.147,17.524,0.0615,1.0,0.0
+5,1,raw_waypoints,0.5,0.04,7,0.6024,0,collision,-0.0106,3.8,17.524,nan,nan,0.0965
+5,1,anchored_waypoints,0.5,0.04,7,0.6024,0,collision,-0.0064,3.15,17.524,nan,nan,0.0989
+5,1,dmp_hoffmann,0.5,0.04,7,0.6024,0,collision,-0.0212,9.45,17.524,nan,nan,0.0743
+5,1,dmp_start_goal,0.5,0.04,7,0.6024,0,collision,-0.0144,4.05,17.524,nan,nan,0.0884
+5,1,dmp_crevice_frame,0.5,0.04,7,0.6024,0,collision,-0.008,3.4,17.524,nan,nan,0.0975
+5,1,guided_waypoints,0.5,0.04,7,0.6024,1,reached the goal,0.1439,18.373,17.524,0.0373,1.0,0.0
+5,1,guided_start_goal,0.5,0.04,7,0.6024,1,reached the goal,0.1439,18.527,17.524,0.0441,1.0,0.0
+5,1,guided_crevice_frame,0.5,0.04,7,0.6024,1,reached the goal,0.1439,19.334,17.524,0.0624,1.0,0.0
+5,1,local_astar,0.5,0.04,8,0.3408,1,reached the goal,0.1844,16.128,17.307,0.0552,1.0,0.0
+5,1,raw_waypoints,0.5,0.04,8,0.3408,0,collision,-0.0077,5.5,17.307,nan,nan,0.0865
+5,1,anchored_waypoints,0.5,0.04,8,0.3408,1,reached the goal,0.1102,16.95,17.307,0.0202,1.0,0.0731
+5,1,dmp_hoffmann,0.5,0.04,8,0.3408,0,collision,-0.0297,9.75,17.307,nan,nan,0.0767
+5,1,dmp_start_goal,0.5,0.04,8,0.3408,1,reached the goal,0.0128,16.9,17.307,0.0185,1.0,0.0655
+5,1,dmp_crevice_frame,0.5,0.04,8,0.3408,0,collision,-0.006,5.85,17.307,nan,nan,0.076
+5,1,guided_waypoints,0.5,0.04,8,0.3408,1,reached the goal,0.1978,18.137,17.307,0.0218,1.0,0.0
+5,1,guided_start_goal,0.5,0.04,8,0.3408,1,reached the goal,0.1986,18.182,17.307,0.0174,1.0,0.0
+5,1,guided_crevice_frame,0.5,0.04,8,0.3408,1,reached the goal,0.2006,18.368,17.307,0.0156,1.0,0.0
+5,1,local_astar,0.5,0.04,9,0.6379,1,reached the goal,0.185,15.197,16.389,0.0314,1.0,0.0
+5,1,raw_waypoints,0.5,0.04,9,0.6379,1,reached the goal,0.1974,17.05,16.389,0.0183,1.0,0.0904
+5,1,anchored_waypoints,0.5,0.04,9,0.6379,0,collision,-0.0097,3.65,16.389,nan,nan,0.0926
+5,1,dmp_hoffmann,0.5,0.04,9,0.6379,0,collision,-0.0052,10.05,16.389,0.0527,1.0,0.0788
+5,1,dmp_start_goal,0.5,0.04,9,0.6379,1,reached the goal,0.1713,16.85,16.389,0.0391,1.0,0.0653
+5,1,dmp_crevice_frame,0.5,0.04,9,0.6379,0,collision,-0.0025,4.9,16.389,nan,nan,0.081
+5,1,guided_waypoints,0.5,0.04,9,0.6379,1,reached the goal,0.1958,17.074,16.389,0.0199,1.0,0.0
+5,1,guided_start_goal,0.5,0.04,9,0.6379,1,reached the goal,0.1858,18.245,16.389,0.0422,1.0,0.0
+5,1,guided_crevice_frame,0.5,0.04,9,0.6379,1,reached the goal,0.1887,17.558,16.389,0.0108,1.0,0.0
+5,1,local_astar,1.0,0.04,0,0.855,0,no plan: every route to the goal is blocked,0.2126,28.0,17.617,nan,nan,0.0
+5,1,raw_waypoints,1.0,0.04,0,0.855,0,collision,-0.0053,9.5,17.617,0.0422,1.0,0.0851
+5,1,anchored_waypoints,1.0,0.04,0,0.855,0,collision,-0.0173,12.75,17.617,0.1199,1.0,0.0793
+5,1,dmp_hoffmann,1.0,0.04,0,0.855,0,collision,-0.0166,9.8,17.617,nan,nan,0.0851
+5,1,dmp_start_goal,1.0,0.04,0,0.855,0,collision,-0.01,9.65,17.617,0.0398,1.0,0.0882
+5,1,dmp_crevice_frame,1.0,0.04,0,0.855,0,collision,-0.045,5.9,17.617,nan,nan,0.0941
+5,1,guided_waypoints,1.0,0.04,0,0.855,1,reached the goal,0.1767,39.984,17.617,0.047,1.0,0.0
+5,1,guided_start_goal,1.0,0.04,0,0.855,1,reached the goal,0.1767,39.918,17.617,0.047,1.0,0.0
+5,1,guided_crevice_frame,1.0,0.04,0,0.855,0,no plan: every route to the goal is blocked,0.3034,28.8,17.617,nan,nan,0.0
+5,1,local_astar,1.0,0.04,1,0.6886,1,reached the goal,0.1751,14.66,15.958,0.0854,1.0,0.0
+5,1,raw_waypoints,1.0,0.04,1,0.6886,0,collision,-0.0064,3.5,15.958,nan,nan,0.56
+5,1,anchored_waypoints,1.0,0.04,1,0.6886,0,collision,-0.0013,2.8,15.958,nan,nan,0.1035
+5,1,dmp_hoffmann,1.0,0.04,1,0.6886,0,collision,-0.0242,7.35,15.958,nan,nan,0.0496
+5,1,dmp_start_goal,1.0,0.04,1,0.6886,0,collision,-0.0044,2.5,15.958,nan,nan,0.1131
+5,1,dmp_crevice_frame,1.0,0.04,1,0.6886,0,collision,-0.0194,2.3,15.958,nan,nan,0.1231
+5,1,guided_waypoints,1.0,0.04,1,0.6886,1,reached the goal,0.1751,15.975,15.958,0.0665,1.0,0.0
+5,1,guided_start_goal,1.0,0.04,1,0.6886,1,reached the goal,0.1751,17.091,15.958,0.0712,1.0,0.0
+5,1,guided_crevice_frame,1.0,0.04,1,0.6886,1,reached the goal,0.1752,16.0,15.958,0.07,1.0,0.0
+5,1,local_astar,1.0,0.04,2,0.7208,1,reached the goal,0.1617,16.272,17.575,0.1048,1.0,0.0
+5,1,raw_waypoints,1.0,0.04,2,0.7208,0,collision,-0.0055,3.45,17.575,nan,nan,0.1895
+5,1,anchored_waypoints,1.0,0.04,2,0.7208,0,exceeded travel budget,0.2403,53.5,17.575,0.0261,1.0,0.4448
+5,1,dmp_hoffmann,1.0,0.04,2,0.7208,0,collision,-0.0212,9.7,17.575,nan,nan,0.0668
+5,1,dmp_start_goal,1.0,0.04,2,0.7208,0,collision,-0.004,3.75,17.575,nan,nan,0.0931
+5,1,dmp_crevice_frame,1.0,0.04,2,0.7208,0,collision,-0.006,3.3,17.575,nan,nan,0.0987
+5,1,guided_waypoints,1.0,0.04,2,0.7208,1,reached the goal,0.1661,18.364,17.575,0.0718,1.0,0.0
+5,1,guided_start_goal,1.0,0.04,2,0.7208,1,reached the goal,0.1564,17.986,17.575,0.0837,1.0,0.0
+5,1,guided_crevice_frame,1.0,0.04,2,0.7208,1,reached the goal,0.1348,18.591,17.575,0.0238,1.0,0.0
+5,1,local_astar,1.0,0.04,3,0.9031,1,reached the goal,0.1246,13.244,14.185,0.0957,1.0,0.0
+5,1,raw_waypoints,1.0,0.04,3,0.9031,0,collision,-0.0006,7.35,14.185,nan,nan,0.2046
+5,1,anchored_waypoints,1.0,0.04,3,0.9031,0,collision,-0.0326,11.1,14.185,nan,nan,0.0818
+5,1,dmp_hoffmann,1.0,0.04,3,0.9031,0,collision,-0.0137,7.85,14.185,nan,nan,0.0845
+5,1,dmp_start_goal,1.0,0.04,3,0.9031,0,collision,-0.0076,6.5,14.185,nan,nan,0.0849
+5,1,dmp_crevice_frame,1.0,0.04,3,0.9031,0,collision,-0.0486,6.35,14.185,nan,nan,0.0862
+5,1,guided_waypoints,1.0,0.04,3,0.9031,1,reached the goal,0.1203,15.575,14.185,0.0295,1.0,0.0
+5,1,guided_start_goal,1.0,0.04,3,0.9031,1,reached the goal,0.1517,16.0,14.185,0.0214,1.0,0.0
+5,1,guided_crevice_frame,1.0,0.04,3,0.9031,1,reached the goal,0.1517,15.598,14.185,0.0327,1.0,0.0
+5,1,local_astar,1.0,0.04,4,0.792,1,reached the goal,0.1379,17.404,18.945,0.0344,1.0,0.0
+5,1,raw_waypoints,1.0,0.04,4,0.792,0,collision,-0.0063,1.85,18.945,nan,nan,0.1198
+5,1,anchored_waypoints,1.0,0.04,4,0.792,0,collision,-0.0144,1.6,18.945,nan,nan,0.1213
+5,1,dmp_hoffmann,1.0,0.04,4,0.792,0,collision,-0.0025,9.0,18.945,nan,nan,0.0853
+5,1,dmp_start_goal,1.0,0.04,4,0.792,0,collision,-0.0007,1.85,18.945,nan,nan,0.1245
+5,1,dmp_crevice_frame,1.0,0.04,4,0.792,0,collision,-0.0081,1.5,18.945,nan,nan,0.1144
+5,1,guided_waypoints,1.0,0.04,4,0.792,1,reached the goal,0.1379,18.009,18.945,0.0413,1.0,0.0
+5,1,guided_start_goal,1.0,0.04,4,0.792,1,reached the goal,0.1379,18.018,18.945,0.0378,1.0,0.0
+5,1,guided_crevice_frame,1.0,0.04,4,0.792,1,reached the goal,0.1379,18.093,18.945,0.0304,1.0,0.0
+5,1,local_astar,1.0,0.04,5,1.1311,1,reached the goal,0.1632,13.267,14.227,0.0546,1.0,0.0
+5,1,raw_waypoints,1.0,0.04,5,1.1311,0,collision,-0.0312,8.15,14.227,nan,nan,0.3521
+5,1,anchored_waypoints,1.0,0.04,5,1.1311,0,collision,-0.0131,7.65,14.227,nan,nan,0.0757
+5,1,dmp_hoffmann,1.0,0.04,5,1.1311,0,collision,-0.0049,7.6,14.227,nan,nan,0.0765
+5,1,dmp_start_goal,1.0,0.04,5,1.1311,0,collision,-0.0363,6.2,14.227,nan,nan,0.0749
+5,1,dmp_crevice_frame,1.0,0.04,5,1.1311,0,collision,-0.0325,6.15,14.227,nan,nan,0.0779
+5,1,guided_waypoints,1.0,0.04,5,1.1311,1,reached the goal,0.1632,15.892,14.227,0.0284,1.0,0.0
+5,1,guided_start_goal,1.0,0.04,5,1.1311,1,reached the goal,0.1492,16.616,14.227,0.0292,1.0,0.0
+5,1,guided_crevice_frame,1.0,0.04,5,1.1311,1,reached the goal,0.1492,16.55,14.227,0.0292,1.0,0.0
+5,1,local_astar,1.0,0.04,6,0.9912,1,reached the goal,0.2105,14.541,15.748,0.0925,1.0,0.0
+5,1,raw_waypoints,1.0,0.04,6,0.9912,1,reached the goal,0.2748,16.8,15.748,0.0346,1.0,0.0725
+5,1,anchored_waypoints,1.0,0.04,6,0.9912,0,collision,-0.0153,9.2,15.748,nan,nan,0.0845
+5,1,dmp_hoffmann,1.0,0.04,6,0.9912,0,collision,-0.0436,10.8,15.748,0.0887,1.0,0.08
+5,1,dmp_start_goal,1.0,0.04,6,0.9912,1,reached the goal,0.2858,16.85,15.748,0.0363,1.0,0.0659
+5,1,dmp_crevice_frame,1.0,0.04,6,0.9912,0,collision,-0.0104,4.85,15.748,nan,nan,0.089
+5,1,guided_waypoints,1.0,0.04,6,0.9912,1,reached the goal,0.2379,18.144,15.748,0.0385,1.0,0.0
+5,1,guided_start_goal,1.0,0.04,6,0.9912,1,reached the goal,0.2384,18.02,15.748,0.0409,1.0,0.0
+5,1,guided_crevice_frame,1.0,0.04,6,0.9912,1,reached the goal,0.2104,17.973,15.748,0.0558,1.0,0.0
+5,1,local_astar,1.0,0.04,7,0.9297,1,reached the goal,0.1294,19.511,21.755,0.0629,1.0,0.0
+5,1,raw_waypoints,1.0,0.04,7,0.9297,0,collision,-0.0299,7.15,21.755,nan,nan,0.0734
+5,1,anchored_waypoints,1.0,0.04,7,0.9297,0,collision,-0.0046,2.8,21.755,nan,nan,0.1035
+5,1,dmp_hoffmann,1.0,0.04,7,0.9297,0,collision,-0.0224,8.4,21.755,nan,nan,0.0728
+5,1,dmp_start_goal,1.0,0.04,7,0.9297,0,collision,-0.0016,7.25,21.755,nan,nan,0.0694
+5,1,dmp_crevice_frame,1.0,0.04,7,0.9297,0,collision,-0.0073,6.25,21.755,nan,nan,0.0733
+5,1,guided_waypoints,1.0,0.04,7,0.9297,1,reached the goal,0.1261,20.549,21.755,0.0659,1.0,0.0
+5,1,guided_start_goal,1.0,0.04,7,0.9297,1,reached the goal,0.1374,20.706,21.755,0.0694,1.0,0.0
+5,1,guided_crevice_frame,1.0,0.04,7,0.9297,1,reached the goal,0.1373,20.706,21.755,0.0694,1.0,0.0
+5,1,local_astar,1.0,0.04,8,0.872,1,reached the goal,0.1568,14.99,16.234,0.0796,1.0,0.0
+5,1,raw_waypoints,1.0,0.04,8,0.872,0,collision,-0.0068,7.95,16.234,nan,nan,0.0783
+5,1,anchored_waypoints,1.0,0.04,8,0.872,0,collision,-0.0024,7.9,16.234,nan,nan,0.0784
+5,1,dmp_hoffmann,1.0,0.04,8,0.872,0,collision,-0.0309,8.55,16.234,nan,nan,0.0749
+5,1,dmp_start_goal,1.0,0.04,8,0.872,1,reached the goal,0.0094,16.9,16.234,0.0305,1.0,0.0655
+5,1,dmp_crevice_frame,1.0,0.04,8,0.872,0,collision,-0.0032,2.2,16.234,nan,nan,0.1195
+5,1,guided_waypoints,1.0,0.04,8,0.872,1,reached the goal,0.1191,16.706,16.234,0.0164,1.0,0.0
+5,1,guided_start_goal,1.0,0.04,8,0.872,1,reached the goal,0.1191,16.727,16.234,0.0164,1.0,0.0
+5,1,guided_crevice_frame,1.0,0.04,8,0.872,1,reached the goal,0.1191,16.531,16.234,0.0164,1.0,0.0
+5,1,local_astar,1.0,0.04,9,0.6048,1,reached the goal,0.1473,17.532,19.224,0.0321,1.0,0.0
+5,1,raw_waypoints,1.0,0.04,9,0.6048,0,collision,-0.0143,7.15,19.224,nan,nan,0.0907
+5,1,anchored_waypoints,1.0,0.04,9,0.6048,0,collision,-0.0218,13.7,19.224,0.0163,1.0,0.0773
+5,1,dmp_hoffmann,1.0,0.04,9,0.6048,0,collision,-0.0196,8.85,19.224,nan,nan,0.0816
+5,1,dmp_start_goal,1.0,0.04,9,0.6048,0,collision,-0.029,13.15,19.224,0.0359,1.0,0.0727
+5,1,dmp_crevice_frame,1.0,0.04,9,0.6048,0,collision,-0.005,6.3,19.224,nan,nan,0.0769
+5,1,guided_waypoints,1.0,0.04,9,0.6048,1,reached the goal,0.1754,18.352,19.224,0.0321,1.0,0.0
+5,1,guided_start_goal,1.0,0.04,9,0.6048,1,reached the goal,0.1754,18.72,19.224,0.0281,1.0,0.0
+5,1,guided_crevice_frame,1.0,0.04,9,0.6048,1,reached the goal,0.1446,18.972,19.224,0.0311,1.0,0.0

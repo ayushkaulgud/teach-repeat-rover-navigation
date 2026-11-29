@@ -192,7 +192,7 @@ def figure_crossing(rows: list[dict]) -> None:
                           len(values)))
     stats.sort(key=lambda s: s[1])
 
-    fig, ax = plt.subplots(figsize=(8.6, 3.9))
+    fig, ax = plt.subplots(figsize=(8.6, 4.4))
     style(ax, grid_axis="x")
     for index, (method, med, q1, q3, n) in enumerate(stats):
         colour = METHOD_COLOR[method]
@@ -203,9 +203,9 @@ def figure_crossing(rows: list[dict]) -> None:
         ax.annotate(f"{med:.2f}", (med, index), xytext=(0, 13),
                     textcoords="offset points", ha="center", color=INK,
                     fontsize=9, fontweight="bold")
-        ax.annotate(f"n={n}", (ax.get_xlim()[1], index), xytext=(-2, -14),
-                    textcoords="offset points", ha="right", color=MUTED,
-                    fontsize=8)
+        ax.annotate(f"n={n}", (q3, index), xytext=(8, 0),
+                    textcoords="offset points", ha="left", va="center",
+                    color=MUTED, fontsize=8)
     ax.set_yticks(range(len(stats)))
     ax.set_yticklabels([METHOD_LABEL[s[0]] for s in stats], color=INK,
                        fontsize=9.5)
@@ -217,8 +217,15 @@ def figure_crossing(rows: list[dict]) -> None:
                  x=0.012, ha="left", color=INK, fontsize=13, fontweight="bold")
     ax.set_title("Successful drives only. Dot is the median, bar the "
                  "interquartile range.",
-                 loc="left", color=MUTED, fontsize=9.5, pad=10)
-    fig.subplots_adjust(left=0.26, top=0.80)
+                 loc="left", color=MUTED, fontsize=9.5, pad=14)
+    missing = [m for m in FIGURE_METHODS
+               if m not in {s[0] for s in stats}]
+    if missing:
+        fig.text(0.26, 0.035,
+                 "No successful drives, so no crossing to measure: "
+                 + ", ".join(METHOD_LABEL[m] for m in missing),
+                 color=MUTED, fontsize=8)
+    fig.subplots_adjust(left=0.26, top=0.82, bottom=0.26)
     fig.savefig(OUT / "slide_crevice_crossing.png", dpi=200, facecolor=SURFACE)
     plt.close(fig)
 

@@ -136,8 +136,10 @@ def main() -> int:
 
     demos = load_demonstrations(args.demos)
     if args.only_necked:
-        demos = [d for d in demos
-                 if d.layout.crevices and all(c.has_neck for c in d.layout.crevices)]
+        # "any" rather than "all": a branching fissure is one necked crack
+        # plus the solid branches that close the pocket behind it, and those
+        # branches have no neck of their own.
+        demos = [d for d in demos if any(c.has_neck for c in d.layout.crevices)]
     rng = np.random.default_rng(args.seed)
     rows: list[dict] = []
     out = Path(args.out)
@@ -160,8 +162,9 @@ def main() -> int:
     for demo in demos:
         library = Library.learn(demo)
         necked = any(c.has_neck for c in demo.layout.crevices)
+        branching = necked and not all(c.has_neck for c in demo.layout.crevices)
         print(f"demo #{demo.index}: {demo.n_crevices} crevice(s), "
-              f"{'necked crack' if necked else 'free-ended slit'}, "
+              f"{'branching fissure' if branching else 'necked crack' if necked else 'free-ended slit'}, "
               f"{demo.length_m:.1f} m")
         for strength in args.strengths:
             for trial in range(args.trials if strength > 0 else 1):
