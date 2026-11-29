@@ -56,6 +56,7 @@ from pathlib import Path
 
 import numpy as np
 import pybullet as bullet
+from scipy.interpolate import CubicSpline
 import pybullet_data
 
 from dmp import DiscreteDMP2D, HoffmannObstacleCoupling
@@ -78,7 +79,7 @@ from recorded_demo import (
 OUT = ROOT / "results/disturbance"
 
 ONLINE_METHODS = ("Online DMP", "Online obstacle-aware DMP")
-OFFLINE_METHODS = ("Direct waypoints", "Local A*")
+OFFLINE_METHODS = ("Direct waypoints", "Smoothed waypoints", "Local A*")
 ALL_METHODS = OFFLINE_METHODS + ONLINE_METHODS
 
 
@@ -96,12 +97,19 @@ class PoseEstimator:
     def __init__(self, level, seed):
         self.noise_xy = float(level.get("noise_xy_m", 0.0))
         self.noise_heading = math.radians(float(level.get("noise_heading_deg", 0.0)))
-        self.drift_rate = float(level.get("drift_rate_mps", 0.0))
+        # Drift is a random walk, so its magnitude grows with the square root
+        # of elapsed time. Modelling it as a straight-line ramp in a fixed
+        # direction, which this did, both understates it early and makes it
+        # implausibly coherent late: real odometry bias wanders.
+        self.drift_rate = float(level.get("drift_rate_m_per_sqrt_s",
+                                          level.get("drift_rate_mps", 0.0)))
         self.dropout_s = float(level.get("dropout_s", 0.0))
         self.dropout_period_s = float(level.get("dropout_period_s", 6.0))
         self.random = np.random.default_rng(seed)
         direction = self.random.uniform(0, 2 * math.pi)
         self.drift_direction = np.array((math.cos(direction), math.sin(direction)))
+        self.drift = np.zeros(2)
+        self._last_elapsed = 0.0
         self.last_estimate = None
         self.frozen_until = -1.0
 
@@ -111,8 +119,12 @@ class PoseEstimator:
                     (elapsed % self.dropout_period_s) < self.dropout_s:
                 # The estimator has lost its fix: hold the last estimate.
                 return self.last_estimate
-        drift = self.drift_rate * elapsed * self.drift_direction
-        estimate_xy = np.asarray(xy, float) + drift
+        step = max(elapsed - self._last_elapsed, 0.0)
+        self._last_elapsed = elapsed
+        if self.drift_rate > 0.0 and step > 0.0:
+            self.drift = self.drift + self.random.normal(
+                0.0, self.drift_rate * math.sqrt(step), 2)
+        estimate_xy = np.asarray(xy, float) + self.drift
         if self.noise_xy > 0.0:
             estimate_xy = estimate_xy + self.random.normal(0.0, self.noise_xy, 2)
         estimate_heading = heading
@@ -127,17 +139,35 @@ DISTURBANCE_LEVELS = {
     "noise_low": {"noise_xy_m": 0.05, "noise_heading_deg": 1.0},
     "noise_mid": {"noise_xy_m": 0.12, "noise_heading_deg": 3.0},
     "noise_high": {"noise_xy_m": 0.20, "noise_heading_deg": 5.0},
-    "drift": {"noise_xy_m": 0.05, "noise_heading_deg": 1.0, "drift_rate_mps": 0.02},
+    "drift": {"noise_xy_m": 0.05, "noise_heading_deg": 1.0,
+              "drift_rate_m_per_sqrt_s": 0.012},
     "dropout": {"noise_xy_m": 0.05, "noise_heading_deg": 1.0,
                 "dropout_s": 0.75, "dropout_period_s": 6.0},
     "combined": {"noise_xy_m": 0.12, "noise_heading_deg": 3.0,
-                 "drift_rate_mps": 0.02, "dropout_s": 0.5, "dropout_period_s": 6.0},
+                 "drift_rate_m_per_sqrt_s": 0.012, "dropout_s": 0.5,
+                 "dropout_period_s": 6.0},
 }
 
 
 # ---------------------------------------------------------------------------
 # References
 # ---------------------------------------------------------------------------
+
+def smooth_path(path, spacing=0.10):
+    """Cubic spline through the planned waypoints, resampled by arc length."""
+    path = np.asarray(path, float)
+    if len(path) < 4:
+        return path
+    arc = np.concatenate(([0.0], np.cumsum(np.linalg.norm(np.diff(path, axis=0),
+                                                          axis=1))))
+    keep = np.concatenate(([True], np.diff(arc) > 1e-6))
+    path, arc = path[keep], arc[keep]
+    if len(path) < 4:
+        return path
+    query = np.linspace(0.0, arc[-1], max(4, int(arc[-1] / spacing) + 1))
+    return np.column_stack((CubicSpline(arc, path[:, 0])(query),
+                            CubicSpline(arc, path[:, 1])(query)))
+
 
 def _steer(target, xy, heading, cross_track):
     """Shared low-level wheel command. Identical for every planner.
@@ -331,6 +361,13 @@ def run_trial(world, method, model, start_pose, level, seed, extra_obstacle=None
     planned_path = None
     if method == "Direct waypoints":
         planned_path = direct_path(world, (*first_estimate_xy, first_estimate_heading))
+        reference = OfflineReference(planned_path)
+    elif method == "Smoothed waypoints":
+        # The fair offline baseline. Raw replay inherits every jitter in the
+        # recorded route, so beating it says little; a spline through the same
+        # waypoints is what anyone deploying waypoint replay would actually run.
+        planned_path = smooth_path(
+            direct_path(world, (*first_estimate_xy, first_estimate_heading)))
         reference = OfflineReference(planned_path)
     elif method == "Local A*":
         planned_path = astar_path(world, (*first_estimate_xy, first_estimate_heading))

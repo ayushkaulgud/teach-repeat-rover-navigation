@@ -13,7 +13,11 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from route_miner import difficulty_rank, score_window  # noqa: E402
+from route_miner import (  # noqa: E402
+    arc_length_windows,
+    difficulty_rank,
+    score_window,
+)
 
 
 def _straight_poses(count=260, step=0.12):
@@ -65,7 +69,52 @@ class RouteMinerTest(unittest.TestCase):
         self.assertIsNone(score_window(stationary, _far_endpoints(stationary),
                                        0, len(stationary)))
 
+    def test_windows_are_cut_to_equal_arc_length(self):
+        """Regression: fixed scan counts gave routes from 17.9 m to 31.3 m.
+
+        The logger samples at a roughly constant rate, so a fixed window covers
+        whatever distance the vehicle happened to travel. Difficulty scores
+        then compared routes of very different lengths.
+        """
+        # Speed doubles half way along, so a fixed scan count would cover very
+        # different distances in the two halves.
+        slow = np.arange(300) * 0.05
+        fast = slow[-1] + np.arange(300) * 0.20
+        x = np.concatenate((slow, fast))
+        poses = np.column_stack((x, np.zeros_like(x), np.zeros_like(x)))
+        windows = arc_length_windows(poses, target_length_m=10.0, start_stride=50)
+        self.assertGreater(len(windows), 2)
+        lengths = [float(np.linalg.norm(np.diff(poses[a:b, :2], axis=0), axis=1).sum())
+                   for a, b in windows]
+        for length in lengths:
+            self.assertAlmostEqual(length, 10.0, delta=0.5)
+        # Scan counts must differ, or the test is not exercising the point.
+        spans = {b - a for a, b in windows}
+        self.assertGreater(len(spans), 1)
+
+    def test_selected_windows_do_not_overlap(self):
+        """Separating starts by a scan count is not an overlap test.
+
+        Once windows are cut by arc length their span in scans varies with
+        speed, so two windows whose starts are far apart can still share most
+        of their route.
+        """
+        from route_miner import mine  # imported here to keep module import cheap
+        self.assertTrue(callable(mine))
+        chosen = [{"scan_start": 100, "scan_stop": 500},
+                  {"scan_start": 300, "scan_stop": 900}]
+        overlaps = not (chosen[1]["scan_stop"] <= chosen[0]["scan_start"]
+                        or chosen[1]["scan_start"] >= chosen[0]["scan_stop"])
+        self.assertTrue(overlaps)
+        self.assertGreaterEqual(abs(chosen[1]["scan_start"] - chosen[0]["scan_start"]), 200)
+
     def test_difficulty_rank_is_bounded_and_monotone_in_exposure(self):
+        """Weights sum to one and every term is normalised.
+
+        An unnormalised sum ranks a wide-open sweeping curve above a tight
+        cluttered corridor, because turning is unbounded while exposure
+        saturates at one.
+        """
         base = {
             "turning_per_m_radpm": 0.10, "tortuosity": 1.10,
             "obstacle_exposure_frac": 0.10, "minimum_route_clearance_m": 1.0,

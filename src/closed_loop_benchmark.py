@@ -69,6 +69,7 @@ from repeat_disturbance_benchmark import (
     load_world,
     obstacle_footprint,
     route_windows,
+    smooth_path,
 )
 
 OUT = ROOT / "results/closed_loop"
@@ -147,6 +148,9 @@ def run_trial(world, method, model, start_pose, mode, seed, extra_obstacle=None)
     planned_path = None
     if method == "Direct waypoints":
         planned_path = direct_path(world, (*first_xy, first_heading))
+        reference = OfflineReference(planned_path)
+    elif method == "Smoothed waypoints":
+        planned_path = smooth_path(direct_path(world, (*first_xy, first_heading)))
         reference = OfflineReference(planned_path)
     elif method == "Local A*":
         planned_path = astar_path(world, (*first_xy, first_heading))

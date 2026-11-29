@@ -161,12 +161,34 @@ class DisturbanceModelTest(unittest.TestCase):
         np.testing.assert_allclose(xy, (2.0, -1.0))
         self.assertAlmostEqual(heading, 0.5)
 
-    def test_drift_grows_with_elapsed_time(self):
-        estimator = PoseEstimator({"drift_rate_mps": 0.05}, 5)
+    def test_drift_grows_as_a_random_walk(self):
+        """Drift grows with the square root of elapsed time.
+
+        This test previously asserted linear growth, which encoded the wrong
+        model: a straight-line ramp in a fixed direction understates drift
+        early and makes it implausibly coherent late.
+
+        The square-root law governs RMS displacement across realisations, not
+        any single one. A lone random walk can wander anywhere, so asserting
+        on one seed tests the seed rather than the model.
+        """
         truth = np.array((0.0, 0.0))
-        early = np.linalg.norm(estimator(truth, 0.0, 1.0)[0] - truth)
-        late = np.linalg.norm(estimator(truth, 0.0, 20.0)[0] - truth)
-        self.assertGreater(late, early * 5)
+
+        def rms_displacement(elapsed, seeds=200):
+            total = 0.0
+            for seed in range(seeds):
+                estimator = PoseEstimator({"drift_rate_m_per_sqrt_s": 0.05}, seed)
+                # Step in small increments so the walk accumulates properly.
+                for step in np.arange(0.5, elapsed + 1e-9, 0.5):
+                    estimator(truth, 0.0, float(step))
+                total += float(np.dot(estimator.drift, estimator.drift))
+            return math.sqrt(total / seeds)
+
+        near, far = rms_displacement(4.0), rms_displacement(16.0)
+        # Four times the duration should give about twice the displacement.
+        self.assertAlmostEqual(far / near, 2.0, delta=0.35)
+        # And the absolute scale should follow sigma * sqrt(t) in two axes.
+        self.assertAlmostEqual(far, 0.05 * math.sqrt(2 * 16.0), delta=0.08)
 
     def test_obstacle_footprint_covers_the_box_extent(self):
         points = obstacle_footprint(np.array((3.0, -2.0)), half_width=0.45)
