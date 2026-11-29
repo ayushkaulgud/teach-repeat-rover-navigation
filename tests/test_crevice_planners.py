@@ -136,3 +136,33 @@ class TestLocalDriving:
         long = drive_local(layout, sensor=SensorModel(range_m=20.0))
         assert short.success and long.success
         assert long.distance_m <= short.distance_m * 1.15
+
+
+class TestGuidedDriving:
+    """A stored path may bias the planner; it may never override the map."""
+
+    def test_a_guide_through_a_crevice_does_not_drive_the_rover_into_it(self):
+        from crevice_planners import guide_cost
+        layout = world([slit()])
+        straight_through = np.array([layout.start, layout.goal])
+        result = drive_local(layout, guide=straight_through, guide_weight=50.0)
+        assert result.min_clearance_m > 0.0
+        # The penalty field is finite and nonnegative everywhere, so it can
+        # only reorder passable cells, never unblock one.
+        cost = guide_cost(layout, straight_through, 0.1, weight=3.0)
+        assert np.all(np.isfinite(cost)) and cost.min() >= 0.0
+
+    def test_a_guide_is_not_required_and_changes_nothing_when_absent(self):
+        layout = world([slit()])
+        assert drive_local(layout, guide=None).success == drive_local(layout).success
+
+    def test_a_guide_steers_the_choice_of_route_where_the_map_allows_both(self):
+        """Two ways round a slit; the guide decides which one is taken."""
+        layout = world([slit()])
+        left = np.array([[10.0, 1.2], [4.0, 4.0], [4.0, 10.0], [10.0, 12.8]])
+        right = np.array([[10.0, 1.2], [16.0, 4.0], [16.0, 10.0], [10.0, 12.8]])
+        went_left = drive_local(layout, guide=left, guide_weight=6.0)
+        went_right = drive_local(layout, guide=right, guide_weight=6.0)
+        assert went_left.success and went_right.success
+        assert went_left.path[:, 0].min() < went_right.path[:, 0].min()
+        assert went_right.path[:, 0].max() > went_left.path[:, 0].max()

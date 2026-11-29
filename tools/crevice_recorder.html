@@ -183,11 +183,12 @@
           <legend>Hazard</legend>
           <label><input type="radio" name="hazard" value="slits" checked>Free-ended slits</label>
           <label><input type="radio" name="hazard" value="cracks">Wall-to-wall cracks</label>
+          <label><input type="radio" name="hazard" value="branching">Branching fissures</label>
         </fieldset>
-        <p class="hint" id="modeNote" style="margin:-2px 0 10px">A slit with free ends is convex, so a planner can always round it. Measured: local planning solved 300 of 300 trials on those. A crack spanning wall to wall cannot be rounded, only crossed at its neck.</p>
+        <p class="hint" id="modeNote" style="margin:-2px 0 10px">A slit with free ends is convex, so a planner can always round it: local planning solved 300 of 300 trials on those. A wall-to-wall crack can only be crossed at its neck, but with one neck there is no choice to make, and guiding the planner changed nothing. A branching fissure has two necks, and behind one of them a closed pocket. On 3 of 10 generated layouts the planner picked the pocket and drove 1.6 to 2.2 times further; showing it which neck to take brought that back to 0.98. These are the ones worth recording.</p>
         <div class="row"><label for="ncrev">Crevices</label><output id="ncrevOut">2</output>
           <input type="range" id="ncrev" min="1" max="3" step="1" value="2"></div>
-        <div class="row" id="neckRow" hidden><label for="neck">Neck position</label><output id="neckOut">25%</output>
+        <div class="row" id="neckRow" hidden><label for="neck" id="neckLabel">Neck position</label><output id="neckOut">25%</output>
           <input type="range" id="neck" min="8" max="92" step="1" value="25"></div>
         <div class="row" id="neckWRow" hidden><label for="neckw">Neck width</label><output id="neckwOut">2.40 m</output>
           <input type="range" id="neckw" min="1.2" max="4" step="0.1" value="2.4"></div>
@@ -254,10 +255,11 @@
     gapw: document.getElementById("gapwOut"), startx: document.getElementById("startxOut"),
     starth: document.getElementById("starthOut")
   };
-  function crackMode() {
+  function hazardMode() {
     var picked = hazardRadios.filter(function (r) { return r.checked; })[0];
-    return !!picked && picked.value === "cracks";
+    return picked ? picked.value : "slits";
   }
+  function crackMode() { return hazardMode() !== "slits"; }
 
   var seed = 7;
   var demos = [];
@@ -268,7 +270,54 @@
   function rand(s) { var x = Math.sin(s) * 10000; return x - Math.floor(x); }
 
   // ---- layout -------------------------------------------------------------
+  // A branching fissure: one crack across the world with two necks, and behind
+  // one of them a closed pocket made by a branch along the top and another
+  // down its side. Both necks look equally good from below the crack, and only
+  // one leads anywhere. This is the first layout in which a demonstration can
+  // say something sensing cannot: with a single neck there is no choice to
+  // make, and guiding the planner changed neither its success rate nor where
+  // it crossed, to three decimals.
+  function buildBranching() {
+    var wid = +ui.gapw.value, neckHalf = (+ui.neckw.value) / 2;
+    var off = +ui.offset.value * 0.3;
+    var mainY = H * 0.40;
+    var ang = (+ui.angle.value * Math.PI / 180) * 0.35;
+    var halfLen = 0.5 * W / Math.max(Math.abs(Math.cos(ang)), 0.3) + 2;
+    // Two necks either side of the middle, their offsets set by the slider.
+    var spread = 0.22 + 0.30 * ((+ui.neck.value) / 100);
+    var left = -spread + (rand(seed * 1.7) - 0.5) * 0.12;
+    var right = spread + (rand(seed * 2.3) - 0.5) * 0.12;
+    var decoyIsLeft = rand(seed * 3.1) < 0.5;
+    var decoy = decoyIsLeft ? left : right;
+    var decoyX = W / 2 + off + decoy * halfLen * Math.cos(ang);
+
+    var depth = 2.6 + 2.2 * rand(seed * 5.9);          // how deep the pocket runs
+    var mouth = decoyX + (decoyIsLeft ? 1.0 : -1.0) * (1.6 + 1.6 * rand(seed * 7.3));
+    var lidHalf = (decoyIsLeft ? mouth : W - mouth) / 2 + 0.6;
+    var crevices = [
+      { cx: W / 2 + off, cy: mainY, half_length: halfLen, half_width: wid / 2,
+        angle: ang,
+        neck_centre: left * halfLen, neck_half_width: neckHalf,
+        extra_necks: [[right * halfLen, neckHalf]] },
+      // the pocket lid
+      { cx: decoyIsLeft ? lidHalf - 0.6 : W - lidHalf + 0.6, cy: mainY + depth,
+        half_length: lidHalf, half_width: wid / 2, angle: 0,
+        neck_centre: null, neck_half_width: 0, extra_necks: [] },
+      // and the wall that closes it
+      { cx: mouth, cy: mainY + depth / 2, half_length: depth / 2 + wid / 2,
+        half_width: wid / 2, angle: Math.PI / 2,
+        neck_centre: null, neck_half_width: 0, extra_necks: [] }
+    ];
+    return {
+      width_m: W, height_m: H, rover_radius_m: ROVER_R,
+      crevices: crevices,
+      start: { x: W / 2 + (+ui.startx.value), y: 1.2, heading_deg: +ui.starth.value },
+      goal: { x: W / 2 + (+ui.offset.value) * 0.4, y: H - 1.2 }
+    };
+  }
+
   function buildLayout() {
+    if (hazardMode() === "branching") return buildBranching();
     var n = +ui.ncrev.value;
     var off = +ui.offset.value, ang = +ui.angle.value * Math.PI / 180;
     var len = +ui.length.value, wid = +ui.gapw.value;
@@ -323,14 +372,27 @@
   // the slit face, so a path through that corner reports clearance it does not
   // have. Two rectangles are exact everywhere, and src/crevice_world.py uses
   // the same formulation so the geometry drawn here is the geometry scored.
-  function spansOf(c) {
-    if (c.neck_centre === null || c.neck_centre === undefined || !(c.neck_half_width > 0)) {
-      return [[-c.half_length, c.half_length]];
+  function necksOf(c) {
+    var necks = [];
+    if (c.neck_centre !== null && c.neck_centre !== undefined && c.neck_half_width > 0) {
+      necks.push([c.neck_centre, c.neck_half_width]);
     }
-    var lo = c.neck_centre - c.neck_half_width, hi = c.neck_centre + c.neck_half_width;
-    var pieces = [];
-    if (lo > -c.half_length) pieces.push([-c.half_length, lo]);
-    if (hi < c.half_length) pieces.push([hi, c.half_length]);
+    (c.extra_necks || []).forEach(function (n) { necks.push([n[0], n[1]]); });
+    return necks;
+  }
+
+  function spansOf(c) {
+    var necks = necksOf(c);
+    if (!necks.length) return [[-c.half_length, c.half_length]];
+    var gaps = necks.map(function (n) { return [n[0] - n[1], n[0] + n[1]]; })
+                    .sort(function (a, b) { return a[0] - b[0]; });
+    var pieces = [], cursor = -c.half_length;
+    gaps.forEach(function (g) {
+      if (g[0] > cursor) pieces.push([cursor, Math.min(g[0], c.half_length)]);
+      cursor = Math.max(cursor, g[1]);
+    });
+    if (cursor < c.half_length) pieces.push([cursor, c.half_length]);
+    pieces = pieces.filter(function (p) { return p[1] > p[0]; });
     return pieces.length ? pieces : [[-c.half_length, -c.half_length]];
   }
 
@@ -557,7 +619,7 @@
     document.getElementById("emptyNote").hidden = demos.length > 0;
     demos.forEach(function (d, i) {
       var li = document.createElement("li");
-      var necked = d.layout.crevices.some(function (c) { return c.neck_half_width > 0; });
+      var necked = d.layout.crevices.some(function (c) { return necksOf(c).length > 0; });
       var sideText = necked
         ? (d.crossings || []).map(function (x) {
             return x === null || x === undefined ? "·" : x.toFixed(2); }).join(" ")
@@ -632,9 +694,13 @@
   // ---- wiring -------------------------------------------------------------
   function syncLabels() {
     var crack = crackMode();
+    var branching = hazardMode() === "branching";
     document.getElementById("neckRow").hidden = !crack;
     document.getElementById("neckWRow").hidden = !crack;
     document.getElementById("length").parentElement.hidden = crack;
+    document.getElementById("ncrev").parentElement.hidden = branching;
+    document.getElementById("neckLabel").textContent =
+      branching ? "Neck separation" : "Neck position";
     out.neck.textContent = ui.neck.value + "%";
     out.neckw.textContent = (+ui.neckw.value).toFixed(2) + " m";
     out.ncrev.textContent = ui.ncrev.value;

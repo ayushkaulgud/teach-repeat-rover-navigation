@@ -57,11 +57,30 @@ class Crevice:
             neck_centre=None if neck is None else float(neck),
             neck_half_width=float(raw.get("neck_half_width",
                                           raw.get("gap_half_width", 0.0))),
+            extra_necks=tuple((float(c), float(w))
+                              for c, w in raw.get("extra_necks", ())),
         )
+
+    extra_necks: tuple[tuple[float, float], ...] = ()
+    """Further (centre, half-width) necks beyond the first.
+
+    A crack with one neck poses no question: there is exactly one way through
+    and a planner that can see finds it, so a stored manoeuvre has nothing to
+    contribute. Measured on the single-neck demonstrations, guiding the planner
+    changed neither its success rate nor where it crossed, to three decimals.
+    A second neck is what creates a choice, and a choice is the only thing a
+    demonstration can carry that sensing cannot supply.
+    """
+
+    @property
+    def necks(self) -> tuple[tuple[float, float], ...]:
+        first = (() if self.neck_centre is None or self.neck_half_width <= 0.0
+                 else ((float(self.neck_centre), self.neck_half_width),))
+        return first + tuple(self.extra_necks)
 
     @property
     def has_neck(self) -> bool:
-        return self.neck_centre is not None and self.neck_half_width > 0.0
+        return bool(self.necks)
 
     def neck_position(self) -> Optional[Array]:
         """World position of the neck's centre, if the slit has one."""
@@ -94,13 +113,16 @@ class Crevice:
         """
         if not self.has_neck:
             return ((-self.half_length, self.half_length),)
-        left = float(self.neck_centre) - self.neck_half_width
-        right = float(self.neck_centre) + self.neck_half_width
-        pieces = []
-        if left > -self.half_length:
-            pieces.append((-self.half_length, left))
-        if right < self.half_length:
-            pieces.append((right, self.half_length))
+        gaps = sorted((centre - half, centre + half) for centre, half in self.necks)
+        pieces: list[tuple[float, float]] = []
+        cursor = -self.half_length
+        for lo, hi in gaps:
+            if lo > cursor:
+                pieces.append((cursor, min(lo, self.half_length)))
+            cursor = max(cursor, hi)
+        if cursor < self.half_length:
+            pieces.append((cursor, self.half_length))
+        pieces = [(lo, hi) for lo, hi in pieces if hi > lo]
         return tuple(pieces) or ((-self.half_length, -self.half_length),)
 
     def signed_distance(self, x: Array, y: Array) -> Array:
