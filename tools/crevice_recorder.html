@@ -1,0 +1,559 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Crevice Demo Recorder</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  /* Layout: instrument panel. Plan view holds the left column at desktop width,
+     controls stack to its right, everything collapses to one column on a phone. */
+  :root {
+    --bg: #eef2f4;
+    --panel: #ffffff;
+    --ink: #182026;
+    --muted: #66737c;
+    --line: #d5dde2;
+    --grid: #e3eaee;
+    --hazard: #ad4030;
+    --hazard-fill: rgba(173, 64, 48, 0.13);
+    --track: #0c6773;
+    --track-soft: rgba(12, 103, 115, 0.16);
+    --start: #4a6b2f;
+    --goal: #8a5a12;
+    --bad: #c0392b;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #11171a;
+      --panel: #192024;
+      --ink: #e6edf1;
+      --muted: #8c99a1;
+      --line: #28333a;
+      --grid: #1f292e;
+      --hazard: #e0705b;
+      --hazard-fill: rgba(224, 112, 91, 0.16);
+      --track: #40b4c1;
+      --track-soft: rgba(64, 180, 193, 0.2);
+      --start: #8fc06a;
+      --goal: #d9a441;
+      --bad: #e4675a;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #11171a;
+    --panel: #192024;
+    --ink: #e6edf1;
+    --muted: #8c99a1;
+    --line: #28333a;
+    --grid: #1f292e;
+    --hazard: #e0705b;
+    --hazard-fill: rgba(224, 112, 91, 0.16);
+    --track: #40b4c1;
+    --track-soft: rgba(64, 180, 193, 0.2);
+    --start: #8fc06a;
+    --goal: #d9a441;
+    --bad: #e4675a;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 20px 36px;
+  }
+  header { margin-bottom: 18px; }
+  h1 {
+    font-size: 1.3rem; font-weight: 600; margin: 0 0 4px;
+    letter-spacing: -0.01em; text-wrap: balance;
+  }
+  header p { margin: 0; color: var(--muted); max-width: 62ch; }
+
+  .cols { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 860px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+    min-width: 0;
+  }
+  .card + .card { margin-top: 14px; }
+  .card h2 {
+    font-size: 0.72rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.09em; color: var(--muted); margin: 0 0 10px;
+  }
+
+  #plan { width: 100%; height: auto; display: block; border-radius: 6px; touch-action: none; cursor: crosshair; }
+
+  .status {
+    display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline;
+    margin-top: 10px; font-family: var(--font-mono); font-size: 0.78rem;
+    color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .status b { color: var(--ink); font-weight: 500; }
+  .status .warn { color: var(--bad); font-weight: 500; }
+
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; margin-bottom: 9px; }
+  .row label { color: var(--muted); font-size: 0.82rem; }
+  .row output { font-family: var(--font-mono); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+  input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--track); margin: 0; }
+
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    font: inherit; font-size: 0.82rem; font-weight: 500;
+    padding: 7px 12px; border-radius: 6px;
+    border: 1px solid var(--line); background: transparent; color: var(--ink);
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--track); color: var(--track); }
+  button:focus-visible { outline: 2px solid var(--track); outline-offset: 2px; }
+  button.primary { background: var(--track); border-color: var(--track); color: #fff; }
+  button.primary:hover { opacity: 0.9; color: #fff; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  ul.demos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; }
+  ul.demos li {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center;
+    padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;
+    font-family: var(--font-mono); font-size: 0.74rem; font-variant-numeric: tabular-nums;
+  }
+  ul.demos .tag { color: var(--muted); }
+  ul.demos button { padding: 2px 7px; font-size: 0.72rem; }
+  .empty { color: var(--muted); font-size: 0.82rem; margin: 0; }
+
+  textarea {
+    width: 100%; min-height: 128px; resize: vertical;
+    font-family: var(--font-mono); font-size: 0.72rem; line-height: 1.45;
+    background: var(--bg); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 6px; padding: 8px;
+  }
+  .hint { color: var(--muted); font-size: 0.78rem; margin: 8px 0 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: 0.76rem; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Crevice Demo Recorder</h1>
+    <p>Drag from <b>S</b> to <b>F</b> to show the rover how to get past the crevices. Position and timing are both recorded, so the demonstration carries a speed profile and not just a shape. Change the layout and record again to build a set across a family of similar hazards.</p>
+  </header>
+
+  <div class="cols">
+    <div>
+      <div class="card">
+        <canvas id="plan" width="880" height="620"></canvas>
+        <div class="status">
+          <span>cursor <b id="pos">—</b></span>
+          <span>points <b id="npts">0</b></span>
+          <span>length <b id="plen">0.00 m</b></span>
+          <span>time <b id="ptime">0.00 s</b></span>
+          <span>min clearance <b id="pclr">—</b></span>
+          <span id="verdict"></span>
+        </div>
+        <div class="legend">
+          <span><i class="swatch" style="background:var(--hazard)"></i>crevice</span>
+          <span><i class="swatch" style="background:var(--track)"></i>current drag</span>
+          <span><i class="swatch" style="background:var(--track-soft)"></i>saved demos</span>
+          <span><i class="swatch" style="background:var(--start)"></i>start</span>
+          <span><i class="swatch" style="background:var(--goal)"></i>goal</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Layout</h2>
+        <div class="row"><label for="ncrev">Crevices</label><output id="ncrevOut">2</output>
+          <input type="range" id="ncrev" min="1" max="3" step="1" value="2"></div>
+        <div class="row"><label for="offset">Lateral offset</label><output id="offsetOut">0.0 m</output>
+          <input type="range" id="offset" min="-4" max="4" step="0.1" value="0"></div>
+        <div class="row"><label for="angle">Crevice angle</label><output id="angleOut">0°</output>
+          <input type="range" id="angle" min="-60" max="60" step="1" value="0"></div>
+        <div class="row"><label for="length">Crevice length</label><output id="lengthOut">7.0 m</output>
+          <input type="range" id="length" min="3" max="12" step="0.1" value="7"></div>
+        <div class="row"><label for="gapw">Crevice width</label><output id="gapwOut">0.70 m</output>
+          <input type="range" id="gapw" min="0.3" max="2.5" step="0.05" value="0.7"></div>
+        <div class="row"><label for="startx">Start offset</label><output id="startxOut">0.0 m</output>
+          <input type="range" id="startx" min="-5" max="5" step="0.1" value="0"></div>
+        <div class="row"><label for="starth">Start heading</label><output id="starthOut">90°</output>
+          <input type="range" id="starth" min="30" max="150" step="1" value="90"></div>
+        <div class="btns">
+          <button id="shuffle">New layout</button>
+          <button id="reset">Reset sliders</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Demonstrations</h2>
+        <div class="btns" style="margin-bottom:10px">
+          <button id="save" class="primary" disabled>Save drag</button>
+          <button id="undo" disabled>Clear drag</button>
+          <button id="clearAll">Delete all</button>
+        </div>
+        <ul class="demos" id="list"></ul>
+        <p class="empty" id="emptyNote">Nothing recorded yet.</p>
+      </div>
+
+      <div class="card">
+        <h2>Export</h2>
+        <div class="btns" style="margin-bottom:10px">
+          <button id="build">Build JSON</button>
+          <button id="copy">Copy</button>
+        </div>
+        <textarea id="out" spellcheck="false" placeholder="Press Build JSON to assemble every saved demonstration with the layout it was recorded on."></textarea>
+        <p class="hint">Select the text and copy it if the copy button is blocked. Each demo carries its own layout, so a set recorded across several layouts stays self-describing.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var W = 20, H = 14;              // world size, metres
+  var ROVER_R = 0.42;              // body radius, metres
+  var canvas = document.getElementById("plan");
+  var ctx = canvas.getContext("2d");
+
+  var ui = {};
+  ["ncrev","offset","angle","length","gapw","startx","starth"].forEach(function (k) {
+    ui[k] = document.getElementById(k);
+  });
+  var out = {
+    ncrev: document.getElementById("ncrevOut"), offset: document.getElementById("offsetOut"),
+    angle: document.getElementById("angleOut"), length: document.getElementById("lengthOut"),
+    gapw: document.getElementById("gapwOut"), startx: document.getElementById("startxOut"),
+    starth: document.getElementById("starthOut")
+  };
+
+  var seed = 7;
+  var demos = [];
+  var drag = null;          // {points: [{x,y,t}], crossed: bool, minClear: number}
+  var layout = null;
+
+  function rand(s) { var x = Math.sin(s) * 10000; return x - Math.floor(x); }
+
+  // ---- layout -------------------------------------------------------------
+  function buildLayout() {
+    var n = +ui.ncrev.value;
+    var off = +ui.offset.value, ang = +ui.angle.value * Math.PI / 180;
+    var len = +ui.length.value, wid = +ui.gapw.value;
+    var crevices = [];
+    for (var i = 0; i < n; i++) {
+      var t = n === 1 ? 0.5 : 0.32 + 0.36 * (i / (n - 1));
+      var jitterX = (rand(seed + i * 13.1) - 0.5) * 3.2;
+      var jitterA = (rand(seed + i * 7.7) - 0.5) * 0.5;
+      var side = i % 2 === 0 ? -1 : 1;
+      crevices.push({
+        cx: W / 2 + off + jitterX + side * 2.4,
+        cy: H * t,
+        half_length: len / 2 * (0.75 + 0.5 * rand(seed + i * 3.3)),
+        half_width: wid / 2,
+        angle: ang + jitterA
+      });
+    }
+    return {
+      width_m: W, height_m: H, rover_radius_m: ROVER_R,
+      crevices: crevices,
+      start: { x: W / 2 + (+ui.startx.value), y: 1.2, heading_deg: +ui.starth.value },
+      goal: { x: W / 2 + (+ui.offset.value) * 0.4, y: H - 1.2 }
+    };
+  }
+
+  // Signed distance from a point to a crevice slit (rotated rectangle).
+  function sdfCrevice(c, x, y) {
+    var dx = x - c.cx, dy = y - c.cy;
+    var ca = Math.cos(-c.angle), sa = Math.sin(-c.angle);
+    var lx = dx * ca - dy * sa, ly = dx * sa + dy * ca;
+    var ex = Math.abs(lx) - c.half_length, ey = Math.abs(ly) - c.half_width;
+    var ox = Math.max(ex, 0), oy = Math.max(ey, 0);
+    return Math.hypot(ox, oy) + Math.min(Math.max(ex, ey), 0);
+  }
+
+  function clearanceAt(x, y) {
+    var best = Infinity;
+    for (var i = 0; i < layout.crevices.length; i++) {
+      best = Math.min(best, sdfCrevice(layout.crevices[i], x, y) - ROVER_R);
+    }
+    // Walls count too: the rover cannot leave the plan.
+    best = Math.min(best, x - ROVER_R, W - x - ROVER_R, y - ROVER_R, H - y - ROVER_R);
+    return best;
+  }
+
+  // Which side of each crevice the path passed, in the crevice's own frame.
+  // This is the choice a repulsive avoidance term cannot represent.
+  function sidesOf(points) {
+    return layout.crevices.map(function (c) {
+      var sum = 0, weight = 0;
+      points.forEach(function (p) {
+        var dx = p.x - c.cx, dy = p.y - c.cy;
+        var ca = Math.cos(-c.angle), sa = Math.sin(-c.angle);
+        var ly = dx * sa + dy * ca;
+        var d = Math.hypot(dx, dy);
+        var w = 1 / (1 + d * d);     // weight by proximity to that crevice
+        sum += w * Math.sign(ly); weight += w;
+      });
+      return weight > 0 && sum / weight < 0 ? -1 : 1;
+    });
+  }
+
+  // ---- drawing ------------------------------------------------------------
+  function sx(x) { return x / W * canvas.width; }
+  function sy(y) { return canvas.height - y / H * canvas.height; }
+
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  function draw() {
+    var w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = css("--panel"); ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = css("--grid"); ctx.lineWidth = 1;
+    for (var gx = 1; gx < W; gx++) { ctx.beginPath(); ctx.moveTo(sx(gx), 0); ctx.lineTo(sx(gx), h); ctx.stroke(); }
+    for (var gy = 1; gy < H; gy++) { ctx.beginPath(); ctx.moveTo(0, sy(gy)); ctx.lineTo(w, sy(gy)); ctx.stroke(); }
+
+    ctx.strokeStyle = css("--line"); ctx.lineWidth = 1.5;
+    ctx.strokeRect(0.75, 0.75, w - 1.5, h - 1.5);
+
+    layout.crevices.forEach(function (c) {
+      ctx.save();
+      ctx.translate(sx(c.cx), sy(c.cy));
+      ctx.rotate(-c.angle);
+      var pw = c.half_length * 2 / W * w, ph = c.half_width * 2 / H * h;
+      ctx.fillStyle = css("--hazard-fill");
+      ctx.strokeStyle = css("--hazard");
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(-pw / 2, -ph / 2, pw, ph, Math.min(ph / 2, 8));
+      else ctx.rect(-pw / 2, -ph / 2, pw, ph);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    });
+
+    demos.forEach(function (d) {
+      ctx.strokeStyle = css("--track-soft"); ctx.lineWidth = 2.5;
+      ctx.lineJoin = ctx.lineCap = "round";
+      ctx.beginPath();
+      d.points.forEach(function (p, i) { i ? ctx.lineTo(sx(p.x), sy(p.y)) : ctx.moveTo(sx(p.x), sy(p.y)); });
+      ctx.stroke();
+    });
+
+    if (drag && drag.points.length > 1) {
+      ctx.strokeStyle = drag.crossed ? css("--bad") : css("--track");
+      ctx.lineWidth = 3; ctx.lineJoin = ctx.lineCap = "round";
+      ctx.beginPath();
+      drag.points.forEach(function (p, i) { i ? ctx.lineTo(sx(p.x), sy(p.y)) : ctx.moveTo(sx(p.x), sy(p.y)); });
+      ctx.stroke();
+    }
+
+    marker(layout.start.x, layout.start.y, css("--start"), "S");
+    marker(layout.goal.x, layout.goal.y, css("--goal"), "F");
+
+    // Heading tick on the start marker.
+    var a = layout.start.heading_deg * Math.PI / 180;
+    ctx.strokeStyle = css("--start"); ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(sx(layout.start.x), sy(layout.start.y));
+    ctx.lineTo(sx(layout.start.x + Math.cos(a) * 1.1), sy(layout.start.y + Math.sin(a) * 1.1));
+    ctx.stroke();
+  }
+
+  function marker(x, y, color, label) {
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(sx(x), sy(y), 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = "600 12px " + (css("--font-sans") || "sans-serif");
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(label, sx(x), sy(y) + 0.5);
+  }
+
+  // ---- interaction --------------------------------------------------------
+  function toWorld(ev) {
+    var r = canvas.getBoundingClientRect();
+    return {
+      x: (ev.clientX - r.left) / r.width * W,
+      y: H - (ev.clientY - r.top) / r.height * H
+    };
+  }
+
+  function stats() {
+    var n = drag ? drag.points.length : 0;
+    document.getElementById("npts").textContent = n;
+    var len = 0;
+    if (drag) for (var i = 1; i < n; i++) {
+      len += Math.hypot(drag.points[i].x - drag.points[i - 1].x, drag.points[i].y - drag.points[i - 1].y);
+    }
+    document.getElementById("plen").textContent = len.toFixed(2) + " m";
+    var t = n > 1 ? (drag.points[n - 1].t - drag.points[0].t) / 1000 : 0;
+    document.getElementById("ptime").textContent = t.toFixed(2) + " s";
+    document.getElementById("pclr").textContent = drag && isFinite(drag.minClear)
+      ? drag.minClear.toFixed(2) + " m" : "—";
+    var v = document.getElementById("verdict");
+    if (!drag || n < 2) { v.textContent = ""; v.className = ""; }
+    else if (drag.crossed) { v.textContent = "path hits a crevice"; v.className = "warn"; }
+    else { v.textContent = "clear"; v.className = ""; }
+    document.getElementById("save").disabled = !drag || n < 8 || drag.crossed;
+    document.getElementById("undo").disabled = !drag;
+  }
+
+  function begin(ev) {
+    ev.preventDefault();
+    var p = toWorld(ev);
+    drag = { points: [{ x: p.x, y: p.y, t: performance.now() }], crossed: false, minClear: clearanceAt(p.x, p.y) };
+    if (drag.minClear < 0) drag.crossed = true;
+    canvas.setPointerCapture(ev.pointerId);
+    draw(); stats();
+  }
+
+  function move(ev) {
+    var p = toWorld(ev);
+    document.getElementById("pos").textContent = p.x.toFixed(1) + ", " + p.y.toFixed(1);
+    if (!drag) return;
+    var last = drag.points[drag.points.length - 1];
+    if (Math.hypot(p.x - last.x, p.y - last.y) < 0.04) return;
+    drag.points.push({ x: p.x, y: p.y, t: performance.now() });
+    var c = clearanceAt(p.x, p.y);
+    drag.minClear = Math.min(drag.minClear, c);
+    if (c < 0) drag.crossed = true;
+    draw(); stats();
+  }
+
+  function end(ev) {
+    if (!drag) return;
+    try { canvas.releasePointerCapture(ev.pointerId); } catch (e) {}
+    draw(); stats();
+  }
+
+  canvas.addEventListener("pointerdown", begin);
+  canvas.addEventListener("pointermove", move);
+  canvas.addEventListener("pointerup", end);
+  canvas.addEventListener("pointercancel", end);
+
+  // ---- demo list ----------------------------------------------------------
+  function renderList() {
+    var ul = document.getElementById("list");
+    ul.innerHTML = "";
+    document.getElementById("emptyNote").hidden = demos.length > 0;
+    demos.forEach(function (d, i) {
+      var li = document.createElement("li");
+      var sideText = d.sides.map(function (s) { return s < 0 ? "L" : "R"; }).join("");
+      li.innerHTML = '<span class="tag">#' + (i + 1) + '</span>' +
+        '<span>' + d.length_m.toFixed(1) + ' m &middot; ' + d.duration_s.toFixed(1) + ' s &middot; ' +
+        d.points.length + ' pts &middot; clr ' + d.min_clearance_m.toFixed(2) + ' &middot; side ' + sideText + '</span>';
+      var del = document.createElement("button");
+      del.textContent = "delete";
+      del.addEventListener("click", function () { demos.splice(i, 1); renderList(); draw(); persist(); });
+      li.appendChild(del);
+      ul.appendChild(li);
+    });
+  }
+
+  document.getElementById("save").addEventListener("click", function () {
+    if (!drag || drag.points.length < 8 || drag.crossed) return;
+    var pts = drag.points, len = 0;
+    for (var i = 1; i < pts.length; i++) len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+    var t0 = pts[0].t;
+    demos.push({
+      layout: JSON.parse(JSON.stringify(layout)),
+      points: pts.map(function (p) { return { x: +p.x.toFixed(4), y: +p.y.toFixed(4), t: +((p.t - t0) / 1000).toFixed(4) }; }),
+      length_m: len,
+      duration_s: (pts[pts.length - 1].t - t0) / 1000,
+      min_clearance_m: drag.minClear,
+      sides: sidesOf(pts)
+    });
+    drag = null;
+    renderList(); draw(); stats(); persist();
+  });
+
+  document.getElementById("undo").addEventListener("click", function () { drag = null; draw(); stats(); });
+  document.getElementById("clearAll").addEventListener("click", function () { demos = []; renderList(); draw(); persist(); });
+
+  // ---- export -------------------------------------------------------------
+  function buildJSON() {
+    return JSON.stringify({
+      format: "crevice-demos/1",
+      recorded_utc: new Date().toISOString(),
+      world: { width_m: W, height_m: H, rover_radius_m: ROVER_R },
+      note: "Each demo carries the layout it was drawn on. t is seconds from the start of the drag. sides is the passing side per crevice in that crevice's own frame, -1 left, +1 right.",
+      demos: demos
+    }, null, 1);
+  }
+  document.getElementById("build").addEventListener("click", function () {
+    document.getElementById("out").value = buildJSON();
+  });
+  document.getElementById("copy").addEventListener("click", function () {
+    var ta = document.getElementById("out");
+    if (!ta.value) ta.value = buildJSON();
+    var btn = this;
+    try {
+      navigator.clipboard.writeText(ta.value).then(function () {
+        btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1400);
+      }, function () { ta.select(); btn.textContent = "Select and copy"; });
+    } catch (e) { ta.select(); btn.textContent = "Select and copy"; }
+  });
+
+  // ---- persistence (per viewer, best effort) ------------------------------
+  function persist() {
+    try { localStorage.setItem("crevice-demos", JSON.stringify(demos)); } catch (e) {}
+  }
+  function restore() {
+    try {
+      var raw = localStorage.getItem("crevice-demos");
+      if (raw) demos = JSON.parse(raw) || [];
+    } catch (e) { demos = []; }
+  }
+
+  // ---- wiring -------------------------------------------------------------
+  function syncLabels() {
+    out.ncrev.textContent = ui.ncrev.value;
+    out.offset.textContent = (+ui.offset.value).toFixed(1) + " m";
+    out.angle.textContent = ui.angle.value + "°";
+    out.length.textContent = (+ui.length.value).toFixed(1) + " m";
+    out.gapw.textContent = (+ui.gapw.value).toFixed(2) + " m";
+    out.startx.textContent = (+ui.startx.value).toFixed(1) + " m";
+    out.starth.textContent = ui.starth.value + "°";
+  }
+  function refresh() {
+    syncLabels(); layout = buildLayout(); drag = null; draw(); stats();
+  }
+  Object.keys(ui).forEach(function (k) { ui[k].addEventListener("input", refresh); });
+  document.getElementById("shuffle").addEventListener("click", function () { seed = Math.random() * 1000; refresh(); });
+  document.getElementById("reset").addEventListener("click", function () {
+    ui.ncrev.value = 2; ui.offset.value = 0; ui.angle.value = 0;
+    ui.length.value = 7; ui.gapw.value = 0.7; ui.startx.value = 0; ui.starth.value = 90;
+    seed = 7; refresh();
+  });
+
+  function fit() {
+    var box = canvas.parentElement.getBoundingClientRect();
+    var cssW = Math.max(260, box.width - 28);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.style.width = cssW + "px";
+    canvas.style.height = (cssW * H / W) + "px";
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssW * H / W * dpr);
+    draw();
+  }
+  window.addEventListener("resize", fit);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+
+  restore();
+  syncLabels();
+  layout = buildLayout();
+  renderList();
+  fit();
+  stats();
+})();
+</script>
