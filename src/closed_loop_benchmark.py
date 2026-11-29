@@ -301,7 +301,10 @@ def main():
                         })
                 print(f"  {scan_start}-{scan_stop - 1} {mode} "
                       f"trial {trial + 1}/{arguments.trials} done", flush=True)
-        _checkpoint(rows)
+                # Checkpoint every batch, not every route. This container is
+                # restarted from time to time, and a route takes long enough
+                # that a per-route checkpoint still loses most of a run.
+                _checkpoint(rows)
 
     bullet.disconnect()
 
