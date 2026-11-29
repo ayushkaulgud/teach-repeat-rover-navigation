@@ -122,8 +122,9 @@ def figure_transfer(rows: list[dict]) -> None:
         centres.append(np.median([r["configuration_distance_m"] for r in inside]))
         bands.append((lo, hi))
 
-    fig, ax = plt.subplots(figsize=(8.6, 5.0))
+    fig, ax = plt.subplots(figsize=(9.6, 5.4))
     style(ax)
+    ends: list[tuple[float, float, str, str]] = []
     for method in FIGURE_METHODS:
         xs, ys, los, his = [], [], [], []
         for centre, (lo, hi) in zip(centres, bands):
@@ -138,27 +139,42 @@ def figure_transfer(rows: list[dict]) -> None:
             los.append(100 * low)
             his.append(100 * high)
         colour = METHOD_COLOR[method]
-        ax.fill_between(xs, los, his, color=colour, alpha=0.11, linewidth=0)
+        ax.fill_between(xs, los, his, color=colour, alpha=0.08, linewidth=0)
         ax.plot(xs, ys, color=colour, linewidth=2.0, marker="o",
                 markersize=5.5, markeredgecolor=SURFACE, markeredgewidth=1.6,
                 label=METHOD_LABEL[method], zorder=3)
         if xs:
-            ax.annotate(METHOD_LABEL[method], (xs[-1], ys[-1]),
-                        xytext=(7, 0), textcoords="offset points",
-                        color=INK, fontsize=8.5, va="center")
+            ends.append((ys[-1], xs[-1], METHOD_LABEL[method], colour))
+
+    # Several of these arms land on the same value, which is the result rather
+    # than a drawing problem, so the labels are pushed apart vertically instead
+    # of being stacked on top of one another.
+    ends.sort()
+    spacing = 6.0          # percentage points, the units of this axis
+    placed: list[float] = []
+    for y, x, label, colour in ends:
+        target = y
+        while any(abs(target - other) < spacing for other in placed):
+            target += spacing
+        placed.append(target)
+        if abs(target - y) > 0.2:
+            ax.plot([x, x + 0.035], [y, target], color=colour, linewidth=0.9,
+                    alpha=0.75, clip_on=False, zorder=2)
+        ax.text(x + 0.045, target, label, color=INK, fontsize=8.5,
+                va="center", ha="left", clip_on=False)
 
     ax.set_xlabel("How far the hazard has moved from the demonstrated one (m)",
                   color=MUTED, fontsize=9.5)
     ax.set_ylabel("Reached the goal (%)", color=MUTED, fontsize=9.5)
     ax.set_ylim(-4, 104)
     ax.set_xlim(left=0)
-    ax.legend(frameon=False, fontsize=8.5, labelcolor=INK, ncols=2,
-              loc="lower left")
+    ax.legend(frameon=False, fontsize=8.5, labelcolor=INK, ncols=3,
+              loc="upper center", bbox_to_anchor=(0.5, -0.14))
     fig.suptitle("A stored manoeuvre on a hazard nobody demonstrated on",
                  x=0.012, ha="left", color=INK, fontsize=13, fontweight="bold")
     ax.set_title("Necked cracks only. Shaded band is a 95% Wilson interval.",
                  loc="left", color=MUTED, fontsize=9.5, pad=10)
-    fig.subplots_adjust(right=0.80, top=0.84)
+    fig.subplots_adjust(right=0.72, top=0.86, bottom=0.26)
     fig.savefig(OUT / "slide_crevice_transfer.png", dpi=200,
                 facecolor=SURFACE)
     plt.close(fig)
@@ -204,6 +220,65 @@ def figure_crossing(rows: list[dict]) -> None:
                  loc="left", color=MUTED, fontsize=9.5, pad=10)
     fig.subplots_adjust(left=0.26, top=0.80)
     fig.savefig(OUT / "slide_crevice_crossing.png", dpi=200, facecolor=SURFACE)
+    plt.close(fig)
+
+
+def figure_branching(path: Path) -> None:
+    """Every layout, ranked by how far the planner drove without guidance.
+
+    A ranked pair of lines rather than two distributions, because the claim is
+    about the same layout driven twice and the gap between the two lines on one
+    layout is the quantity of interest. Teal for the planner matches its colour
+    in the other figures; red is the validated partner for it on this surface,
+    where teal against green fails the normal-vision floor.
+    """
+    rows = []
+    with path.open() as handle:
+        for row in csv.DictReader(handle):
+            rows.append({k: float(v) for k, v in row.items()})
+    both = [r for r in rows if r["alone_success"] and r["guided_success"]]
+    both.sort(key=lambda r: r["alone_ratio"])
+    rank = np.arange(1, len(both) + 1)
+    alone = np.array([r["alone_ratio"] for r in both])
+    guided = np.array([r["guided_ratio"] for r in both])
+    trapped = alone > guided * 1.15
+
+    fig, ax = plt.subplots(figsize=(8.6, 4.8))
+    style(ax)
+    ax.fill_between(rank, guided, alone, where=trapped, color=RED, alpha=0.10,
+                    linewidth=0, interpolate=True)
+    ax.plot(rank, alone, color=TEAL, linewidth=2.0, label="Local A*, nothing stored")
+    ax.plot(rank, guided, color=RED, linewidth=2.0,
+            label="Guided through the correct neck")
+    ax.axhline(1.0, color=MUTED, linewidth=1.0, linestyle=(0, (4, 4)))
+    ax.annotate("shortest route a planner\nholding the whole map could take",
+                (1, 1.0), xytext=(6, 10), textcoords="offset points",
+                color=MUTED, fontsize=8, va="bottom")
+    if trapped.any():
+        first = int(np.argmax(trapped)) + 1
+        ax.axvline(first, color=GRID, linewidth=1.2)
+        ax.annotate(f"{int(trapped.sum())} of {len(both)} layouts:\n"
+                    "the planner took the pocket",
+                    (first, alone.max()), xytext=(8, -6),
+                    textcoords="offset points", color=INK, fontsize=9,
+                    va="top", fontweight="bold")
+    ax.annotate("Local A*", (rank[-1], alone[-1]), xytext=(7, 0),
+                textcoords="offset points", color=INK, fontsize=8.5, va="center")
+    ax.annotate("Guided", (rank[-1], guided[-1]), xytext=(7, 0),
+                textcoords="offset points", color=INK, fontsize=8.5, va="center")
+    ax.set_xlabel("Layouts, ranked by how far the planner drove unguided",
+                  color=MUTED, fontsize=9.5)
+    ax.set_ylabel("Distance driven, against feasible", color=MUTED, fontsize=9.5)
+    ax.set_xlim(1, len(both))
+    ax.set_ylim(0.85, max(2.85, alone.max() * 1.05))
+    ax.legend(frameon=False, fontsize=8.5, labelcolor=INK, loc="upper left")
+    fig.suptitle("Half the time the planner walks into the dead end",
+                 x=0.012, ha="left", color=INK, fontsize=13, fontweight="bold")
+    ax.set_title("Branching fissures, 3 m sensing horizon. Both reached the "
+                 "goal on every layout; this is what it cost them.",
+                 loc="left", color=MUTED, fontsize=9.5, pad=10)
+    fig.subplots_adjust(right=0.88, top=0.84)
+    fig.savefig(OUT / "slide_crevice_branching.png", dpi=200, facecolor=SURFACE)
     plt.close(fig)
 
 
@@ -298,6 +373,10 @@ def main() -> int:
         print(f"wrote two figures from {len(rows)} trials")
     else:
         print(f"no sweep results at {csv_path}; skipping figures 1 and 2")
+    branching = OUT / "branching.csv"
+    if branching.exists():
+        figure_branching(branching)
+        print("wrote the branching figure")
     figure_paths(str(demos_path))
     print(f"figures in {OUT}")
     return 0
