@@ -89,17 +89,24 @@ def wilson(successes: int, total: int) -> tuple[float, float]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--layouts", type=int, default=60)
-    parser.add_argument("--horizon", type=float, default=3.0)
+    parser.add_argument("--horizons", type=float, nargs="+", default=[3.0],
+                        help="sensing ranges to compare; the obvious objection "
+                             "to this whole study is that a longer-range sensor "
+                             "would make the demonstration unnecessary, and "
+                             "this is what answers it")
     parser.add_argument("--seed", type=int, default=20261129)
     parser.add_argument("--out", default="results/crevice/branching.csv")
     args = parser.parse_args()
 
     rng = np.random.default_rng(args.seed)
-    sensor = SensorModel(range_m=args.horizon)
     rows: list[dict] = []
     attempts = 0
+    built = 0
 
-    while len(rows) < args.layouts and attempts < args.layouts * 12:
+    # The same layouts are driven at every horizon, so the comparison across
+    # horizons is paired rather than across two different random samples.
+    layouts = []
+    while built < args.layouts and attempts < args.layouts * 12:
         attempts += 1
         layout = branching_layout(rng)
         if layout.clearance(*layout.start) <= 0.0:
@@ -107,22 +114,29 @@ def main() -> int:
         reference = plan_global(layout)
         if reference is None:
             continue
+        layouts.append((layout, reference))
+        built += 1
+
+    for index, (layout, reference) in enumerate(layouts):
         feasible = float(np.sum(np.linalg.norm(np.diff(reference, axis=0), axis=1)))
-        alone = drive_local(layout, sensor=sensor)
-        guided = drive_local(layout, sensor=sensor, guide=reference)
-        rows.append(dict(
-            feasible_m=round(feasible, 3),
-            alone_success=int(alone.success),
-            alone_m=round(alone.distance_m, 3),
-            alone_ratio=round(alone.distance_m / feasible, 4),
-            guided_success=int(guided.success),
-            guided_m=round(guided.distance_m, 3),
-            guided_ratio=round(guided.distance_m / feasible, 4),
-            alone_clearance_m=round(alone.min_clearance_m, 3),
-            guided_clearance_m=round(guided.min_clearance_m, 3),
-        ))
-        if len(rows) % 10 == 0:
-            print(f"  {len(rows)} layouts")
+        for horizon in args.horizons:
+            sensor = SensorModel(range_m=horizon)
+            alone = drive_local(layout, sensor=sensor)
+            guided = drive_local(layout, sensor=sensor, guide=reference)
+            rows.append(dict(
+                layout=index, horizon_m=horizon,
+                feasible_m=round(feasible, 3),
+                alone_success=int(alone.success),
+                alone_m=round(alone.distance_m, 3),
+                alone_ratio=round(alone.distance_m / feasible, 4),
+                guided_success=int(guided.success),
+                guided_m=round(guided.distance_m, 3),
+                guided_ratio=round(guided.distance_m / feasible, 4),
+                alone_clearance_m=round(alone.min_clearance_m, 3),
+                guided_clearance_m=round(guided.min_clearance_m, 3),
+            ))
+        if (index + 1) % 10 == 0:
+            print(f"  {index + 1} layouts")
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -131,6 +145,19 @@ def main() -> int:
         writer.writeheader()
         writer.writerows(rows)
 
+    for horizon in args.horizons:
+        here = [r for r in rows if r["horizon_m"] == horizon
+                and r["alone_success"] and r["guided_success"]]
+        if not here:
+            continue
+        caught = [r for r in here if r["alone_ratio"] > r["guided_ratio"] * 1.15]
+        lo, hi = wilson(len(caught), len(here))
+        a = np.array([r["alone_ratio"] for r in here])
+        print(f"{horizon:4.1f} m horizon: took the pocket {len(caught):3d}/{len(here):3d} "
+              f"({100 * len(caught) / len(here):3.0f}%, CI {100 * lo:.0f}-{100 * hi:.0f}), "
+              f"median {np.median(a):.2f}x, p90 {np.percentile(a, 90):.2f}x")
+
+    rows = [r for r in rows if r["horizon_m"] == args.horizons[0]]
     both = [r for r in rows if r["alone_success"] and r["guided_success"]]
     trapped = [r for r in both if r["alone_ratio"] > r["guided_ratio"] * 1.15]
     low, high = wilson(len(trapped), len(both))
