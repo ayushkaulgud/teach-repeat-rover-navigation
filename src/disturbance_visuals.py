@@ -194,6 +194,10 @@ def slide_disturbance(rows):
         ax.set_xticklabels([LEVEL_LABEL[l] for l in levels], fontsize=8.6)
         ax.set_title(title, color=INK, fontsize=11, loc="left", pad=8)
         ax.set_ylim(0, 112)
+        if obstacle == "1":
+            ax.annotate("Waypoints, A* and the plain DMP\ncomplete 0% at every level",
+                        xy=(.5, .72), xycoords="axes fraction", ha="center",
+                        fontsize=9.8, color=INK, weight="bold")
 
     axes[0].set_ylabel("Safe completion  (%)", color=INK, fontsize=10)
     handles, labels = axes[0].get_legend_handles_labels()
@@ -201,7 +205,7 @@ def slide_disturbance(rows):
                         loc="upper center", ncol=4, bbox_to_anchor=(.5, 1.07))
     for text in legend.get_texts():
         text.set_color(INK)
-    fig.suptitle("Completion as localisation degrades, mined Freiburg routes",
+    fig.suptitle("Localisation noise does not favour the DMP. A changed route does.",
                  color=INK, fontsize=12.5, weight="bold", x=.008, ha="left")
     fig.text(.008, -.03,
              "Within a trial every method receives the same seeded pose-estimate stream, map, "
