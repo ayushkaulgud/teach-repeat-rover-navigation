@@ -216,3 +216,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Crash-recovery checkpoints written during long benchmark runs.
+# Transient by design: the final trials.csv supersedes them.
+*_partial.csv
