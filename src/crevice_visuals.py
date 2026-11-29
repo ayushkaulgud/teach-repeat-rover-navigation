@@ -342,18 +342,19 @@ def figure_localisation(path: Path) -> None:
 
 def figure_paths(demos_path: str) -> None:
     demos = load_demonstrations(demos_path)
-    cracks = [d for d in demos if all(c.has_neck for c in d.layout.crevices)]
+    cracks = [d for d in demos if any(c.has_neck for c in d.layout.crevices)]
     if not cracks:
         return
     # Pick the demonstration whose necks sit furthest from the middle of their
     # cracks. A layout whose necks happen to line up near the centre is solved
     # by driving straight, so it shows nothing about where a manoeuvre is
     # stored; the offset ones are where the frame has to do work.
-    def eccentricity(demo) -> float:
-        return float(np.mean([abs(c.neck_centre) / c.half_length
-                              for c in demo.layout.crevices]))
+    # Prefer a layout with more than one neck: that is where a planner can
+    # take the wrong gap, which is the thing the figure exists to show.
+    def choices(demo) -> int:
+        return max(len(c.necks) for c in demo.layout.crevices)
 
-    demo = max(cracks, key=eccentricity)
+    demo = max(cracks, key=choices)
     library = Library.learn(demo)
     layout = demo.layout.replace_start(
         float(demo.layout.start[0] + 1.4), float(demo.layout.start[1]),
@@ -412,8 +413,8 @@ def figure_paths(demos_path: str) -> None:
               loc="upper center", bbox_to_anchor=(0.5, -0.01))
     fig.suptitle("The same hazard, moved, from a start pose never demonstrated",
                  x=0.012, ha="left", color=INK, fontsize=13, fontweight="bold")
-    ax.set_title(f"Demonstration #{demo.index}, start shifted 1.4 m and "
-                 "turned 20 degrees",
+    ax.set_title(f"Demonstration #{demo.index}, start shifted 1.4 m and turned "
+                 "20 degrees. Both gaps are crossable; only one leads anywhere.",
                  loc="left", color=MUTED, fontsize=9.5, pad=10)
     fig.subplots_adjust(bottom=0.16, top=0.88)
     fig.savefig(OUT / "slide_crevice_paths.png", dpi=200, facecolor=SURFACE)
@@ -425,7 +426,9 @@ def main() -> int:
     # methods actually differ, so it is the one the figures should show.
     csv_path = (OUT / "transfer_branching.csv" if (OUT / "transfer_branching.csv").exists()
                 else OUT / "transfer_v2.csv")
-    demos_path = ROOT / "data/crevice/demos_v2.json"
+    demos_path = (ROOT / "data/crevice/demos_branching.json"
+                  if (ROOT / "data/crevice/demos_branching.json").exists()
+                  else ROOT / "data/crevice/demos_v2.json")
     OUT.mkdir(parents=True, exist_ok=True)
     if csv_path.exists():
         rows = load(csv_path)
