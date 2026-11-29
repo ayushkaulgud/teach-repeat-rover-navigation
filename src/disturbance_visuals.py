@@ -311,7 +311,7 @@ def slide_executor_attempts():
         medians.append(float(np.median(values)))
         spreads.append((float(np.min(values)), float(np.max(values))))
 
-    fig, ax = _figure(10.6, 5.1)
+    fig, ax = _figure(9.4, 4.8)
     positions = np.arange(len(present))
     for index, design in enumerate(present):
         low, high = spreads[index]
@@ -333,12 +333,13 @@ def slide_executor_attempts():
                   color=INK, fontsize=9.6)
     ax.set_title("Four online-DMP executor designs. Three were wrong.",
                  color=INK, fontsize=12.5, weight="bold", loc="left", pad=12)
-    fig.text(.008, -.028,
-             "Same taught routes, same follower, same offsets, ideal unicycle rover. "
-             "The two reference rows bound the problem: the DMP model reconstructs at 0.02 m and the "
-             "follower alone tracks at 0.15 m, so regenerating the reference mid-drive is what costs "
-             "the remaining error. That gap is still open.",
-             fontsize=8.3, color=MUTED, ha="left")
+    fig.text(.008, -.20,
+             "Same taught routes, same follower, same offsets, ideal unicycle rover.\n"
+             "The two reference rows bound the problem: the DMP model reconstructs at 0.02 m\n"
+             "and the follower alone tracks at 0.13 m, so regenerating the reference mid-drive\n"
+             "costs the rest. That gap is still open, and is wider on these 40 m routes than\n"
+             "on the shorter ones measured earlier.",
+             fontsize=8.2, color=MUTED, ha="left", linespacing=1.5)
     fig.savefig(OUT / "slide_executor_attempts.png", dpi=190,
                 facecolor=SURFACE, bbox_inches="tight")
     plt.close(fig)
@@ -404,14 +405,15 @@ def slide_localisation():
     ax.yaxis.grid(False)
     ax.set_xlabel("Pose estimate error per drive  (m, log scale)   \u00b7   one dot per drive, bar = median",
                   color=INK, fontsize=9.6)
-    ax.set_title("Real registration does not jitter around the truth. It holds lock or loses it.",
+    ax.set_title("Measured registration error sits near the assumed level, with a much heavier tail",
                  color=INK, fontsize=12.5, weight="bold", loc="left", pad=12)
     fig.text(.008, -.30,
-             "Mined Freiburg routes, 44 closed-loop drives. Registration either holds about 0.10 m or fails past 1 m,\n"
-             "with little between: 39% of drives land under 0.25 m and 48% past 1 m. Drives keeping registration lock\n"
-             "above a 40% acceptance rate hold 0.106 m; the rest sit at 1.564 m. The assumed model has no such failure\n"
-             "branch, so it describes only the locked case. Causation is not separated here: a drive failing for planner\n"
-             "reasons also presents degraded geometry to registration, and exact-pose planning completes only 42% here.",
+             "Mined Freiburg routes, three 40 m windows. Closed-loop registration holds 0.126 m median against the\n"
+             "0.142 m the disturbance study assumed, so the assumed level is about right in magnitude. The shape is not:\n"
+             "every assumed drive lands under 0.25 m because the model is Gaussian noise about the truth and has no\n"
+             "failure branch, while measured p95 is 1.06 m against 0.29 m assumed. An earlier run on routes selected by\n"
+             "scan count rather than arc length showed a far starker split, 39% under 0.25 m and 48% past 1 m. Those\n"
+             "routes carried 1.7x the turning demand over half the length, which is what broke registration lock.",
              fontsize=8.2, color=MUTED, ha="left", linespacing=1.5)
     fig.savefig(OUT / "slide_localisation.png", dpi=190,
                 facecolor=SURFACE, bbox_inches="tight")

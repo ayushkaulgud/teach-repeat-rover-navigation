@@ -1,45 +1,45 @@
 route_scans,design,start_offset_m,status,deviation_rmse_m,deviation_max_m,planning_ms
-7750-7999,open-loop DMP,0.0,n/a,0.0176,0.0758,
-7750-7999,follower on taught route,0.0,completed,0.0907,0.3165,0.0
-7750-7999,moving frame,0.0,completed,0.6612,1.6485,11.002
-7750-7999,phase restart,0.0,completed,1.6692,3.0507,14.02
-7750-7999,velocity warm start,0.0,completed,0.43,1.2583,955.815
-7750-7999,anchored + phase preserved,0.0,completed,0.312,0.8526,11.502
-7750-7999,follower on taught route,0.8,completed,0.2207,0.8,0.0
-7750-7999,moving frame,0.8,completed,0.5629,1.2461,16.097
-7750-7999,phase restart,0.8,completed,1.7471,3.2702,13.279
-7750-7999,velocity warm start,0.8,completed,0.6949,1.4152,776.89
-7750-7999,anchored + phase preserved,0.8,completed,0.4883,0.8963,18.787
-11750-11999,open-loop DMP,0.0,n/a,0.0131,0.0851,
-11750-11999,follower on taught route,0.0,completed,0.0707,0.3365,0.0
-11750-11999,moving frame,0.0,completed,1.5543,3.2418,20.007
-11750-11999,phase restart,0.0,completed,2.2245,4.0122,25.561
-11750-11999,velocity warm start,0.0,completed,0.4363,0.9134,1035.344
-11750-11999,anchored + phase preserved,0.0,completed,0.4817,1.2457,13.888
-11750-11999,follower on taught route,0.8,completed,0.1951,0.8,0.0
-11750-11999,moving frame,0.8,completed,1.8391,3.5949,14.273
-11750-11999,phase restart,0.8,completed,2.281,3.8802,21.675
-11750-11999,velocity warm start,0.8,completed,0.5154,0.9229,1843.541
-11750-11999,anchored + phase preserved,0.8,completed,0.5345,1.1533,11.54
-11125-11374,open-loop DMP,0.0,n/a,0.0224,0.0495,
-11125-11374,follower on taught route,0.0,completed,0.1104,0.3375,0.0
-11125-11374,moving frame,0.0,completed,1.5175,3.1112,11.881
-11125-11374,phase restart,0.0,completed,4.1324,6.2695,12.966
-11125-11374,velocity warm start,0.0,completed,1.1768,2.2767,1226.867
-11125-11374,anchored + phase preserved,0.0,completed,1.1131,2.7533,11.411
-11125-11374,follower on taught route,0.8,completed,0.2128,0.8,0.0
-11125-11374,moving frame,0.8,completed,1.1953,2.2858,18.138
-11125-11374,phase restart,0.8,completed,3.7734,5.8125,21.896
-11125-11374,velocity warm start,0.8,completed,1.0077,2.2462,1226.249
-11125-11374,anchored + phase preserved,0.8,completed,1.1005,2.7104,22.482
+11000-11371,open-loop DMP,0.0,n/a,0.0231,0.1294,
+11000-11371,follower on taught route,0.0,completed,0.0916,0.3367,0.0
+11000-11371,moving frame,0.0,completed,1.9757,3.3734,11.162
+11000-11371,phase restart,0.0,completed,2.1115,3.5829,13.955
+11000-11371,velocity warm start,0.0,completed,2.8822,5.7564,0.171
+11000-11371,anchored + phase preserved,0.0,completed,1.6572,3.8013,12.008
+11000-11371,follower on taught route,0.8,completed,0.1736,0.8,0.0
+11000-11371,moving frame,0.8,completed,2.2428,3.5191,12.924
+11000-11371,phase restart,0.8,completed,2.1146,3.3316,12.852
+11000-11371,velocity warm start,0.8,completed,2.5078,4.6502,0.062
+11000-11371,anchored + phase preserved,0.8,completed,1.5061,3.7145,11.566
+7700-8109,open-loop DMP,0.0,n/a,0.0261,0.1559,
+7700-8109,follower on taught route,0.0,completed,0.0704,0.3185,0.0
+7700-8109,moving frame,0.0,completed,0.7782,2.3809,10.951
+7700-8109,phase restart,0.0,completed,3.8407,6.4321,13.332
+7700-8109,velocity warm start,0.0,completed,2.6424,5.0723,2376.56
+7700-8109,anchored + phase preserved,0.0,completed,0.653,1.5181,12.324
+7700-8109,follower on taught route,0.8,completed,0.1645,0.8,0.0
+7700-8109,moving frame,0.8,completed,0.6873,1.9086,11.243
+7700-8109,phase restart,0.8,completed,3.9705,6.6608,14.059
+7700-8109,velocity warm start,0.8,completed,3.4592,6.4989,0.109
+7700-8109,anchored + phase preserved,0.8,completed,0.9592,1.9307,11.313
+13200-13561,open-loop DMP,0.0,n/a,0.0349,0.0645,
+13200-13561,follower on taught route,0.0,completed,0.0593,0.2027,0.0
+13200-13561,moving frame,0.0,completed,1.4568,3.225,10.813
+13200-13561,phase restart,0.0,completed,2.5573,4.8236,14.202
+13200-13561,velocity warm start,0.0,completed,0.3228,0.7043,2443.09
+13200-13561,anchored + phase preserved,0.0,completed,0.8504,2.4985,13.026
+13200-13561,follower on taught route,0.8,completed,0.163,0.8,0.0
+13200-13561,moving frame,0.8,completed,1.645,3.4602,10.85
+13200-13561,phase restart,0.8,completed,2.4238,4.5811,12.78
+13200-13561,velocity warm start,0.8,completed,0.6245,1.0432,1574.748
+13200-13561,anchored + phase preserved,0.8,completed,1.0324,2.634,11.65
 300-549,open-loop DMP,0.0,n/a,0.0095,0.028,
 300-549,follower on taught route,0.0,completed,0.0516,0.1612,0.0
-300-549,moving frame,0.0,completed,1.5827,3.5667,23.643
-300-549,phase restart,0.0,completed,1.0749,1.9466,16.334
-300-549,velocity warm start,0.0,completed,0.9331,2.8223,0.089
-300-549,anchored + phase preserved,0.0,completed,0.9816,2.9043,22.846
+300-549,moving frame,0.0,completed,1.5827,3.5667,10.885
+300-549,phase restart,0.0,completed,1.0749,1.9466,14.999
+300-549,velocity warm start,0.0,completed,0.9331,2.8223,0.132
+300-549,anchored + phase preserved,0.0,completed,0.9816,2.9043,11.926
 300-549,follower on taught route,0.8,completed,0.1803,0.8,0.0
-300-549,moving frame,0.8,completed,1.7724,3.6836,12.086
-300-549,phase restart,0.8,completed,1.3496,2.1118,14.97
-300-549,velocity warm start,0.8,completed,1.0151,2.8759,0.108
-300-549,anchored + phase preserved,0.8,completed,1.1123,2.974,11.651
+300-549,moving frame,0.8,completed,1.7724,3.6836,11.312
+300-549,phase restart,0.8,completed,1.3496,2.1118,13.86
+300-549,velocity warm start,0.8,completed,1.0151,2.8759,0.085
+300-549,anchored + phase preserved,0.8,completed,1.1123,2.974,12.824
