@@ -1,5 +1,32 @@
 # Teach & Repeat Rover Navigation
 
+## Start here: the crevice study
+
+The current line of work is in [`docs/crevice_study.md`](docs/crevice_study.md).
+It replaces the recorded-route disturbance study as the live experiment, and
+two of its results contradict things said further down this file.
+
+A human demonstration is drawn by hand in
+[`tools/crevice_recorder.html`](tools/crevice_recorder.html) and re-used on
+hazards nobody demonstrated on. Three findings decide how the rest should be
+read:
+
+- On obstacles a planner can go around, no demonstration is needed. Local
+  planning with a 3 m horizon reached the goal in **300 of 300 trials**.
+- **The Hoffmann obstacle coupling is harmful on a hazard that must be crossed
+  rather than rounded.** On the layouts a DMP was fitted to, the uncoupled
+  rollout stays within 0.10 m of the human path and drives cleanly; the coupled
+  one leaves by 2.6 m and ends inside the crack. Wherever this file or
+  [`docs/dmp_method.md`](docs/dmp_method.md) describes the coupling as the
+  obstacle-aware version, read it as one arm under test, not as the better
+  option.
+- A stored path replayed open-loop loses to a planner that can see, on every
+  demonstration. Used instead to bias that planner, it costs nothing and
+  recovers 35 to 50% of the drives the planner loses on its own.
+
+Results dated November 4 and earlier come from the Freiburg recorded-route
+work and are kept as history. Do not mix them with crevice-study numbers.
+
 ## DMP implementation revision
 
 The navigation code now uses a **classical discrete DMP with spatial
