@@ -301,12 +301,17 @@ def main():
                         })
                 print(f"  {scan_start}-{scan_stop - 1} {mode} "
                       f"trial {trial + 1}/{arguments.trials} done", flush=True)
+        _checkpoint(rows)
 
     bullet.disconnect()
 
     ordered = ["route_scans", "mode", "repeat_obstacle", "method", "trial",
                "start_offset_m", "seed", "status"]
     fields = ordered + sorted({k for r in rows for k in r} - set(ordered))
+    # Re-create the directory immediately before writing. A long run that only
+    # writes at the end loses everything if the directory disappears while it
+    # works, which is exactly what happened once.
+    OUT.mkdir(parents=True, exist_ok=True)
     with open(OUT / "trials.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
@@ -355,9 +360,22 @@ def main():
             }
         summary["modes"][mode] = block
 
+    OUT.mkdir(parents=True, exist_ok=True)
     with open(OUT / "summary.json", "w") as handle:
         json.dump(summary, handle, indent=2)
     print(f"\nwrote {len(rows)} attempts to {OUT}")
+
+
+def _checkpoint(rows):
+    """Persist progress so an interrupted run keeps what it has measured."""
+    if not rows:
+        return
+    OUT.mkdir(parents=True, exist_ok=True)
+    fields = sorted({k for r in rows for k in r})
+    with open(OUT / "trials_partial.csv", "w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def _median(rows, key):
