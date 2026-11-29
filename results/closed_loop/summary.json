@@ -5,29 +5,243 @@
     "exact": {
       "Direct waypoints": {
         "attempts": 12,
-        "completed": 5,
-        "collisions": 5,
-        "rejected": 2,
-        "completion_pct": 41.7,
+        "completed": 2,
+        "collisions": 2,
+        "rejected": 8,
+        "completion_pct": 16.7,
         "completion_95ci_pct": [
-          19.3,
-          68.0
+          4.7,
+          44.8
         ],
-        "median_route_deviation_rmse_m": 0.2424,
-        "median_closest_approach_m": 6.147
+        "median_route_deviation_rmse_m": 0.188,
+        "median_closest_approach_m": 12.5516
+      },
+      "Smoothed waypoints": {
+        "attempts": 12,
+        "completed": 2,
+        "collisions": 2,
+        "rejected": 8,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          4.7,
+          44.8
+        ],
+        "median_route_deviation_rmse_m": 0.1873,
+        "median_closest_approach_m": 12.5501
       },
       "Local A*": {
         "attempts": 12,
+        "completed": 1,
+        "collisions": 1,
+        "rejected": 10,
+        "completion_pct": 8.3,
+        "completion_95ci_pct": [
+          1.5,
+          35.4
+        ],
+        "median_route_deviation_rmse_m": 0.189,
+        "median_closest_approach_m": 12.5515
+      },
+      "Online DMP": {
+        "attempts": 12,
+        "completed": 4,
+        "collisions": 8,
+        "rejected": 0,
+        "completion_pct": 33.3,
+        "completion_95ci_pct": [
+          13.8,
+          60.9
+        ],
+        "median_route_deviation_rmse_m": 1.3019,
+        "median_closest_approach_m": 20.0307
+      },
+      "Online obstacle-aware DMP": {
+        "attempts": 12,
         "completed": 5,
-        "collisions": 5,
-        "rejected": 2,
+        "collisions": 7,
+        "rejected": 0,
         "completion_pct": 41.7,
         "completion_95ci_pct": [
           19.3,
           68.0
         ],
-        "median_route_deviation_rmse_m": 0.2457,
-        "median_closest_approach_m": 6.1471
+        "median_route_deviation_rmse_m": 1.2585,
+        "median_closest_approach_m": 17.6381
+      }
+    },
+    "dead reckoning": {
+      "Direct waypoints": {
+        "attempts": 12,
+        "completed": 0,
+        "collisions": 4,
+        "rejected": 8,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          24.2
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 19.0456
+      },
+      "Smoothed waypoints": {
+        "attempts": 12,
+        "completed": 0,
+        "collisions": 4,
+        "rejected": 8,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          24.2
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 19.04
+      },
+      "Local A*": {
+        "attempts": 12,
+        "completed": 0,
+        "collisions": 2,
+        "rejected": 10,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          24.2
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 14.3084
+      },
+      "Online DMP": {
+        "attempts": 12,
+        "completed": 0,
+        "collisions": 12,
+        "rejected": 0,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          24.2
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 22.1302
+      },
+      "Online obstacle-aware DMP": {
+        "attempts": 12,
+        "completed": 0,
+        "collisions": 12,
+        "rejected": 0,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          24.2
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 20.7231
+      }
+    },
+    "closed-loop ICP": {
+      "Direct waypoints": {
+        "attempts": 12,
+        "completed": 0,
+        "collisions": 4,
+        "rejected": 8,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          24.2
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 18.9242
+      },
+      "Smoothed waypoints": {
+        "attempts": 12,
+        "completed": 0,
+        "collisions": 4,
+        "rejected": 8,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          24.2
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 18.286
+      },
+      "Local A*": {
+        "attempts": 12,
+        "completed": 0,
+        "collisions": 2,
+        "rejected": 10,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          24.2
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 18.5769
+      },
+      "Online DMP": {
+        "attempts": 12,
+        "completed": 0,
+        "collisions": 12,
+        "rejected": 0,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          24.2
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 20.8867
+      },
+      "Online obstacle-aware DMP": {
+        "attempts": 12,
+        "completed": 0,
+        "collisions": 12,
+        "rejected": 0,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          24.2
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 19.6837
+      }
+    },
+    "synthetic noise_mid": {
+      "Direct waypoints": {
+        "attempts": 12,
+        "completed": 2,
+        "collisions": 2,
+        "rejected": 8,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          4.7,
+          44.8
+        ],
+        "median_route_deviation_rmse_m": 0.2079,
+        "median_closest_approach_m": 12.5522
+      },
+      "Smoothed waypoints": {
+        "attempts": 12,
+        "completed": 2,
+        "collisions": 2,
+        "rejected": 8,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          4.7,
+          44.8
+        ],
+        "median_route_deviation_rmse_m": 0.2091,
+        "median_closest_approach_m": 12.5525
+      },
+      "Local A*": {
+        "attempts": 12,
+        "completed": 2,
+        "collisions": 2,
+        "rejected": 8,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          4.7,
+          44.8
+        ],
+        "median_route_deviation_rmse_m": 0.2175,
+        "median_closest_approach_m": 12.5514
       },
       "Online DMP": {
         "attempts": 12,
@@ -39,54 +253,67 @@
           8.9,
           53.2
         ],
-        "median_route_deviation_rmse_m": 0.4507,
-        "median_closest_approach_m": 11.96
+        "median_route_deviation_rmse_m": 1.4449,
+        "median_closest_approach_m": 22.1653
       },
       "Online obstacle-aware DMP": {
         "attempts": 12,
-        "completed": 7,
-        "collisions": 5,
+        "completed": 3,
+        "collisions": 7,
         "rejected": 0,
-        "completion_pct": 58.3,
+        "completion_pct": 25.0,
         "completion_95ci_pct": [
-          31.9,
-          80.7
+          8.9,
+          53.2
         ],
-        "median_route_deviation_rmse_m": 0.6044,
-        "median_closest_approach_m": 0.2499
+        "median_route_deviation_rmse_m": 1.4202,
+        "median_closest_approach_m": 17.6404
       }
     },
-    "dead reckoning": {
+    "synthetic noise_high": {
       "Direct waypoints": {
         "attempts": 12,
-        "completed": 0,
-        "collisions": 8,
-        "rejected": 2,
-        "completion_pct": 0.0,
+        "completed": 2,
+        "collisions": 2,
+        "rejected": 8,
+        "completion_pct": 16.7,
         "completion_95ci_pct": [
-          0.0,
-          24.2
+          4.7,
+          44.8
         ],
-        "median_route_deviation_rmse_m": null,
-        "median_closest_approach_m": 10.5302
+        "median_route_deviation_rmse_m": 0.2311,
+        "median_closest_approach_m": 12.5524
+      },
+      "Smoothed waypoints": {
+        "attempts": 12,
+        "completed": 2,
+        "collisions": 2,
+        "rejected": 8,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          4.7,
+          44.8
+        ],
+        "median_route_deviation_rmse_m": 0.2315,
+        "median_closest_approach_m": 12.5473
       },
       "Local A*": {
         "attempts": 12,
-        "completed": 0,
-        "collisions": 8,
-        "rejected": 2,
-        "completion_pct": 0.0,
+        "completed": 2,
+        "collisions": 2,
+        "rejected": 8,
+        "completion_pct": 16.7,
         "completion_95ci_pct": [
-          0.0,
-          24.2
+          4.7,
+          44.8
         ],
-        "median_route_deviation_rmse_m": null,
-        "median_closest_approach_m": 10.458
+        "median_route_deviation_rmse_m": 0.2319,
+        "median_closest_approach_m": 12.5434
       },
       "Online DMP": {
         "attempts": 12,
         "completed": 0,
-        "collisions": 12,
+        "collisions": 9,
         "rejected": 0,
         "completion_pct": 0.0,
         "completion_95ci_pct": [
@@ -94,61 +321,7 @@
           24.2
         ],
         "median_route_deviation_rmse_m": null,
-        "median_closest_approach_m": 11.1094
-      },
-      "Online obstacle-aware DMP": {
-        "attempts": 12,
-        "completed": 0,
-        "collisions": 12,
-        "rejected": 0,
-        "completion_pct": 0.0,
-        "completion_95ci_pct": [
-          0.0,
-          24.2
-        ],
-        "median_route_deviation_rmse_m": null,
-        "median_closest_approach_m": 10.3582
-      }
-    },
-    "closed-loop ICP": {
-      "Direct waypoints": {
-        "attempts": 12,
-        "completed": 0,
-        "collisions": 6,
-        "rejected": 2,
-        "completion_pct": 0.0,
-        "completion_95ci_pct": [
-          0.0,
-          24.2
-        ],
-        "median_route_deviation_rmse_m": null,
-        "median_closest_approach_m": 11.2653
-      },
-      "Local A*": {
-        "attempts": 12,
-        "completed": 0,
-        "collisions": 8,
-        "rejected": 2,
-        "completion_pct": 0.0,
-        "completion_95ci_pct": [
-          0.0,
-          24.2
-        ],
-        "median_route_deviation_rmse_m": null,
-        "median_closest_approach_m": 12.2468
-      },
-      "Online DMP": {
-        "attempts": 12,
-        "completed": 0,
-        "collisions": 11,
-        "rejected": 0,
-        "completion_pct": 0.0,
-        "completion_95ci_pct": [
-          0.0,
-          24.2
-        ],
-        "median_route_deviation_rmse_m": null,
-        "median_closest_approach_m": 11.0268
+        "median_closest_approach_m": 22.1583
       },
       "Online obstacle-aware DMP": {
         "attempts": 12,
@@ -160,116 +333,8 @@
           1.5,
           35.4
         ],
-        "median_route_deviation_rmse_m": 0.6297,
-        "median_closest_approach_m": 10.2002
-      }
-    },
-    "synthetic noise_mid": {
-      "Direct waypoints": {
-        "attempts": 12,
-        "completed": 5,
-        "collisions": 5,
-        "rejected": 2,
-        "completion_pct": 41.7,
-        "completion_95ci_pct": [
-          19.3,
-          68.0
-        ],
-        "median_route_deviation_rmse_m": 0.2694,
-        "median_closest_approach_m": 6.124
-      },
-      "Local A*": {
-        "attempts": 12,
-        "completed": 5,
-        "collisions": 5,
-        "rejected": 2,
-        "completion_pct": 41.7,
-        "completion_95ci_pct": [
-          19.3,
-          68.0
-        ],
-        "median_route_deviation_rmse_m": 0.2706,
-        "median_closest_approach_m": 6.1237
-      },
-      "Online DMP": {
-        "attempts": 12,
-        "completed": 2,
-        "collisions": 9,
-        "rejected": 0,
-        "completion_pct": 16.7,
-        "completion_95ci_pct": [
-          4.7,
-          44.8
-        ],
-        "median_route_deviation_rmse_m": 0.4983,
-        "median_closest_approach_m": 11.8997
-      },
-      "Online obstacle-aware DMP": {
-        "attempts": 12,
-        "completed": 4,
-        "collisions": 7,
-        "rejected": 0,
-        "completion_pct": 33.3,
-        "completion_95ci_pct": [
-          13.8,
-          60.9
-        ],
-        "median_route_deviation_rmse_m": 0.5785,
-        "median_closest_approach_m": 3.2863
-      }
-    },
-    "synthetic noise_high": {
-      "Direct waypoints": {
-        "attempts": 12,
-        "completed": 5,
-        "collisions": 5,
-        "rejected": 2,
-        "completion_pct": 41.7,
-        "completion_95ci_pct": [
-          19.3,
-          68.0
-        ],
-        "median_route_deviation_rmse_m": 0.2932,
-        "median_closest_approach_m": 6.1084
-      },
-      "Local A*": {
-        "attempts": 12,
-        "completed": 5,
-        "collisions": 5,
-        "rejected": 2,
-        "completion_pct": 41.7,
-        "completion_95ci_pct": [
-          19.3,
-          68.0
-        ],
-        "median_route_deviation_rmse_m": 0.2975,
-        "median_closest_approach_m": 6.107
-      },
-      "Online DMP": {
-        "attempts": 12,
-        "completed": 4,
-        "collisions": 8,
-        "rejected": 0,
-        "completion_pct": 33.3,
-        "completion_95ci_pct": [
-          13.8,
-          60.9
-        ],
-        "median_route_deviation_rmse_m": 0.5178,
-        "median_closest_approach_m": 6.762
-      },
-      "Online obstacle-aware DMP": {
-        "attempts": 12,
-        "completed": 5,
-        "collisions": 6,
-        "rejected": 0,
-        "completion_pct": 41.7,
-        "completion_95ci_pct": [
-          19.3,
-          68.0
-        ],
-        "median_route_deviation_rmse_m": 0.5213,
-        "median_closest_approach_m": 1.2928
+        "median_route_deviation_rmse_m": 1.3711,
+        "median_closest_approach_m": 17.8487
       }
     }
   },
@@ -279,20 +344,20 @@
       "median_p95_pose_error_m": 0.0
     },
     "dead reckoning": {
-      "median_pose_error_m": 1.8155,
-      "median_p95_pose_error_m": 3.7012
+      "median_pose_error_m": 0.3837,
+      "median_p95_pose_error_m": 3.2729
     },
     "closed-loop ICP": {
-      "median_pose_error_m": 0.722,
-      "median_p95_pose_error_m": 2.9546
+      "median_pose_error_m": 0.1259,
+      "median_p95_pose_error_m": 1.0625
     },
     "synthetic noise_mid": {
-      "median_pose_error_m": 0.1416,
-      "median_p95_pose_error_m": 0.2874
+      "median_pose_error_m": 0.1417,
+      "median_p95_pose_error_m": 0.292
     },
     "synthetic noise_high": {
-      "median_pose_error_m": 0.2356,
-      "median_p95_pose_error_m": 0.4798
+      "median_pose_error_m": 0.2357,
+      "median_p95_pose_error_m": 0.4872
     }
   },
   "simulated": "The laser is raycast against the Bullet mesh. Beam divergence, mixed pixels, incidence-angle dropout and vertical structure are not modelled, so a real outdoor lidar would register worse than this."
