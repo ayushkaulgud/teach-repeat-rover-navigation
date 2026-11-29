@@ -113,11 +113,21 @@ def configuration_distance(demo: Layout, test: Layout) -> float:
 
 
 def crossing_error(demo: Demonstration, layout: Layout, path: np.ndarray) -> float:
-    """Mean absolute difference in crossing position, in crack half-lengths."""
+    """Mean absolute difference in crossing position, in crack half-lengths.
+
+    Only crevices that have a neck are counted. On a branching fissure the
+    pocket's lid and side wall are obstacles the rover goes round rather than
+    through, and a path that passes beyond one of their ends still registers a
+    crossing of the infinite line through it, at offsets like -1.34 that mean
+    nothing. Averaging those in buries the quantity the metric exists for,
+    which is whether the rover crossed at the neck it was shown.
+    """
     wanted = crossing_offsets(demo.layout, demo.path)
     got = crossing_offsets(layout, path)
-    pairs = [(w, g) for w, g in zip(wanted, got)
-             if not (np.isnan(w) or np.isnan(g))]
+    necked = [i for i, c in enumerate(demo.layout.crevices) if c.has_neck]
+    keep = necked or range(len(wanted))
+    pairs = [(wanted[i], got[i]) for i in keep
+             if i < len(got) and not (np.isnan(wanted[i]) or np.isnan(got[i]))]
     if not pairs:
         return float("nan")
     return float(np.mean([abs(w - g) for w, g in pairs]))
