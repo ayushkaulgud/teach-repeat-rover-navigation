@@ -77,10 +77,12 @@ class OnlineDMPReferenceTest(unittest.TestCase):
 
         So neither the DMP nor the controller is the weak link: regenerating
         the reference mid-drive costs roughly 0.9 m of shape fidelity here, and
-        0.3 to 0.5 m on the mined Freiburg routes.  Carrying the reference
-        velocity across regenerations was tried and made it worse.  The bound
-        below records the real number rather than an aspirational one, so a
-        future improvement shows up as a failing test to tighten.
+        0.3 to 1.1 m on the mined Freiburg routes.  Seeding each regeneration
+        with replayed reference velocity was tried and landed within noise of
+        the shipped design, so it is not ruled out as part of a future fix.
+        See src/executor_ablation.py for all four designs measured together.
+        The bound below records the real number rather than an aspirational
+        one, so a future improvement shows up as a failing test to tighten.
         """
         reference = OnlineDMPReference(self.model, self.taught[0],
                                        self.taught[-1], self.taught)

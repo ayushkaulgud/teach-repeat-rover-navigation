@@ -90,21 +90,36 @@ integrates only the remaining phase interval.
 has been slowed or pushed off course would otherwise run out of forcing term
 before it has recovered, which is precisely the attractor property under test.
 
-## Known limitation of the executor
+## What each executor design cost
 
-On a deliberately aggressive synthetic S-curve the error decomposes as:
+`src/executor_ablation.py` measures all four designs under identical
+conditions, on the three mined routes plus the original hand-picked window,
+from both a nominal and a displaced start. Median deviation from the taught
+route over eight runs each:
 
-| Stage | Deviation RMSE |
-| --- | --- |
-| DMP model, open-loop reconstruction | 0.03 m |
-| Follower alone, tracking the taught route | 0.05 m |
-| Online executor plus the same follower | 0.92 m |
+| Design | Median | Worst |
+| --- | --- | --- |
+| DMP model alone, open-loop reconstruction | 0.02 m | 0.02 m |
+| Follower alone, tracking the taught route | 0.15 m | 0.22 m |
+| Attempt 1, phase restarts each regeneration | 1.99 m | 4.13 m |
+| Attempt 2, forcing frame follows the rover | 1.54 m | 1.84 m |
+| Attempt 3, regeneration seeded with replayed velocity | 0.81 m | 1.18 m |
+| Shipped, frame anchored and phase preserved | 0.76 m | 1.11 m |
 
-Neither the DMP nor the controller is the weak link. Regenerating the reference
-mid-drive costs roughly 0.9 m of shape fidelity on that curve, and 0.3 to 0.5 m
-on the mined Freiburg routes. Carrying the reference velocity across
-regenerations was tried and made it worse. This is the clearest open problem in
-the current executor and should be stated as such rather than smoothed over.
+The two reference rows bound the problem. Neither the DMP nor the controller is
+the weak link: the model reconstructs at 0.02 m and the follower tracks the
+taught route at 0.15 m, so regenerating the reference mid-drive accounts for
+essentially all of the remaining error.
+
+The shipped design roughly halves the error of the two broken ones, but still
+sits five times above the follower-alone bound. Attempt 3 is within noise of
+the shipped design rather than clearly worse, so velocity warm starting is not
+ruled out as part of a future fix. Closing that gap is the clearest open
+problem in the executor and should be stated as such rather than smoothed over.
+
+These numbers use an ideal unicycle rather than Bullet, so absolute values are
+optimistic for every design equally. The comparison between designs is the
+point, not the absolute figures.
 
 ## Limitations of the study
 

@@ -271,9 +271,79 @@ def slide_shape(rows):
     plt.close(fig)
 
 
+def slide_executor_attempts():
+    """What each executor design cost, so the iteration is visible."""
+    path = ROOT / "results/executor_ablation/trials.csv"
+    if not path.exists():
+        return
+    rows = list(csv.DictReader(path.open(newline="")))
+
+    order = ["open-loop DMP", "follower on taught route", "phase restart",
+             "moving frame", "velocity warm start", "anchored + phase preserved"]
+    label = {
+        "open-loop DMP": "DMP model alone\n(no rover)",
+        "follower on taught route": "Follower alone\n(no DMP)",
+        "phase restart": "Attempt 1\nphase restarts",
+        "moving frame": "Attempt 2\nframe follows rover",
+        "velocity warm start": "Attempt 3\nvelocity warm start",
+        "anchored + phase preserved": "Shipped\nanchored + phase kept",
+    }
+    colour = {
+        "open-loop DMP": "#9aa3a0",
+        "follower on taught route": "#9aa3a0",
+        "phase restart": RED,
+        "moving frame": RED,
+        "velocity warm start": OCHRE,
+        "anchored + phase preserved": TEAL,
+    }
+
+    medians, spreads, present = [], [], []
+    for design in order:
+        values = [float(r["deviation_rmse_m"]) for r in rows
+                  if r["design"] == design]
+        if not values:
+            continue
+        present.append(design)
+        medians.append(float(np.median(values)))
+        spreads.append((float(np.min(values)), float(np.max(values))))
+
+    fig, ax = _figure(10.6, 5.1)
+    positions = np.arange(len(present))
+    for index, design in enumerate(present):
+        low, high = spreads[index]
+        ax.plot([low, high], [index, index], color=colour[design], lw=2.2,
+                alpha=.32, solid_capstyle="round", zorder=2)
+        ax.scatter([medians[index]], [index], s=132, color=colour[design],
+                   edgecolor=SURFACE, linewidth=1.6, zorder=4)
+        ax.text(high + .12, index, f"{medians[index]:.2f} m", va="center",
+                fontsize=9.4, color=INK,
+                weight="bold" if design == "anchored + phase preserved" else "normal")
+
+    ax.set_yticks(positions)
+    ax.set_yticklabels([label[d] for d in present], fontsize=9)
+    ax.invert_yaxis()
+    ax.xaxis.grid(True, color=GRID, lw=.7)
+    ax.yaxis.grid(False)
+    ax.set_xlim(left=0)
+    ax.set_xlabel("Deviation from the taught route   RMSE  (m)   ·   dot = median, bar = range over 8 runs",
+                  color=INK, fontsize=9.6)
+    ax.set_title("Four online-DMP executor designs. Three were wrong.",
+                 color=INK, fontsize=12.5, weight="bold", loc="left", pad=12)
+    fig.text(.008, -.028,
+             "Same taught routes, same follower, same offsets, ideal unicycle rover. "
+             "The two reference rows bound the problem: the DMP model reconstructs at 0.02 m and the "
+             "follower alone tracks at 0.15 m, so regenerating the reference mid-drive is what costs "
+             "the remaining error. That gap is still open.",
+             fontsize=8.3, color=MUTED, ha="left")
+    fig.savefig(OUT / "slide_executor_attempts.png", dpi=190,
+                facecolor=SURFACE, bbox_inches="tight")
+    plt.close(fig)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     slide_route_mining()
+    slide_executor_attempts()
     rows = _load_trials()
     slide_disturbance(rows)
     slide_shape(rows)

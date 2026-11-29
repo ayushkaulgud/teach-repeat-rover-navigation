@@ -1,0 +1,48 @@
+{
+  "purpose": "Measure what each online-DMP executor design costs in shape fidelity, so the iteration is reported as data.",
+  "rover": "Ideal unicycle driven by the benchmark's own _steer, not PyBullet. Absolute values are optimistic for every design equally; the comparison between designs is the point.",
+  "routes": [
+    "7750-7999",
+    "11750-11999",
+    "11125-11374",
+    "300-549"
+  ],
+  "designs": {
+    "open-loop DMP": {
+      "runs": 4,
+      "median_deviation_rmse_m": 0.0154,
+      "worst_deviation_rmse_m": 0.0224,
+      "timeouts": 0
+    },
+    "follower on taught route": {
+      "runs": 8,
+      "median_deviation_rmse_m": 0.1453,
+      "worst_deviation_rmse_m": 0.2207,
+      "timeouts": 0
+    },
+    "moving frame": {
+      "runs": 8,
+      "median_deviation_rmse_m": 1.5359,
+      "worst_deviation_rmse_m": 1.8391,
+      "timeouts": 0
+    },
+    "phase restart": {
+      "runs": 8,
+      "median_deviation_rmse_m": 1.9858,
+      "worst_deviation_rmse_m": 4.1324,
+      "timeouts": 0
+    },
+    "velocity warm start": {
+      "runs": 8,
+      "median_deviation_rmse_m": 0.814,
+      "worst_deviation_rmse_m": 1.1768,
+      "timeouts": 0
+    },
+    "anchored + phase preserved": {
+      "runs": 8,
+      "median_deviation_rmse_m": 0.7581,
+      "worst_deviation_rmse_m": 1.1131,
+      "timeouts": 0
+    }
+  }
+}
