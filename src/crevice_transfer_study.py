@@ -1,0 +1,181 @@
+"""Sweep the five methods over layouts nobody demonstrated on.
+
+Each recorded demonstration is treated as the one manoeuvre a human was called
+in to perform.  The test layouts are that same hazard perturbed: the start pose
+moves, the crevices change length and angle, they shift, and a necked crack's
+neck slides along it.  Nothing is re-demonstrated.  The question each trial
+asks is whether the stored manoeuvre still gets the rover across.
+
+Two metrics matter more than the success rate.  The first is where the path
+crossed each crevice, measured in that crevice's own frame: on a necked crack
+that is the whole task, and on a free-ended slit it is the side the human
+chose.  The second is the configuration distance between the test layout and
+the demonstrated one, because a method that holds up as that distance grows is
+the only kind worth storing.
+
+Usage:
+    python src/crevice_transfer_study.py --demos data/crevice/demos.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import sys
+from dataclasses import replace
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from crevice_transfer import METHODS, Library, global_reference, run_method
+from crevice_world import (Crevice, Demonstration, Layout, crossing_offsets,
+                           load_demonstrations, rounded_ends)
+
+
+def perturb(layout: Layout, rng: np.random.Generator, *, strength: float) -> Layout:
+    """Move the hazard without changing what kind of hazard it is."""
+    crevices = []
+    for crevice in layout.crevices:
+        shift = rng.normal(0.0, 0.6 * strength, 2)
+        updates = dict(
+            cx=crevice.cx + shift[0],
+            cy=crevice.cy + shift[1],
+            half_length=crevice.half_length * (1.0 + rng.normal(0.0, 0.12 * strength)),
+            angle=crevice.angle + np.radians(rng.normal(0.0, 9.0 * strength)),
+        )
+        if crevice.has_neck:
+            # The neck slides along the crack, which is the perturbation that
+            # separates a manoeuvre stored relative to the crack from one
+            # stored relative to the start and the goal.
+            fraction = float(crevice.neck_centre) / crevice.half_length
+            fraction = float(np.clip(fraction + rng.normal(0.0, 0.12 * strength),
+                                     -0.9, 0.9))
+            updates["neck_centre"] = fraction * updates["half_length"]
+        crevices.append(replace(crevice, **updates))
+    start_x = layout.start[0] + rng.normal(0.0, 1.0 * strength)
+    heading = layout.start_heading + np.radians(rng.normal(0.0, 18.0 * strength))
+    moved = Layout(tuple(crevices), np.array((start_x, layout.start[1])), heading,
+                   layout.goal, layout.width, layout.height, layout.rover_radius)
+    return moved
+
+
+def configuration_distance(demo: Layout, test: Layout) -> float:
+    """A single number for how far a test layout sits from the demonstrated one.
+
+    Position, length and angle are combined in metres, with the angle converted
+    through the crevice's own half-length so a rotation counts as the distance
+    it moves the crevice tip.
+    """
+    terms = [float(np.linalg.norm(test.start - demo.start)),
+             2.0 * abs(test.start_heading - demo.start_heading)]
+    for a, b in zip(demo.crevices, test.crevices):
+        terms.append(float(np.hypot(b.cx - a.cx, b.cy - a.cy)))
+        terms.append(abs(b.half_length - a.half_length))
+        terms.append(abs(b.angle - a.angle) * a.half_length)
+        if a.has_neck and b.has_neck:
+            terms.append(abs(float(b.neck_centre) - float(a.neck_centre)))
+    return float(np.mean(terms))
+
+
+def crossing_error(demo: Demonstration, layout: Layout, path: np.ndarray) -> float:
+    """Mean absolute difference in crossing position, in crack half-lengths."""
+    wanted = crossing_offsets(demo.layout, demo.path)
+    got = crossing_offsets(layout, path)
+    pairs = [(w, g) for w, g in zip(wanted, got)
+             if not (np.isnan(w) or np.isnan(g))]
+    if not pairs:
+        return float("nan")
+    return float(np.mean([abs(w - g) for w, g in pairs]))
+
+
+def side_match(demo: Demonstration, layout: Layout, path: np.ndarray) -> float:
+    wanted = rounded_ends(demo.layout, demo.path)
+    got = rounded_ends(layout, path)
+    pairs = [(w, g) for w, g in zip(wanted, got) if w != 0 and g != 0]
+    if not pairs:
+        return float("nan")
+    return float(np.mean([w == g for w, g in pairs]))
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--demos", default="data/crevice/demos.json")
+    parser.add_argument("--out", default="results/crevice/transfer.csv")
+    parser.add_argument("--trials", type=int, default=24,
+                        help="perturbed layouts per demonstration per strength")
+    parser.add_argument("--strengths", type=float, nargs="+",
+                        default=[0.0, 0.5, 1.0, 1.5])
+    parser.add_argument("--seed", type=int, default=20261129)
+    args = parser.parse_args()
+
+    demos = load_demonstrations(args.demos)
+    rng = np.random.default_rng(args.seed)
+    rows: list[dict] = []
+
+    for demo in demos:
+        library = Library.learn(demo)
+        necked = any(c.has_neck for c in demo.layout.crevices)
+        print(f"demo #{demo.index}: {demo.n_crevices} crevice(s), "
+              f"{'necked crack' if necked else 'free-ended slit'}, "
+              f"{demo.length_m:.1f} m")
+        for strength in args.strengths:
+            for trial in range(args.trials if strength > 0 else 1):
+                layout = (demo.layout if strength == 0.0
+                          else perturb(demo.layout, rng, strength=strength))
+                if layout.clearance(*layout.start) <= 0.0:
+                    continue
+                reference = global_reference(layout)
+                if reference is None:
+                    continue  # the perturbation sealed the world; not a fair test
+                feasible = float(np.sum(np.linalg.norm(
+                    np.diff(reference, axis=0), axis=1)))
+                distance = configuration_distance(demo.layout, layout)
+                for method in METHODS:
+                    result = run_method(method, library, layout)
+                    rows.append(dict(
+                        demo=demo.index, necked=int(necked), method=method,
+                        strength=strength, trial=trial,
+                        configuration_distance_m=round(distance, 4),
+                        success=int(result.success), reason=result.reason,
+                        min_clearance_m=round(result.min_clearance_m, 4),
+                        distance_m=round(result.distance_m, 3),
+                        feasible_m=round(feasible, 3),
+                        crossing_error=round(
+                            crossing_error(demo, layout, result.path), 4),
+                        side_match=round(side_match(demo, layout, result.path), 4),
+                        cross_track_rmse_m=round(result.cross_track_rmse_m, 4),
+                    ))
+        done = [r for r in rows if r["demo"] == demo.index]
+        for method in METHODS:
+            subset = [r for r in done if r["method"] == method]
+            ok = sum(r["success"] for r in subset)
+            print(f"    {method:22s} {ok:3d}/{len(subset):3d}")
+
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"\nwrote {len(rows)} trials to {out}\n")
+
+    print(f"{'method':24s} {'reached':>9s} {'clearance':>10s} "
+          f"{'crossing err':>13s} {'side match':>11s}")
+    for method in METHODS:
+        subset = [r for r in rows if r["method"] == method]
+        ok = [r for r in subset if r["success"]]
+        clearance = [r["min_clearance_m"] for r in ok]
+        crossing = [r["crossing_error"] for r in ok
+                    if not np.isnan(r["crossing_error"])]
+        sides = [r["side_match"] for r in ok if not np.isnan(r["side_match"])]
+        print(f"{method:24s} {100 * len(ok) / max(len(subset), 1):7.0f}%  "
+              f"{np.median(clearance) if clearance else float('nan'):9.2f}m "
+              f"{np.mean(crossing) if crossing else float('nan'):12.3f} "
+              f"{100 * np.mean(sides) if sides else float('nan'):9.0f}%")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

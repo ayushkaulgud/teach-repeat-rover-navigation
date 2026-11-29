@@ -1,0 +1,35 @@
+
+one crack, neck at 25%
+  global A* with the full map: 17.6 m (1.52x straight line), clearance 0.61 m
+      3 m horizon, optimistic : 3/3 reached goal  median 1.89x global
+      3 m horizon, conservative: 3/3 reached goal  median 1.56x global
+      5 m horizon, optimistic : 3/3 reached goal  median 1.15x global
+      5 m horizon, conservative: 3/3 reached goal  median 1.49x global
+
+one crack, neck at 70%
+  global A* with the full map: 15.6 m (1.34x straight line), clearance 0.73 m
+      3 m horizon, optimistic : 3/3 reached goal  median 1.23x global
+      3 m horizon, conservative: 3/3 reached goal  median 1.32x global
+      5 m horizon, optimistic : 3/3 reached goal  median 1.05x global
+      5 m horizon, conservative: 3/3 reached goal  median 1.02x global
+
+one tilted crack, neck at 25%
+  global A* with the full map: 17.7 m (1.52x straight line), clearance 0.57 m
+      3 m horizon, optimistic : 3/3 reached goal  median 1.93x global
+      3 m horizon, conservative: 1/3 reached goal  median 1.88x global
+      5 m horizon, optimistic : 3/3 reached goal  median 1.68x global
+      5 m horizon, conservative: 3/3 reached goal  median 2.44x global
+
+two cracks, necks 25% / 70%
+  global A* with the full map: 27.7 m (2.39x straight line), clearance 0.56 m
+      3 m horizon, optimistic : 3/3 reached goal  median 1.50x global
+      3 m horizon, conservative: 1/3 reached goal  median 1.46x global
+      5 m horizon, optimistic : 3/3 reached goal  median 1.35x global
+      5 m horizon, conservative: 3/3 reached goal  median 1.53x global
+
+two cracks, both necks at 22%
+  global A* with the full map: 22.7 m (1.96x straight line), clearance 0.56 m
+      3 m horizon, optimistic : 0/3 reached goal  {'exceeded travel budget of 47.9 m': 2, 'exceeded travel budget of 46.4 m': 1}
+      3 m horizon, conservative: 0/3 reached goal  {'exceeded travel budget of 47.9 m': 2, 'exceeded travel budget of 46.4 m': 1}
+      5 m horizon, optimistic : 0/3 reached goal  {'exceeded travel budget of 47.9 m': 2, 'exceeded travel budget of 46.4 m': 1}
+      5 m horizon, conservative: 1/3 reached goal  median 1.73x global

@@ -1,0 +1,42 @@
+5 demonstrations
+
+demo #1: 2 crevice(s), human path 19.5 m at 0.29 m clearance, ends (1, -1)
+    global A* (full map): 19.0 m, ends (1, 1)
+    local,  3.0 m horizon: 15/15 reached goal, median 0.96x global
+    local,  5.0 m horizon: 15/15 reached goal, median 0.92x global
+    local,  8.0 m horizon: 15/15 reached goal, median 0.91x global
+    local, 20.0 m horizon: 15/15 reached goal, median 0.91x global
+
+demo #2: 3 crevice(s), human path 24.4 m at 0.13 m clearance, ends (-1, -1, -1)
+    global A* (full map): 24.8 m, ends (1, 1, 1)
+    local,  3.0 m horizon: 15/15 reached goal, median 0.99x global
+    local,  5.0 m horizon: 15/15 reached goal, median 0.98x global
+    local,  8.0 m horizon: 15/15 reached goal, median 0.95x global
+    local, 20.0 m horizon: 15/15 reached goal, median 0.90x global
+
+demo #3: 2 crevice(s), human path 19.8 m at 0.57 m clearance, ends (-1, -1)
+    global A* (full map): 17.2 m, ends (1, -1)
+    local,  3.0 m horizon: 15/15 reached goal, median 1.09x global
+    local,  5.0 m horizon: 15/15 reached goal, median 1.05x global
+    local,  8.0 m horizon: 15/15 reached goal, median 0.93x global
+    local, 20.0 m horizon: 15/15 reached goal, median 0.93x global
+
+demo #4: 2 crevice(s), human path 14.3 m at 0.18 m clearance, ends (1, -1)
+    global A* (full map): 15.4 m, ends (1, -1)
+    local,  3.0 m horizon: 15/15 reached goal, median 0.94x global
+    local,  5.0 m horizon: 15/15 reached goal, median 0.92x global
+    local,  8.0 m horizon: 15/15 reached goal, median 0.91x global
+    local, 20.0 m horizon: 15/15 reached goal, median 0.91x global
+
+demo #5: 1 crevice(s), human path 15.1 m at 0.73 m clearance, ends (1,)
+    global A* (full map): 15.3 m, ends (1,)
+    local,  3.0 m horizon: 15/15 reached goal, median 0.97x global
+    local,  5.0 m horizon: 15/15 reached goal, median 0.93x global
+    local,  8.0 m horizon: 15/15 reached goal, median 0.92x global
+    local, 20.0 m horizon: 15/15 reached goal, median 0.92x global
+
+wrote 300 trials to results/crevice/autonomy_probe.csv
+   3.0 m horizon: 75/75 (100%)
+   5.0 m horizon: 75/75 (100%)
+   8.0 m horizon: 75/75 (100%)
+  20.0 m horizon: 75/75 (100%)
