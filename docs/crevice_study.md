@@ -107,11 +107,31 @@ lead the rover into a crack. Where the map offers several ways through, the
 planner prefers the one demonstrated. Sensing handles the centimetres; the
 demonstration carries which way.
 
-On the single-neck demonstrations this changed nothing at all, and that is the
-finding: guided and unguided matched on success and on where they crossed, to
-three decimals. **A crack with one neck poses no question.** There is one way
-through, a planner that can see finds it, and a demonstration can only matter
-where a choice exists.
+Over 2,214 trials on 246 perturbed layouts drawn from the eight single-neck
+demonstrations:
+
+| method | reached the goal | where A* alone failed | crossing error |
+| --- | --- | --- | --- |
+| local A*, nothing stored | 92% | 0% | 0.037 |
+| replay, blind | 39% | 15% | 0.014 |
+| DMP crevice frame, blind | 40% | 15% | 0.010 |
+| DMP + Hoffmann coupling | 0% | 0% | - |
+| planner guided by replay | 95% | 40% | 0.022 |
+| planner guided by start-goal DMP | 96% | 50% | 0.022 |
+| planner guided by crevice DMP | 95% | 35% | 0.021 |
+
+Two things in that table.
+
+Guidance costs nothing and recovers something. Where the planner already
+succeeds it still succeeds, and **on the 20 layouts where it failed by itself,
+being guided recovered 35 to 50%.** It also crosses closer to where the human
+crossed, 0.021 against 0.037, though both are small.
+
+And the three guided arms are indistinguishable: 95, 96, 95 percent, crossing
+error 0.022, 0.022, 0.021. **A crack with one neck poses no question.** There
+is one way through, a planner that can see finds it, and which frame the
+manoeuvre was stored in cannot matter when there is only one answer to give. A
+demonstration can only pay for itself where a choice exists.
 
 So the hazard changed again. A branching fissure is one crack with two necks
 and, behind one of them, a pocket closed by a branch along the top and another
@@ -140,7 +160,36 @@ figure from 60 and the two agree inside the interval.
 The generator is deliberately left neutral: how often the planner chooses wrong
 is the result, so arranging for it would be arranging the answer.
 
-## 7. Defects found, and what each one cost
+## 7. On a hazard with a choice, the frame is what carries the intent
+
+Six synthetic demonstrations were made on branching fissures by taking the
+route a full-map planner would drive, so these are not human demonstrations and
+the section is a pipeline result rather than a finding about people. On 39
+perturbed layouts:
+
+| method | reached the goal | crossing error |
+| --- | --- | --- |
+| local A*, nothing stored | 100% | 0.162 |
+| planner guided by replay | 100% | 0.088 |
+| planner guided by start-goal DMP | 100% | 0.096 |
+| **planner guided by crevice-frame DMP** | 92% | **0.030** |
+| DMP crevice frame, blind | 56% | 0.021 |
+
+Everything reaches the goal. What separates them is whether they reach it the
+way they were shown: the planner on its own crosses five times further from the
+demonstrated crossing point than the crevice-frame guide does, because it
+crosses at whichever neck is cheaper from where it happens to be standing.
+
+That is the shape of the claim this study can support. Not that a stored
+manoeuvre gets the rover through more often, because usually the planner
+manages. That it gets the rover through **the way the human chose**, and that
+the choice survives the hazard moving only when the manoeuvre is stored in the
+hazard's own frame.
+
+Whether a human demonstration does as well as this synthetic one is open, and
+is the next thing to measure.
+
+## 8. Defects found, and what each one cost
 
 Each made a baseline look worse than it is, which is the direction of error
 that flatters whatever is being proposed.
@@ -171,7 +220,7 @@ with the same outcomes.
 demonstration, which is the failure that already cost an hour of completed work
 earlier in this project.
 
-## 8. What this does not establish
+## 9. What this does not establish
 
 The world is planar, the rover is a disk, and the demonstrations are mouse
 drags rather than driven trajectories, so nothing here speaks to wheel slip,
