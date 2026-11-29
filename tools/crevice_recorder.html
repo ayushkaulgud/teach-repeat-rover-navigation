@@ -107,6 +107,7 @@
   .row label { color: var(--muted); font-size: 0.82rem; }
   .row output { font-family: var(--font-mono); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
   input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--track); margin: 0; }
+  [hidden] { display: none !important; }
 
   .btns { display: flex; flex-wrap: wrap; gap: 8px; }
   button {
@@ -174,8 +175,15 @@
     <div>
       <div class="card">
         <h2>Layout</h2>
+        <div class="row"><label for="mode">Hazard</label><output id="modeOut">free-ended slits</output>
+          <input type="range" id="mode" min="0" max="1" step="1" value="0"></div>
+        <p class="hint" id="modeNote" style="margin:-2px 0 10px">A slit with free ends is convex, so a planner can always round it. Measured: local planning solved 300 of 300 trials on those. A crack spanning wall to wall cannot be rounded, only crossed at its neck.</p>
         <div class="row"><label for="ncrev">Crevices</label><output id="ncrevOut">2</output>
           <input type="range" id="ncrev" min="1" max="3" step="1" value="2"></div>
+        <div class="row" id="neckRow" hidden><label for="neck">Neck position</label><output id="neckOut">25%</output>
+          <input type="range" id="neck" min="8" max="92" step="1" value="25"></div>
+        <div class="row" id="neckWRow" hidden><label for="neckw">Neck width</label><output id="neckwOut">2.40 m</output>
+          <input type="range" id="neckw" min="1.2" max="4" step="0.1" value="2.4"></div>
         <div class="row"><label for="offset">Lateral offset</label><output id="offsetOut">0.0 m</output>
           <input type="range" id="offset" min="-4" max="4" step="0.1" value="0"></div>
         <div class="row"><label for="angle">Crevice angle</label><output id="angleOut">0°</output>
@@ -228,15 +236,17 @@
   var ctx = canvas.getContext("2d");
 
   var ui = {};
-  ["ncrev","offset","angle","length","gapw","startx","starth"].forEach(function (k) {
-    ui[k] = document.getElementById(k);
-  });
+  ["mode","ncrev","neck","neckw","offset","angle","length","gapw","startx","starth"]
+    .forEach(function (k) { ui[k] = document.getElementById(k); });
   var out = {
-    ncrev: document.getElementById("ncrevOut"), offset: document.getElementById("offsetOut"),
+    mode: document.getElementById("modeOut"),
+    ncrev: document.getElementById("ncrevOut"), neck: document.getElementById("neckOut"),
+    neckw: document.getElementById("neckwOut"), offset: document.getElementById("offsetOut"),
     angle: document.getElementById("angleOut"), length: document.getElementById("lengthOut"),
     gapw: document.getElementById("gapwOut"), startx: document.getElementById("startxOut"),
     starth: document.getElementById("starthOut")
   };
+  function crackMode() { return +ui.mode.value === 1; }
 
   var seed = 7;
   var demos = [];
@@ -254,16 +264,38 @@
     var crevices = [];
     for (var i = 0; i < n; i++) {
       var t = n === 1 ? 0.5 : 0.32 + 0.36 * (i / (n - 1));
-      var jitterX = (rand(seed + i * 13.1) - 0.5) * 3.2;
       var jitterA = (rand(seed + i * 7.7) - 0.5) * 0.5;
-      var side = i % 2 === 0 ? -1 : 1;
-      crevices.push({
-        cx: W / 2 + off + jitterX + side * 2.4,
-        cy: H * t,
-        half_length: len / 2 * (0.75 + 0.5 * rand(seed + i * 3.3)),
-        half_width: wid / 2,
-        angle: ang + jitterA
-      });
+      if (crackMode()) {
+        // A crack runs past both walls, so its ends cannot be rounded. Its
+        // half-length is set from the angle so the slit still spans the world
+        // once it is tilted, and the neck is the only way across.
+        var angle = ang + jitterA;
+        var halfLen = 0.5 * W / Math.max(Math.abs(Math.cos(angle)), 0.3) + 2;
+        var fraction = (+ui.neck.value) / 100
+          + (rand(seed + i * 19.7) - 0.5) * (n > 1 ? 0.22 : 0);
+        fraction = Math.min(0.92, Math.max(0.08, fraction));
+        crevices.push({
+          cx: W / 2 + off * 0.3,
+          cy: H * t,
+          half_length: halfLen,
+          half_width: wid / 2,
+          angle: angle,
+          neck_centre: (fraction - 0.5) * 2 * halfLen,
+          neck_half_width: (+ui.neckw.value) / 2
+        });
+      } else {
+        var jitterX = (rand(seed + i * 13.1) - 0.5) * 3.2;
+        var side = i % 2 === 0 ? -1 : 1;
+        crevices.push({
+          cx: W / 2 + off + jitterX + side * 2.4,
+          cy: H * t,
+          half_length: len / 2 * (0.75 + 0.5 * rand(seed + i * 3.3)),
+          half_width: wid / 2,
+          angle: ang + jitterA,
+          neck_centre: null,
+          neck_half_width: 0
+        });
+      }
     }
     return {
       width_m: W, height_m: H, rover_radius_m: ROVER_R,
@@ -273,14 +305,37 @@
     };
   }
 
-  // Signed distance from a point to a crevice slit (rotated rectangle).
+  // The solid extents of a crevice along its own long axis. A plain slit is one
+  // interval; a necked crack is two, with the neck as the absence of obstacle
+  // between them. Modelling the neck as a notch subtracted from one rectangle
+  // makes the signed distance wrong at the reflex corner where the cut meets
+  // the slit face, so a path through that corner reports clearance it does not
+  // have. Two rectangles are exact everywhere, and src/crevice_world.py uses
+  // the same formulation so the geometry drawn here is the geometry scored.
+  function spansOf(c) {
+    if (c.neck_centre === null || c.neck_centre === undefined || !(c.neck_half_width > 0)) {
+      return [[-c.half_length, c.half_length]];
+    }
+    var lo = c.neck_centre - c.neck_half_width, hi = c.neck_centre + c.neck_half_width;
+    var pieces = [];
+    if (lo > -c.half_length) pieces.push([-c.half_length, lo]);
+    if (hi < c.half_length) pieces.push([hi, c.half_length]);
+    return pieces.length ? pieces : [[-c.half_length, -c.half_length]];
+  }
+
+  // Signed distance from a point to a crevice (one or two rotated rectangles).
   function sdfCrevice(c, x, y) {
     var dx = x - c.cx, dy = y - c.cy;
     var ca = Math.cos(-c.angle), sa = Math.sin(-c.angle);
     var lx = dx * ca - dy * sa, ly = dx * sa + dy * ca;
-    var ex = Math.abs(lx) - c.half_length, ey = Math.abs(ly) - c.half_width;
-    var ox = Math.max(ex, 0), oy = Math.max(ey, 0);
-    return Math.hypot(ox, oy) + Math.min(Math.max(ex, ey), 0);
+    var ey = Math.abs(ly) - c.half_width;
+    var best = Infinity;
+    spansOf(c).forEach(function (s) {
+      var ex = Math.abs(lx - (s[0] + s[1]) / 2) - (s[1] - s[0]) / 2;
+      var ox = Math.max(ex, 0), oy = Math.max(ey, 0);
+      best = Math.min(best, Math.hypot(ox, oy) + Math.min(Math.max(ex, ey), 0));
+    });
+    return best;
   }
 
   function clearanceAt(x, y) {
@@ -322,6 +377,28 @@
     });
   }
 
+  // Where along each crevice the path crossed it, as a fraction of half-length:
+  // -1 the negative-x end, 0 the centre, +1 the positive-x end. On a necked
+  // crack this is the quantity that has to survive transfer, because the crack
+  // can only be crossed at its neck and the demonstration is what records where
+  // that neck sits relative to the crack itself. null if it never crossed.
+  function crossingsOf(points) {
+    return layout.crevices.map(function (c) {
+      var ca = Math.cos(-c.angle), sa = Math.sin(-c.angle);
+      var prev = null;
+      for (var i = 0; i < points.length; i++) {
+        var dx = points[i].x - c.cx, dy = points[i].y - c.cy;
+        var cur = { lx: dx * ca - dy * sa, ly: dx * sa + dy * ca };
+        if (prev && prev.ly !== 0 && Math.sign(cur.ly) !== Math.sign(prev.ly)) {
+          var f = Math.abs(prev.ly) / (Math.abs(prev.ly) + Math.abs(cur.ly) || 1);
+          return +((prev.lx + f * (cur.lx - prev.lx)) / c.half_length).toFixed(4);
+        }
+        prev = cur;
+      }
+      return null;
+    });
+  }
+
   // ---- drawing ------------------------------------------------------------
   function sx(x) { return x / W * canvas.width; }
   function sy(y) { return canvas.height - y / H * canvas.height; }
@@ -344,14 +421,17 @@
       ctx.save();
       ctx.translate(sx(c.cx), sy(c.cy));
       ctx.rotate(-c.angle);
-      var pw = c.half_length * 2 / W * w, ph = c.half_width * 2 / H * h;
+      var ph = c.half_width * 2 / H * h;
       ctx.fillStyle = css("--hazard-fill");
       ctx.strokeStyle = css("--hazard");
       ctx.lineWidth = 2;
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(-pw / 2, -ph / 2, pw, ph, Math.min(ph / 2, 8));
-      else ctx.rect(-pw / 2, -ph / 2, pw, ph);
-      ctx.fill(); ctx.stroke();
+      spansOf(c).forEach(function (s) {
+        var x0 = s[0] / W * w, pw = (s[1] - s[0]) / W * w;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x0, -ph / 2, pw, ph, Math.min(ph / 2, 8));
+        else ctx.rect(x0, -ph / 2, pw, ph);
+        ctx.fill(); ctx.stroke();
+      });
       ctx.restore();
     });
 
@@ -466,10 +546,14 @@
     document.getElementById("emptyNote").hidden = demos.length > 0;
     demos.forEach(function (d, i) {
       var li = document.createElement("li");
-      var sideText = d.sides.map(function (s) { return s === 0 ? "·" : (s < 0 ? "L" : "R"); }).join("");
+      var necked = d.layout.crevices.some(function (c) { return c.neck_half_width > 0; });
+      var sideText = necked
+        ? (d.crossings || []).map(function (x) {
+            return x === null || x === undefined ? "·" : x.toFixed(2); }).join(" ")
+        : d.sides.map(function (s) { return s === 0 ? "·" : (s < 0 ? "L" : "R"); }).join("");
       li.innerHTML = '<span class="tag">#' + (i + 1) + '</span>' +
         '<span>' + d.length_m.toFixed(1) + ' m &middot; ' + d.duration_s.toFixed(1) + ' s &middot; ' +
-        d.points.length + ' pts &middot; clr ' + d.min_clearance_m.toFixed(2) + ' &middot; side ' + sideText + '</span>';
+        d.points.length + ' pts &middot; clr ' + d.min_clearance_m.toFixed(2) + ' &middot; ' + (necked ? 'crossing ' : 'side ') + sideText + '</span>';
       var del = document.createElement("button");
       del.textContent = "delete";
       del.addEventListener("click", function () { demos.splice(i, 1); renderList(); draw(); persist(); });
@@ -489,7 +573,8 @@
       length_m: len,
       duration_s: (pts[pts.length - 1].t - t0) / 1000,
       min_clearance_m: drag.minClear,
-      sides: sidesOf(pts)
+      sides: sidesOf(pts),
+      crossings: crossingsOf(pts)
     });
     drag = null; active = false;
     renderList(); draw(); stats(); persist();
@@ -504,7 +589,7 @@
       format: "crevice-demos/1",
       recorded_utc: new Date().toISOString(),
       world: { width_m: W, height_m: H, rover_radius_m: ROVER_R },
-      note: "Each demo carries the layout it was drawn on. t is seconds from the start of the drag. sides gives which end of each crevice the path rounded, read where the path crosses that crevice's centreline: -1 the negative-x tip, +1 the positive-x tip, 0 if it never crossed.",
+      note: "Each demo carries the layout it was drawn on. t is seconds from the start of the drag. sides gives which end of each crevice the path rounded, read where the path crosses that crevice's centreline: -1 the negative-x tip, +1 the positive-x tip, 0 if it never crossed. crossings gives the same event as a fraction of half-length, which is the quantity that matters on a crack with a neck. A crevice with neck_centre set is a crack that spans past both walls and can only be crossed at that neck.",
       demos: demos
     }, null, 1);
   }
@@ -535,6 +620,13 @@
 
   // ---- wiring -------------------------------------------------------------
   function syncLabels() {
+    var crack = crackMode();
+    out.mode.textContent = crack ? "wall-to-wall cracks" : "free-ended slits";
+    document.getElementById("neckRow").hidden = !crack;
+    document.getElementById("neckWRow").hidden = !crack;
+    document.getElementById("length").parentElement.hidden = crack;
+    out.neck.textContent = ui.neck.value + "%";
+    out.neckw.textContent = (+ui.neckw.value).toFixed(2) + " m";
     out.ncrev.textContent = ui.ncrev.value;
     out.offset.textContent = (+ui.offset.value).toFixed(1) + " m";
     out.angle.textContent = ui.angle.value + "°";
@@ -549,8 +641,9 @@
   Object.keys(ui).forEach(function (k) { ui[k].addEventListener("input", refresh); });
   document.getElementById("shuffle").addEventListener("click", function () { seed = Math.random() * 1000; refresh(); });
   document.getElementById("reset").addEventListener("click", function () {
-    ui.ncrev.value = 2; ui.offset.value = 0; ui.angle.value = 0;
+    ui.mode.value = 0; ui.ncrev.value = 2; ui.offset.value = 0; ui.angle.value = 0;
     ui.length.value = 7; ui.gapw.value = 0.7; ui.startx.value = 0; ui.starth.value = 90;
+    ui.neck.value = 25; ui.neckw.value = 2.4;
     seed = 7; refresh();
   });
 
@@ -566,6 +659,14 @@
   }
   window.addEventListener("resize", fit);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+
+  // A read-only handle on the current layout, so an automated check can drive
+  // the canvas through the necks it actually generated rather than guessing.
+  window.creviceRecorder = {
+    get layout() { return layout; },
+    get demos() { return demos; },
+    clearance: clearanceAt
+  };
 
   restore();
   syncLabels();
