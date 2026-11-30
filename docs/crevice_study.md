@@ -84,25 +84,46 @@ being measured against a planner with a live sensor, which is not what any
 teach-and-repeat system does and asks the demonstration to steer around
 centimetres.
 
-## 5. The standard obstacle coupling is worse than nothing here
+## 5. The obstacle coupling is fine, and an earlier version of this section was a bug report
 
-Measured on the layouts the demonstrations were drawn on, where a DMP should
-reproduce its own demonstration:
+This section previously claimed that Hoffmann's coupling is harmful on a
+hazard that has to be crossed rather than rounded, measuring deviations of
+2.62 m and collisions on the layouts the demonstrations were drawn on. That
+claim was wrong, and the cause was ours.
 
-| | deviation from the human path | drive |
+`Layout.obstacle_points()` sampled the perimeter of each crack as an unbroken
+rectangle. It laid points straight across the openings and omitted the side
+faces at the edges of each opening. The analytical signed-distance field was
+correct throughout, so the collision checker, A\* and every guided arm were
+unaffected. The point cloud has exactly one consumer, the coupling term, and
+it was being asked to steer around walls that were not there. Sampling the
+solid spans instead, which is what the collision checker already used, fixes
+it. See the [benchmark audit](crevice_audit.md).
+
+Re-measured on the layouts the demonstrations were drawn on, where a DMP
+should reproduce its own demonstration, over all 31 single- and multi-neck
+drawings:
+
+| | deviation from the human path | drives reaching the goal |
 | --- | --- | --- |
-| DMP, no coupling | 0.10 m | reaches the goal |
-| DMP + Hoffmann coupling | 2.62 m | collides |
-| DMP in crevice frame, no coupling | 0.10 m | reaches the goal |
-| DMP in crevice frame + coupling | 1.60 m | collides |
+| DMP, no coupling | 0.05 m | 31/31 |
+| DMP + Hoffmann coupling | 0.06 m | 31/31 |
+| DMP in crevice frame, no coupling | 0.03 m | 31/31 |
+| DMP in crevice frame + coupling | 0.04 m | 31/31 |
 
-The fit is fine. Hoffmann's velocity-dependent steering turns away from
-whatever it approaches, which is what rounding an obstacle requires and the
-opposite of what threading a gap requires: inside a neck it is pushed off both
-cut faces and shoved out along the crack. On a hazard that must be crossed
-rather than rounded, the coupling term everyone cites is not a refinement, it
-is harmful. It is reported as its own arm rather than folded into every DMP,
-which would have charged this to the DMP.
+Coupling is close to a no-op here, which is the correct behaviour: a
+demonstration replayed on its own layout has nothing to avoid. On perturbed
+layouts, where the geometry has moved out from under the stored path, it
+earns its keep. Over 160 perturbed configurations the coupled arm reached
+133 goals against 84 for the uncoupled arm, with 50 cases only coupling
+completed and one only the uncoupled arm completed.
+
+Two things are worth separating here. The coupling term works, and it is not
+this project's contribution: it is a reactive repulsion from geometry the
+rover has already sensed, so it steers around obstacles and never decides
+which opening to enter. Both of the sweeps above also hand it the complete
+ground-truth obstacle cloud, which is the condition section 10 excludes.
+It is reported as its own arm rather than folded into every DMP.
 
 ## 6. Guiding a planner that can still see
 
@@ -120,10 +141,18 @@ demonstrations:
 | local A*, nothing stored | 92% | 0% | 0.037 |
 | replay, blind | 39% | 15% | 0.014 |
 | DMP crevice frame, blind | 40% | 15% | 0.010 |
-| DMP + Hoffmann coupling | 0% | 0% | - |
+| DMP + Hoffmann coupling | 81%\* | not re-measured | 0.025\* |
 | planner guided by replay | 95% | 40% | 0.022 |
 | planner guided by start-goal DMP | 96% | 50% | 0.022 |
 | planner guided by crevice DMP | 95% | 35% | 0.021 |
+
+\* The coupled row was regenerated after the obstacle-cloud fix of section 5
+and is not drawn from the same 2,214 trials as the rest of the table: it is a
+matched-arm rerun over the same eight demonstrations at strengths 0, 0.3 and
+0.6, 103 trials, reported here so no superseded figure is left standing. The
+paired "where A\* alone failed" column needs the unguided arm on the identical
+layouts and was not re-measured. See
+[`transfer_singleneck_corrected_hoffmann.csv`](../results/crevice/transfer_singleneck_corrected_hoffmann.csv).
 
 Two things in that table.
 
@@ -213,7 +242,7 @@ close two runs of the same person are.
 | planner guided by start-goal DMP | 100% | 100% | 0.018 | 1.4x |
 | planner guided by crevice DMP | 92% | 100% | 0.019 | 1.4x |
 | replay, blind | 74% | 100% | 0.019 | 1.5x |
-| DMP + Hoffmann coupling | 21% | 100% | 0.077 | 6.0x |
+| DMP + Hoffmann coupling | 96% | 100% | 0.018 | 1.4x |
 
 Everything that can reach the goal reaches it. What separates them is which
 neck they take. **A planner with nothing stored takes a different neck from the
