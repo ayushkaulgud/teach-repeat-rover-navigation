@@ -86,6 +86,15 @@ and its distance difference from the unguided run of the same world. Each
 generated pair is a unit of replication. Compare the 3 m limited-observation
 condition and the 6 m condition using the recorded observation agreement.
 
+The default run used 12 generated pairs. At 3 m, all pairs had identical
+pre-crossing planner inputs for each fixed hint. The viable gap was taken
+first in 12/24 unguided worlds, 24/24 with the correct hint, and 0/24 with
+the wrong hint. Median paired distance changes versus unguided were
+-8.44 m with the correct hint and +10.13 m with the wrong hint. At 6 m,
+unguided rose to 19/24, correct guidance stayed at 24/24, and wrong guidance
+rose to 11/24. All 144 drives arrived, with zero observed collisions under
+these settings. See [`matched_gap.csv`](../results/crevice/matched_gap.csv).
+
 The next comparisons are full demonstration versus single-point hint with
 matched registration, followed by online DMP versus adaptive spline on a
 heading-aware rover with the gap choice held fixed.
