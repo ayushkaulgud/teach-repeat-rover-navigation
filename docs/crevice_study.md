@@ -227,6 +227,42 @@ The three guided arms are again indistinguishable, 1.3, 1.4 and 1.4. **Having
 the demonstration is what matters; how it is stored is not.** That holds across
 every experiment in this study.
 
+### Why the unguided planner is at 83% and not 50%
+
+A planner that cannot see past its horizon has no information about which gap
+leads anywhere, so it ought to be guessing. It is not guessing. It takes
+whichever gap lies nearer the straight line from its start to its goal,
+deterministically, because that is the cheaper route through a map where
+everything unseen is assumed free.
+
+That choice is right most of the time here for a reason external to the
+planner. The human could see the whole layout and picked a sensible route, and
+a sensible route is usually a short one, so the human's gap and the
+cheaper-looking gap coincide on most of these layouts.
+
+Splitting the eighteen layouts on which gap looks cheaper separates the cases
+completely:
+
+| | layouts | planner takes the human's gap |
+| --- | --- | --- |
+| the cheaper-looking gap is the human's | 15 | 93% |
+| the cheaper-looking gap is the dead end | 3 | **46%** |
+
+On the layouts where the trap sits behind the attractive opening the planner is
+at 46%, the coin flip it should always have been. Its 93% elsewhere measures
+the correlation between short routes and good routes, not any ability to detect
+a pocket.
+
+**So the headline comparison is not 83% against 100%**, which averages over
+layouts where the question is not hard. It is **46% against 100% on the layouts
+where the question is hard**, and those were 3 of 18. The demonstration's value
+is concentrated entirely in that minority and is near zero outside it.
+
+This also explains the generator discrepancy from the other direction. A
+generator that more often places the pocket behind the cheaper-looking gap
+produces more hard layouts and a higher apparent benefit, so the rate at which
+a benchmark produces hard layouts is the rate being reported.
+
 ## 7b. A choice to make and no idea where you are
 
 Branching layouts driven with a drifting pose estimate, 486 drives. This is the
