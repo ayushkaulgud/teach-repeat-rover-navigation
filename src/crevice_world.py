@@ -123,7 +123,7 @@ class Crevice:
         if cursor < self.half_length:
             pieces.append((cursor, self.half_length))
         pieces = [(lo, hi) for lo, hi in pieces if hi > lo]
-        return tuple(pieces) or ((-self.half_length, -self.half_length),)
+        return tuple(pieces)
 
     def signed_distance(self, x: Array, y: Array) -> Array:
         """Signed distance to the slit boundary; negative inside the slit."""
@@ -133,6 +133,8 @@ class Crevice:
             self._box(np.abs(lx - 0.5 * (lo + hi)) - 0.5 * (hi - lo), ey)
             for lo, hi in self.spans()
         ]
+        if not distances:
+            return np.full_like(lx, np.inf)
         return distances[0] if len(distances) == 1 else np.minimum.reduce(distances)
 
     def ends(self) -> tuple[Array, Array]:
@@ -241,19 +243,19 @@ class Layout:
         """Sample the slit boundaries, which is what a planar scan would see."""
         points: list[Array] = []
         for c in self.crevices:
-            n_long = max(int(round(2 * c.half_length / spacing)) + 1, 2)
             n_short = max(int(round(2 * c.half_width / spacing)) + 1, 2)
-            u = np.linspace(-c.half_length, c.half_length, n_long)
             v = np.linspace(-c.half_width, c.half_width, n_short)
-            local = np.vstack([
-                np.column_stack((u, np.full_like(u, -c.half_width))),
-                np.column_stack((u, np.full_like(u, c.half_width))),
-                np.column_stack((np.full_like(v, -c.half_length), v)),
-                np.column_stack((np.full_like(v, c.half_length), v)),
-            ])
             ca, sa = np.cos(c.angle), np.sin(c.angle)
             rot = np.array(((ca, -sa), (sa, ca)))
-            points.append(local @ rot.T + np.array((c.cx, c.cy)))
+            for left, right in c.spans():
+                u = np.linspace(left, right, max(int(np.ceil((right - left) / spacing)) + 1, 2))
+                local = np.vstack([
+                    np.column_stack((u, np.full_like(u, -c.half_width))),
+                    np.column_stack((u, np.full_like(u, c.half_width))),
+                    np.column_stack((np.full_like(v, left), v)),
+                    np.column_stack((np.full_like(v, right), v)),
+                ])
+                points.append(local @ rot.T + np.array((c.cx, c.cy)))
         if include_walls:
             for axis, extent, other in ((0, self.width, self.height),
                                         (1, self.height, self.width)):

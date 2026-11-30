@@ -169,7 +169,10 @@ def main() -> int:
                         help="how far the neck slides along its crack, as a "
                              "fraction of half-length (see perturb)")
     parser.add_argument("--seed", type=int, default=20261129)
+    parser.add_argument("--methods", nargs="+", choices=METHODS, default=METHODS,
+                        help="Limit execution to the selected planner arms.")
     args = parser.parse_args()
+    methods = tuple(dict.fromkeys(args.methods))
 
     demos = load_demonstrations(args.demos)
     if args.only_necked:
@@ -216,7 +219,7 @@ def main() -> int:
                 feasible = float(np.sum(np.linalg.norm(
                     np.diff(reference, axis=0), axis=1)))
                 distance = configuration_distance(demo.layout, layout)
-                for method in METHODS:
+                for method in methods:
                     result = run_method(method, library, layout)
                     rows.append(dict(
                         demo=demo.index, necked=int(necked), method=method,
@@ -233,7 +236,7 @@ def main() -> int:
                         cross_track_rmse_m=round(result.cross_track_rmse_m, 4),
                     ))
         done = [r for r in rows if r["demo"] == demo.index]
-        for method in METHODS:
+        for method in methods:
             subset = [r for r in done if r["method"] == method]
             ok = sum(r["success"] for r in subset)
             print(f"    {method:22s} {ok:3d}/{len(subset):3d}")
@@ -244,7 +247,7 @@ def main() -> int:
 
     print(f"{'method':24s} {'reached':>9s} {'clearance':>10s} "
           f"{'crossing err':>13s} {'side match':>11s}")
-    for method in METHODS:
+    for method in methods:
         subset = [r for r in rows if r["method"] == method]
         ok = [r for r in subset if r["success"]]
         clearance = [r["min_clearance_m"] for r in ok]

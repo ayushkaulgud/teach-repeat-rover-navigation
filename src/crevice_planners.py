@@ -269,7 +269,9 @@ def guide_cost(layout: Layout, guide: Array, resolution: float, *,
     rows, cols = layout.grid_shape(resolution)
     on_path = np.zeros((rows, cols), bool)
     guide = np.asarray(guide, float)
-    if len(guide) > 1:
+    if len(guide) == 1:
+        on_path[layout.to_cell(guide[0], resolution)] = True
+    elif len(guide) > 1:
         segment = np.linalg.norm(np.diff(guide, axis=0), axis=1)
         arc = np.r_[0.0, np.cumsum(segment)]
         if arc[-1] > 1e-9:
