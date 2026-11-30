@@ -271,7 +271,9 @@ def follow(layout: Layout, reference: Array, *, lookahead_m: float = 0.6,
            reanchor: Optional["ReanchoredGuide"] = None,
            sensor: Optional[SensorModel] = None,
            reanchor_every_m: float = 2.0,
-           resolution: float = DEFAULT_RESOLUTION_M) -> DriveResult:
+           resolution: float = DEFAULT_RESOLUTION_M,
+           budget_m: Optional[float] = None,
+           stop_on_missing_reference: bool = False) -> DriveResult:
     """Pure-pursuit a reference path with a bounded-curvature disk rover.
 
     The follower is deliberately plain: every method is tracked by the same one,
@@ -288,7 +290,7 @@ def follow(layout: Layout, reference: Array, *, lookahead_m: float = 0.6,
     heading = float(layout.start_heading)
     travelled = [position.copy()]
     arc = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(reference, axis=0), axis=1))]
-    budget = budget_multiple * max(arc[-1], 1.0)
+    budget = budget_multiple * max(arc[-1], 1.0) if budget_m is None else budget_m
     distance = 0.0
     errors: list[float] = []
     reference_clearance = layout.path_clearance(reference)
@@ -312,6 +314,10 @@ def follow(layout: Layout, reference: Array, *, lookahead_m: float = 0.6,
             if fitted is not None:
                 reference = np.asarray(fitted, float)
                 arc_dirty = True
+            elif stop_on_missing_reference:
+                driven = np.asarray(travelled)
+                return DriveResult(False, "no reference from replanner", driven,
+                                   distance, layout.path_clearance(driven))
         if arc_dirty:
             arc_dirty = False
             arc = np.r_[0.0, np.cumsum(
