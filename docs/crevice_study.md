@@ -476,6 +476,8 @@ python src/crevice_transfer_study.py --only-necked   # nine arms, blind and guid
 python src/crevice_branching_study.py     # how often the planner takes the pocket
 python src/crevice_start_study.py         # start moved, hazard held fixed
 python src/crevice_localisation_study.py  # drifting pose
+python src/crevice_matched_gap_study.py   # paired worlds, one hidden exit each
+python src/crevice_retrieval_study.py     # retrieve the manoeuvre, don't be told it
 python src/crevice_summary.py             # the tables above
 python src/crevice_visuals.py             # the figures
 ```
