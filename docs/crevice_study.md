@@ -420,7 +420,117 @@ both were wrong. One of them, that the scan sees the crack's near face rather
 than its centreline, was a real defect and is fixed; it did not change the
 outcome.
 
-## 10. Defects found, and what each one cost
+## 10. Similarity is not identity
+
+Every guided arm above was handed a manoeuvre chosen with knowledge of which
+opening was viable. That measures the worth of the information. It does not
+measure teach-and-repeat, because nobody on Mars is standing by to say which
+stored manoeuvre applies. This section makes the rover retrieve it.
+
+**The worlds.** Paired fixtures: the two worlds in a pair share the start, the
+goal, the barrier, both openings and the divider, and differ only in which side
+carries the pocket roof, about 4.5 m beyond the barrier. Each pair passes an
+independent footprint-inflated connectivity check for exactly one viable
+opening per world. Both openings are the same width, because a width
+difference would be an observable cue and every demonstration in the library
+has equal openings, so the library could not have taught the rover to read one.
+Twelve pairs, four sensing horizons, five arms, 480 drives. The demonstrations
+were drawn on different layouts, so the worlds are held out with respect to
+the library.
+
+**The arms.** `none` is the scan-only planner. `revisit` gets a waypoint at the
+viable opening, as a demonstration recorded on *this* hazard would supply.
+`stale` gets one at the other opening, as a demonstration from a hazard that
+looked alike but was not would supply. `retrieved` picks the nearest stored
+demonstration by what the rover can measure of the barrier in front of it and
+takes that human's crossing side. `gated` uses the retrieved hint only when the
+match is close, and drives unguided otherwise.
+
+Took the viable opening first, out of 24 worlds:
+
+| arm | 2 m | 3 m | 4 m | 6 m |
+| --- | --- | --- | --- | --- |
+| nothing stored | 12 (CI 31-69) | 12 | 12 | 19 (CI 60-91) |
+| retrieved by similarity | 12 | 12 | 12 | 18 |
+| retrieved, confidence-gated | 12 | 12 | 12 | 19 |
+| from a prior visit | **24** (CI 86-100) | **24** | **24** | **24** |
+| from the wrong hazard | **0** (CI 0-14) | **0** | **0** | 11 |
+
+**Retrieval by similarity is worth nothing, and it has to be.** It tracks the
+unguided planner at every horizon. This is not a weak effect to be improved on
+with better features: the two worlds of a pair are bit-identical in everything
+the rover can measure, so any retrieval function returns the same answer in
+both, and is therefore right in one and wrong in the other. Fifty per cent is a
+ceiling, not an average. `tests/test_crevice_retrieval.py` asserts the identity
+the argument rests on.
+
+Taking a pair rather than a drive as the unit makes the same point without any
+statistics. Getting both worlds of a pair right means answering differently in
+two worlds that look the same, so only identity can do it:
+
+| arm | 2 m | 3 m | 4 m | 6 m |
+| --- | --- | --- | --- | --- |
+| nothing stored | 0/12 | 0/12 | 0/12 | 7/12 |
+| retrieved by similarity | 0/12 | 0/12 | 0/12 | 6/12 |
+| from a prior visit | **12/12** | **12/12** | **12/12** | **12/12** |
+
+**Stored information and sensing range are exchangeable, at a rate.** Median
+travel against the unguided run of the same world:
+
+| arm | 2 m | 3 m | 4 m | 6 m |
+| --- | --- | --- | --- | --- |
+| from a prior visit | **-10.87 m** | -8.44 m | -6.84 m | -1.30 m |
+| from the wrong hazard | +10.25 m | +10.13 m | +8.55 m | +3.57 m |
+
+A demonstration is worth 10.9 m of driving to a rover that sees 2 m and 1.3 m
+to one that sees 6 m. That decay is the scope condition for this whole study:
+a stored manoeuvre pays for itself in proportion to what the rover cannot see,
+and a sensor that reaches past the hazard makes it nearly worthless.
+
+The same curve bounds the damage. A wrong manoeuvre costs 10.3 m at 2 m of
+sensing and 3.6 m at 6 m, because sensing is also what lets the planner refuse
+bad guidance. The guide is an additive cost on cells that are already passable,
+never a constraint, so the planner can overrule it: it never did below 6 m, and
+at 6 m it overrode the stale hint on 11 of 24 drives. Below about 4 m the rover
+is committed to whatever it was told.
+
+**The median hides the shape of the retrieved arm, and the shape is the
+warning.** At 2 m its median is -0.51 m, which reads as harmless. The
+distribution is not: ten worlds saved a median 20.95 m and ten cost a median
+19.57 m. Retrieval by similarity is not a small steady cost, it is a coin flip
+with twenty-metre stakes.
+
+**Nothing collided.** All 480 drives reached the goal with zero collisions in
+every arm, including the deliberately wrong one. Consistent with sections 6 and
+7: bad guidance costs distance, not safety, because it cannot make a blocked
+cell passable.
+
+**The gate is the deployable part.** It opened on 0 of 96 drives, because the
+median match sat 2.07 pooled standard deviations from the nearest stored
+demonstration. It recovers the unguided baseline exactly and avoids the stale
+penalty entirely. Store the manoeuvre, and refuse to use it unless the match is
+close.
+
+Three caveats, none of which the bound depends on. The retriever is degenerate:
+it returned the left opening on every one of the 96 drives, selecting only
+demonstrations 1 and 12, because the library is 13 left-crossers to 5. So this
+run does not independently show that a *good* retriever would also fail; the
+identity argument shows that, and the run illustrates it. Retrieval is given
+idealized measurement of the barrier, which is generous by design, so a null
+here is about the information in a stored manoeuvre rather than about feature
+extraction. And these fixtures share a generator and seed with the paired
+hidden-exit benchmark in the [audit](crevice_audit.md), so the exact agreement
+of the two unguided arms (12/24 at 3 m, 19/24 at 6 m) is a check that this
+reimplementation is faithful, not an independent replication.
+
+**What this changes about the claim.** Teach-and-repeat here buys a return to a
+hazard the rover has already been taught on. It does not buy generalisation to
+a hazard that merely resembles one, and on this family of hazards no amount of
+feature engineering will make it. The open problem is not better matching. It
+is giving the rover a way to know it is at the same place, or a confidence
+check honest enough to refuse when it cannot tell.
+
+## 11. Defects found, and what each one cost
 
 Each made a baseline look worse than it is, which is the direction of error
 that flatters whatever is being proposed.
@@ -451,7 +561,7 @@ with the same outcomes.
 demonstration, which is the failure that already cost an hour of completed work
 earlier in this project.
 
-## 11. What this does not establish
+## 12. What this does not establish
 
 The world is planar, the rover is a disk, and the demonstrations are mouse
 drags rather than driven trajectories, so nothing here speaks to wheel slip,
@@ -461,8 +571,15 @@ Localisation is exact. The closed-loop ICP work measured what pose error
 actually looks like under registration and none of it is wired in here; adding
 it can only make transfer harder.
 
-Recognising that a new hazard resembles a stored one is assumed, not solved.
-Every trial is told which demonstration applies.
+Recognising that a new hazard resembles a stored one is measured in section 10
+rather than assumed, and it is where this approach stops. Resemblance is not
+the thing that needs recognising: on a hazard whose viable route is hidden,
+two worlds can resemble each other perfectly and want opposite answers. What
+is still missing is a way for the rover to establish that it is at the *same*
+hazard, which is a place-recognition problem this study does not touch, and a
+confidence measure honest enough to decline when it cannot. The gate in
+section 10 is the crudest possible version of the second, and it works only
+because the test worlds are far from everything in the library.
 
 The hazard family is rectangular slits with rectangular necks. A method that
 works on those is not thereby a method for crevices.
