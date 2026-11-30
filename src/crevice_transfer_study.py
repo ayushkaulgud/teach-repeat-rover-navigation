@@ -134,9 +134,21 @@ def crossing_error(demo: Demonstration, layout: Layout, path: np.ndarray) -> flo
 
 
 def side_match(demo: Demonstration, layout: Layout, path: np.ndarray) -> float:
+    """Did the drive take the same gap as the human, on the crack with gaps?
+
+    Restricted to crevices that have a neck, for the same reason the crossing
+    error is: on a branching fissure the pocket's lid and side wall are
+    obstacles the rover goes round, and counting them dilutes the quantity
+    being measured. Averaging over all three crevices reported 91% agreement
+    where the gap itself agreed on 83%, because a drive that took the wrong
+    gap still "matched" on the two obstacles it merely drove past.
+    """
     wanted = rounded_ends(demo.layout, demo.path)
     got = rounded_ends(layout, path)
-    pairs = [(w, g) for w, g in zip(wanted, got) if w != 0 and g != 0]
+    necked = [i for i, c in enumerate(demo.layout.crevices) if c.has_neck]
+    keep = necked or range(len(wanted))
+    pairs = [(wanted[i], got[i]) for i in keep
+             if i < len(got) and wanted[i] != 0 and got[i] != 0]
     if not pairs:
         return float("nan")
     return float(np.mean([w == g for w, g in pairs]))
