@@ -145,7 +145,12 @@ the route a planner holding the whole map would take:
 | planner alone | 1.16x | 2.33x | 2.70x |
 | guided | 0.98x | 0.99x | 0.99x |
 
-**The planner took the pocket on 30 of 60 layouts, 50%, 95% CI 38 to 62.** On
+**The planner took the pocket on 30 of 60 layouts, 50%, 95% CI 38 to 62.** That
+rate is a property of this generator and not of branching hazards: applying the
+same measurement to the layouts the human demonstrations were drawn on gives
+15%, not 50%, because the generator samples a wider spread of gap offsets and
+pocket depths and starts the rover anywhere within 3 m of centre. Section 7
+reconciles the two. On
 those, driving fell from 2.10x feasible to 0.98x, a saving of 53%. On the other
 half the planner chose correctly and the demonstration was dead weight.
 
@@ -198,7 +203,7 @@ close two runs of the same person are.
 
 | method | reached the goal | picked the same neck | crossing error | against the human floor |
 | --- | --- | --- | --- | --- |
-| local A*, nothing stored | 100% | **91%** | 0.038 | 2.9x |
+| local A*, nothing stored | 100% | **83%** (CI 78-87) | 0.038 | 2.9x |
 | planner guided by replay | 100% | 100% | 0.016 | **1.3x** |
 | planner guided by start-goal DMP | 100% | 100% | 0.018 | 1.4x |
 | planner guided by crevice DMP | 92% | 100% | 0.019 | 1.4x |
@@ -212,7 +217,7 @@ same one every time. When it does pick the same neck it crosses at about three
 times the human's own repeatability, while a guided planner crosses at 1.3, which
 is as close to the demonstration as the person is to themselves.
 
-That 9% is the whole contribution, and it is a categorical failure rather than
+That 17% is the whole contribution, and it is a categorical failure rather than
 a gradual one. The mean crossing error for the unguided planner is 0.116
 against a median of 0.038, because the distribution is not a spread around the
 right answer: it is mostly right with a tail of drives that went through the
