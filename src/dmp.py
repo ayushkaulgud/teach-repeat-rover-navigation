@@ -145,6 +145,60 @@ class DiscreteDMP2D:
         return np.asarray(path)
 
 
+class OnlineDMP2D:
+    """A DMP integrated one control step at a time, with live state.
+
+    ``rollout`` produces a whole path and then forgets how it got there. This
+    keeps the transformation system's state, position, velocity and phase, so
+    the movement can be continued from wherever the body actually is and
+    towards whatever the goal has become. That is the property a DMP is
+    supposed to have and the one every experiment in the crevice study
+    discarded by rolling out once and handing over a frozen polyline.
+
+    The forcing frame is anchored at the start pose for the whole movement.
+    Recomputing it from a moving position rotates the learned shape
+    continuously and erases it, which was measured the hard way in the earlier
+    disturbance study.
+    """
+
+    def __init__(self, model: "DiscreteDMP2D", start: Array, goal: Array,
+                 steps: int):
+        self.model = model
+        self.anchor_start = np.asarray(start, float).copy()
+        self.goal = np.asarray(goal, float).copy()
+        self.steps = int(steps)
+        self.dt = 1.0 / max(self.steps - 1, 1)
+        self.position = np.asarray(start, float).copy()
+        self.velocity = np.zeros(2)
+        self.index = 0
+
+    @property
+    def phase(self) -> float:
+        return float(np.exp(-self.model.parameters.alpha_s * self.index * self.dt))
+
+    def displace(self, position: Array) -> None:
+        """Tell the movement where the body actually is, keeping phase."""
+        self.position = np.asarray(position, float).copy()
+
+    def retarget(self, goal: Array) -> None:
+        """Change where the movement is going, keeping phase and shape."""
+        self.goal = np.asarray(goal, float).copy()
+
+    def step(self, coupling: Optional[CouplingFunction] = None) -> Array:
+        p = self.model.parameters
+        phase = self.phase
+        forcing = self.model.forcing(phase, self.anchor_start, self.goal)
+        feedback = (np.zeros(2) if coupling is None
+                    else np.asarray(coupling(self.position.copy(),
+                                             self.velocity.copy(), phase), float))
+        acceleration = (p.alpha_z * (p.beta_z * (self.goal - self.position)
+                                     - self.velocity) + forcing + feedback)
+        self.velocity = self.velocity + acceleration * self.dt
+        self.position = self.position + self.velocity * self.dt
+        self.index += 1
+        return self.position.copy()
+
+
 class HoffmannObstacleCoupling:
     """Velocity-dependent planar obstacle steering from Hoffmann et al. (2009).
 
