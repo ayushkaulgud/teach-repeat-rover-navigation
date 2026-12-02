@@ -50,7 +50,7 @@ from typing import Optional
 import numpy as np
 from scipy import ndimage
 
-from crevice_world import DEFAULT_RESOLUTION_M, Layout
+from crevice_world import DEFAULT_RESOLUTION_M, Crevice, Layout
 
 Array = np.ndarray
 
@@ -201,33 +201,64 @@ def keepout(flags: Array, layout: Layout,
 
 def open_terrain(rng: np.random.Generator, *, patches: int = 7,
                  radius_m: tuple[float, float] = (0.5, 1.3),
-                 width: float = 20.0, height: float = 14.0,
+                 rocks: int = 4, width: float = 20.0, height: float = 14.0,
                  attempts: int = 200) -> Optional[TerrainWorld]:
-    """Open ground between a start and a goal, strewn with invisible traps.
+    """Ground strewn with invisible traps AND rock the sensor can see.
 
-    No crevices. The gap-choice studies already measure which opening a rover
-    picks, and mixing that in here would confound two different questions: this
-    one asks only whether a rover avoids ground it cannot sense. A firm route
-    is guaranteed to exist, so every arm has something to find.
+    The rock is not decoration and was not in the first version of this, which
+    was a mistake worth recording. With no hard geometry anywhere, a longer
+    sensor has nothing to discover: the believed grid fills in with free space,
+    ``unknown_is_free`` already treated it as free, and the drive comes out
+    byte-identical at 3, 4 and 6 m. A horizon sweep on such a world reports
+    that sensing does not help, which is true and vacuous, because there was
+    nothing there to sense.
+
+    With rock present the sweep means something. Sensing range genuinely helps
+    the rover route around geometry, and genuinely cannot help it avoid soft
+    ground at any range, so the contrast between the two is measurable in one
+    world instead of asserted.
+
+    A firm route avoiding every trap is guaranteed to exist, so no trial is
+    unwinnable.
     """
     start = np.array((rng.uniform(2.0, width - 2.0), 1.2))
     goal = np.array((rng.uniform(2.0, width - 2.0), height - 1.2))
-    base = Layout((), start, np.pi / 2, goal, width, height)
 
     for _ in range(attempts):
+        stone = []
+        for _ in range(rocks):
+            centre = np.array((rng.uniform(3.0, width - 3.0),
+                               rng.uniform(3.5, height - 3.5)))
+            if min(np.linalg.norm(centre - start),
+                   np.linalg.norm(centre - goal)) < 2.5:
+                continue
+            stone.append(Crevice(float(centre[0]), float(centre[1]),
+                                 float(rng.uniform(1.2, 2.8)),
+                                 float(rng.uniform(0.25, 0.5)),
+                                 float(rng.uniform(0.0, np.pi))))
+        base = Layout(tuple(stone), start, np.pi / 2, goal, width, height)
+        if base.clearance(*start) <= 0.0 or base.clearance(*goal) <= 0.0:
+            continue
+
         soft = []
         for _ in range(patches):
             radius = rng.uniform(*radius_m)
             centre = np.array((rng.uniform(radius, width - radius),
                                rng.uniform(3.0, height - 3.0)))
-            # A trap sitting on the start or the goal makes the trial
-            # unwinnable rather than hard.
+            # A trap on the start or the goal makes the trial unwinnable
+            # rather than hard. One buried inside rock is invisible to every
+            # arm equally and measures nothing.
             if min(np.linalg.norm(centre - start),
                    np.linalg.norm(centre - goal)) < radius + 1.2:
                 continue
+            if base.clearance(float(centre[0]), float(centre[1])) <= 0.0:
+                continue
             soft.append(SoftGround(float(centre[0]), float(centre[1]),
                                    float(radius)))
+
         world = TerrainWorld(base, tuple(soft))
-        if len(world.soft) >= max(patches - 2, 1) and world.firm_route_exists():
+        if (len(world.soft) >= max(patches - 3, 1)
+                and len(stone) >= max(rocks - 2, 1)
+                and world.firm_route_exists()):
             return world
     return None

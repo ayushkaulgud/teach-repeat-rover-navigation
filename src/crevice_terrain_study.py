@@ -143,9 +143,15 @@ def main() -> int:
                 # One rng per cell so every arm sees the SAME realisation of
                 # the map. Drawing it per arm would let one arm get a luckier
                 # map than another and quietly become the result.
+                # Seeded on the world and the SAMPLING parameters only.
+                # Including the horizon gave every horizon a different map, so
+                # the horizon sweep varied two things at once; including the
+                # offset resampled the map before shifting it, so the offset
+                # sweep did too. Registration error is a transform applied to
+                # one fixed map, which is what it is in reality.
                 draw = np.random.default_rng(
                     abs(hash((index, survey.cell_m, survey.recall,
-                              survey.offset_m, horizon))) % (2 ** 32))
+                              survey.false_positive))) % (2 ** 32))
                 row = drive(world, arm, survey, horizon, route, draw)
                 row.update(world=index, patches=len(world.soft))
                 rows.append(row)
