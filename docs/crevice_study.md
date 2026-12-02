@@ -530,7 +530,136 @@ feature engineering will make it. The open problem is not better matching. It
 is giving the rover a way to know it is at the same place, or a confidence
 check honest enough to refuse when it cannot tell.
 
-## 11. Defects found, and what each one cost
+## 11. When is a human worth calling?
+
+Everything above has a bound it cannot escape: the hidden thing is geometry,
+and geometry stops being hidden once the sensor reaches past it. That is why a
+stored manoeuvre fell from 10.9 m of value at a 2 m horizon to 1.3 m at 6 m.
+Read strictly, the finding is about sensor technology.
+
+Soft ground is not geometry. Loose regolith and a crust that bears no load
+return a clean flat surface at any range. `SoftGround` is kept out of the
+signed-distance field entirely, so the sensor cannot report it at 2 m or at
+20 m, and a test asserts the believed grids are bit-identical with and without
+it. Spirit ended its mission on ground that looked drivable.
+
+And it forces the comparison to be fair. If a human avoids a trap because they
+saw it from orbit, and the planner gets only its own sensor, then any win is
+the information and not the judgment. So the planner is handed the same map.
+This is not a straw arm: ground teams build hazard maps from orbital imagery
+and upload keep-out zones and waypoints, and onboard autonomy plans locally
+inside them. The real question in the field is never human or rover, it is how
+much human, and where.
+
+**The arms are a ladder of terrain knowledge**, not a human against a
+handicapped robot. `blind` has the range sensor alone. `orbital` adds an
+imperfect overhead map as cost. `orbital_strict` asserts the same map as
+no-go. `oracle` is a route from perfect knowledge, and is called an oracle
+because that is what it is: A\* searching the footprint-inflated truth, which
+no human drew and which recognises nothing. `oracle_orbital` carries both.
+
+### An imperfect map closes most of the gap
+
+24 worlds, 3 m sensor, 1 m orbital cells, per-cell recall 0.80 delivering 0.55
+on the ground:
+
+| arm | reached the goal | gap to perfect closed |
+| --- | --- | --- |
+| sensor only | 7/24 | |
+| + map, as cost | **22/24** | **88%** |
+| + map, as keep-out | 13/24 | 35% |
+| + perfect knowledge | 24/24 | |
+| + perfect knowledge and map | 24/24 | 100% |
+
+This argues against storing manoeuvres, and it is the most useful thing here.
+An overhead map that is wrong about nearly half the ground still recovers 88%
+of what perfect knowledge is worth. **Where an orbital map exists and is
+registered, the engineering answer is to upload it, not to call an operator.**
+
+### Use the map as cost, never as a keep-out
+
+The strict arm is not merely worse, it fails in two opposite ways and no cell
+size escapes both:
+
+| orbital cell | reached | wandered, no route left | bogged in a trap |
+| --- | --- | --- | --- |
+| 0.25 m | **0/48** | **48/48** | 0/48 |
+| 1 m | 21/48 | 21/48 | 6/48 |
+| 2 m | 23/48 | 4/48 | 21/48 |
+
+At fine resolution a 5% false-positive rate scatters hundreds of flags, each
+inflated by the rover footprint, and the world becomes impassable: not one
+drive in 48 reached the goal and not one bogged down, because none of them got
+anywhere. At coarse resolution the flags miss the traps instead and the rover
+drives into them. The soft-cost arm never fails this way at any setting,
+because a cost is a preference and a keep-out is a claim.
+
+### Registration error erodes the map to worthless
+
+One fixed map, shifted, 16 worlds:
+
+| offset | measured recall | gap closed, as cost | with perfect knowledge too |
+| --- | --- | --- | --- |
+| 0 m | 0.53 | 92% | 100% |
+| 1 m | 0.30 | 67% | 83% |
+| 2 m | 0.09 | 25% | 50% |
+| 4 m | 0.06 | **0%** | 58% |
+
+By 4 m the map is worth nothing. An earlier version of this section said it
+became *worse* than nothing, with the soft-cost arm falling below the blind
+baseline. That was an artefact of resampling the map at every offset instead
+of shifting one map, and it does not survive the fix: across every offset and
+every resolution tested, the soft-cost arm is never below blind.
+
+What does survive is sharper. A misregistered map **corrupts good guidance**:
+the oracle route alone reaches 16/16 at every offset, and adding a map 2 m out
+of true drops it to 10/16. A prior that is wrong about where things are can
+pull a correct route into a trap.
+
+### A bigger sensor does not recover ground that is not a shape
+
+16 worlds, same map at every horizon:
+
+| sensor | sensor only | + map | perfect |
+| --- | --- | --- | --- |
+| 2 m | 4/16 | 15/16 | 16/16 |
+| 3 m | 4/16 | 15/16 | 16/16 |
+| 4 m | 6/16 | 15/16 | 16/16 |
+| 6 m | 6/16 | 15/16 | 16/16 |
+
+The gap narrows by two worlds of sixteen across a tripling of sensor range,
+against the 88% of its value that hidden geometry lost over the same range.
+Per world, the drive changes with horizon in 7 of 16 and the outcome in 2: the
+nine that do not change are the short drives, 1.8 to 4.6 m, where the trap
+sits on the direct route and the rover bogs down at the identical point at
+every horizon.
+
+An earlier run of this reported the gap as perfectly flat, which was
+vacuous: the worlds had no hard geometry at all, so a longer sensor had
+nothing to discover and the drives came out byte-identical. The worlds now
+carry rock, so sensing has something to do, and the claim can fail.
+
+### The decision rule
+
+Stated as a rule rather than a result:
+
+1. **A wrong guess that costs distance is not worth a human.** The detour
+   shrinks as the sensor improves, and an orbital map closes most of what is
+   left.
+2. **A wrong guess that cannot be undone is.** Bogging down ends the mission,
+   no sensor range prevents it, and the rover is worth far more than operator
+   time, so any credible chance of an unrecoverable outcome justifies the call.
+3. **An unregistered map is the dangerous case, not the useless one.** Beyond
+   a couple of metres of offset it stops helping, and in combination with a
+   good route it actively harms.
+4. **Never hand autonomy a thresholded hazard map.** Give it a cost.
+
+What this does not answer is the question that would make it operational:
+whether orbital imagery alone can tell which regime a site is in. That needs
+real imagery rather than a model of it, and is the next phase rather than a
+result here.
+
+## 12. Defects found, and what each one cost
 
 Each made a baseline look worse than it is, which is the direction of error
 that flatters whatever is being proposed.
@@ -561,7 +690,7 @@ with the same outcomes.
 demonstration, which is the failure that already cost an hour of completed work
 earlier in this project.
 
-## 12. What this does not establish
+## 13. What this does not establish
 
 The world is planar, the rover is a disk, and the demonstrations are mouse
 drags rather than driven trajectories, so nothing here speaks to wheel slip,
@@ -595,6 +724,8 @@ python src/crevice_start_study.py         # start moved, hazard held fixed
 python src/crevice_localisation_study.py  # drifting pose
 python src/crevice_matched_gap_study.py   # paired worlds, one hidden exit each
 python src/crevice_retrieval_study.py     # retrieve the manoeuvre, don't be told it
+python src/crevice_terrain_study.py --mode ladder   # terrain no sensor can see
+python src/crevice_terrain_visuals.py     # the terrain figure
 python src/crevice_summary.py             # the tables above
 python src/crevice_visuals.py             # the figures
 ```
