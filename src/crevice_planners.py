@@ -294,6 +294,7 @@ def drive_local(layout: Layout, *, sensor: SensorModel = SensorModel(),
                 guide: Optional[Array] = None, guide_weight: float = 3.0,
                 drift: Optional[DriftModel] = None,
                 prior_cost: Optional[Array] = None,
+                prior_blocked: Optional[Array] = None,
                 trap: Optional[Callable[[float, float], bool]] = None,
                 max_replans: int = 400) -> LocalPlannerResult:
     """Sense, plan, drive a little, repeat.
@@ -302,6 +303,13 @@ def drive_local(layout: Layout, *, sensor: SensorModel = SensorModel(),
     for terrain knowledge that did not come from the range sensor: an orbital
     hazard map, say. It is added to any guide cost rather than replacing it, so
     a rover can hold a stored manoeuvre and a terrain prior at once.
+
+    ``prior_blocked`` is the same knowledge asserted as no-go rather than as
+    cost. A hazard map has to be thresholded somewhere to be used this way, and
+    the pair of arms exists to show that the threshold is the problem: loose
+    enough to admit safe ground drives into traps, tight enough to exclude
+    traps refuses ground that was fine. It is believed, not sensed, so it is
+    kept out of the collision check and only steers the plan.
 
     ``trap`` is terrain that ends the drive without being an obstacle. Soft
     ground returns a clean surface to a range sensor and bears no load, so it
@@ -372,6 +380,10 @@ def drive_local(layout: Layout, *, sensor: SensorModel = SensorModel(),
         blocked = ndimage.binary_dilation(
             solid, ndimage.generate_binary_structure(2, 2), iterations=inflation)
         passable = ~blocked
+        if prior_blocked is not None:
+            # Already footprint-inflated by whoever built it: inflating twice
+            # would quietly make the strict arm stricter than it claims.
+            passable &= ~prior_blocked
         if not unknown_is_free:
             passable &= (grid == FREE)
         start_cell = layout.to_cell(believed, resolution)
