@@ -38,6 +38,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from crevice_matched_gap_study import check_pair
 from crevice_planners import BLOCKED, OCCLUDED, UNKNOWN, SensorModel
 from crevice_world import DEFAULT_RESOLUTION_M as RES
 from crevice_world import Crevice, Layout
@@ -127,11 +128,26 @@ def vantage_pair(rng: np.random.Generator, *, horizon: float = 3.0,
         if common.clearance(*common.start) <= 0.0:
             continue
 
+        # 5.2 m, matching the generator this one was derived from. An earlier
+        # version used half_gap + 0.9, about 2.1 m, chosen so the roof would be
+        # visible from the opening's mouth. That is long enough to see and far
+        # too short to enclose: in a 20 m world with the divider at x = 10 it
+        # leaves the outboard side open, so both openings reached the goal, the
+        # pocket was not a pocket, and every number measured off those worlds
+        # was measuring which opening was nearer.
         pair = tuple(
             replace(common, crevices=(*common.crevices,
-                                      Crevice(x - viable * offset, roof_y,
-                                              half_gap + 0.9, 0.30, 0)))
+                                      Crevice(x - viable * 5.0, roof_y,
+                                              5.2, 0.30, 0)))
             for viable in (-1, 1))
+
+        # The enclosure check the original generator already had. Not applying
+        # it to a new generator was the actual mistake; the short roof was only
+        # how it showed up.
+        try:
+            check_pair(pair)
+        except Exception:
+            continue
 
         if not require_vantage:
             # Depth is being swept deliberately, so the visibility checks are
