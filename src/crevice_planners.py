@@ -207,6 +207,10 @@ class LocalPlannerResult:
     known_fraction: float
     pose_error_m: float = 0.0
     sides: tuple[int, ...] = field(default_factory=tuple)
+    # The belief the rover finished with. Carried out so a drive can be
+    # continued rather than restarted: an information-seeking policy visits a
+    # vantage point and then goes on, and it has to keep what it learned there.
+    grid: Optional[Array] = None
 
 
 def _frontier_targets(grid: Array, passable: Array, start_cell: tuple[int, int],
@@ -295,6 +299,8 @@ def drive_local(layout: Layout, *, sensor: SensorModel = SensorModel(),
                 drift: Optional[DriftModel] = None,
                 prior_cost: Optional[Array] = None,
                 prior_blocked: Optional[Array] = None,
+                initial_grid: Optional[Array] = None,
+                stop_when: Optional[Callable[[Array, Array], bool]] = None,
                 trap: Optional[Callable[[float, float], bool]] = None,
                 max_replans: int = 400) -> LocalPlannerResult:
     """Sense, plan, drive a little, repeat.
@@ -311,6 +317,17 @@ def drive_local(layout: Layout, *, sensor: SensorModel = SensorModel(),
     traps refuses ground that was fine. It is believed, not sensed, so it is
     kept out of the collision check and only steers the plan.
 
+    ``initial_grid`` starts the drive from a belief the rover already holds
+    instead of from nothing, and the finished belief comes back on the result.
+    Chaining legs this way is what lets a policy go and look at something and
+    then carry on knowing it, rather than forgetting at every leg boundary.
+
+    ``stop_when`` is checked against the belief and the pose after every scan
+    and ends the leg early when it returns true. A policy that goes to look at
+    something has to be able to break off on noticing it needs to, and doing
+    that by reimplementing this loop elsewhere is how the bugs in it get
+    duplicated. The leg ends as a non-failure so the caller can continue.
+
     ``trap`` is terrain that ends the drive without being an obstacle. Soft
     ground returns a clean surface to a range sensor and bears no load, so it
     cannot be modelled as geometry: it has to be checked against the truth as
@@ -326,7 +343,10 @@ def drive_local(layout: Layout, *, sensor: SensorModel = SensorModel(),
     all and explores to the frontier instead, which never collides but can
     spend its whole budget searching.
     """
-    grid = np.full(layout.grid_shape(resolution), UNKNOWN, dtype=np.uint8)
+    grid = (np.full(layout.grid_shape(resolution), UNKNOWN, dtype=np.uint8)
+            if initial_grid is None else np.asarray(initial_grid).copy())
+    if grid.shape != layout.grid_shape(resolution):
+        raise ValueError("initial_grid does not match the layout and resolution")
     position = layout.start.astype(float).copy()
     travelled = [position.copy()]
     goal_cell = layout.to_cell(layout.goal, resolution)
@@ -363,11 +383,13 @@ def drive_local(layout: Layout, *, sensor: SensorModel = SensorModel(),
             min_clearance_m=layout.path_clearance(path) if len(path) > 1
             else float(layout.clearance(*path[0])),
             replans=replans, known_fraction=known,
-            pose_error_m=float(np.linalg.norm(offset())))
+            pose_error_m=float(np.linalg.norm(offset())), grid=grid.copy())
 
     while replans < max_replans:
         believed = position + offset()
         sensor.observe(layout, position, grid, resolution, record_offset=offset())
+        if stop_when is not None and stop_when(grid, position.copy()):
+            return finish(False, "stopped to look")
         if dynamic_guide:
             # Re-fitted every replan, because the whole point of a guide
             # expressed against the hazard is that it is placed from what the
