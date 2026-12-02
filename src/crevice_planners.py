@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import heapq
 from dataclasses import dataclass, field
-from typing import Optional
+from typing import Callable, Optional
 
 import numpy as np
 from scipy import ndimage
@@ -293,8 +293,21 @@ def drive_local(layout: Layout, *, sensor: SensorModel = SensorModel(),
                 budget_multiple: float = 4.0, unknown_is_free: bool = True,
                 guide: Optional[Array] = None, guide_weight: float = 3.0,
                 drift: Optional[DriftModel] = None,
+                prior_cost: Optional[Array] = None,
+                trap: Optional[Callable[[float, float], bool]] = None,
                 max_replans: int = 400) -> LocalPlannerResult:
     """Sense, plan, drive a little, repeat.
+
+    ``prior_cost`` is an extra additive cost grid in the rover's own frame,
+    for terrain knowledge that did not come from the range sensor: an orbital
+    hazard map, say. It is added to any guide cost rather than replacing it, so
+    a rover can hold a stored manoeuvre and a terrain prior at once.
+
+    ``trap`` is terrain that ends the drive without being an obstacle. Soft
+    ground returns a clean surface to a range sensor and bears no load, so it
+    cannot be modelled as geometry: it has to be checked against the truth as
+    the rover drives, exactly like a collision, and reported separately from
+    one because being bogged down is not the same failure as hitting a wall.
 
     ``unknown_is_free`` picks the frontier assumption, and both are reported
     because neither is obviously the right baseline.  Optimistic planning is
@@ -313,8 +326,21 @@ def drive_local(layout: Layout, *, sensor: SensorModel = SensorModel(),
     budget = budget_multiple * max(straight, 1.0)
     inflation = int(np.ceil(layout.rover_radius / resolution))
     dynamic_guide = callable(guide)
-    cost = (None if guide is None or dynamic_guide else
-            guide_cost(layout, guide, resolution, weight=guide_weight))
+
+    def combine(guide_field: Optional[Array]) -> Optional[Array]:
+        """Stored manoeuvre and terrain prior are added, not substituted.
+
+        A rover can hold both at once, and the interesting arm of the terrain
+        study is exactly the one that does. Keeping them separate also keeps
+        their weights independent, so neither can be tuned to rescue the other.
+        """
+        layers = [f for f in (guide_field, prior_cost) if f is not None]
+        if not layers:
+            return None
+        return layers[0] if len(layers) == 1 else sum(layers[1:], layers[0])
+
+    cost = combine(None if guide is None or dynamic_guide else
+                   guide_cost(layout, guide, resolution, weight=guide_weight))
     distance = 0.0
     replans = 0
 
@@ -339,8 +365,9 @@ def drive_local(layout: Layout, *, sensor: SensorModel = SensorModel(),
             # expressed against the hazard is that it is placed from what the
             # rover can see now rather than from where it thinks it is.
             fitted = guide(grid, believed, resolution)
-            cost = (None if fitted is None else
-                    guide_cost(layout, fitted, resolution, weight=guide_weight))
+            cost = combine(None if fitted is None else
+                           guide_cost(layout, fitted, resolution,
+                                      weight=guide_weight))
         solid = (grid == BLOCKED) | (grid == OCCLUDED)
         blocked = ndimage.binary_dilation(
             solid, ndimage.generate_binary_structure(2, 2), iterations=inflation)
@@ -382,6 +409,9 @@ def drive_local(layout: Layout, *, sensor: SensorModel = SensorModel(),
                 if layout.clearance(probe[0], probe[1]) <= 0.0:
                     travelled.append(probe)
                     return finish(False, "collision while following the local plan")
+                if trap is not None and trap(float(probe[0]), float(probe[1])):
+                    travelled.append(probe)
+                    return finish(False, "bogged down in soft ground")
             position = position + step / length * take
             travelled.append(position.copy())
             distance += take
