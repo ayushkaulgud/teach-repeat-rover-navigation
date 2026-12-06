@@ -1,5 +1,8 @@
 # Recovering a recorded route after a displaced start
 
+[Final presentation (PowerPoint)](FRI_Final_Project_Presentation_Revised.pptx) ·
+[PDF](FRI_Final_Project_Presentation_Revised.pdf)
+
 The earlier Freiburg repeat experiment improved the median pose estimate but
 completed zero routes with either wheel odometry or ICP, across 30 attempts
 per mode. Here we separated map feasibility, route following, and localization
@@ -98,6 +101,13 @@ contacts or clearance stops. The remaining drive timed out, coming within
 1.021 m of the goal on route 6700 from the −0.8 m start. Its 95th-percentile
 position error was 2.014 m. This exposes a remaining localization limit.
 
+For the presentation, we reproduced this timeout and ran an exact pose
+control on the same map and start with the same fallback planner and
+controller. The exact pose run reached the goal in 63.942 s, with a
+closest approach of 0.244 m. The timeout rerun matched the archived
+closest approach and position error. These diagnostic reruns are separate
+from the six confirmation starts. See the [trial rows](../results/recovery/timeout_control.csv).
+
 These three windows were unused during tuning. All eight routes come from
 the same Freiburg log, with a static map and a known starting pose. The
 simulator generates the repeat scans and wheel readings.
@@ -126,5 +136,7 @@ python src/recovery_benchmark.py --resolutions 0.1 --modes 'calibrated ICP' --me
 python src/recovery_benchmark.py --resolutions 0.1 --modes 'calibrated ICP with residual floor' --methods 'Fallback A*' --out results/recovery/residual_floor.csv
 python src/recovery_benchmark.py --route-file results/recovery/confirmation_routes.json --ranks 6 7 8 --resolutions 0.1 --modes 'closed-loop ICP' --methods 'Local A*' --out results/recovery/confirmation_baseline.csv
 python src/recovery_benchmark.py --route-file results/recovery/confirmation_routes.json --ranks 6 7 8 --resolutions 0.1 --modes 'calibrated ICP with residual floor' --methods 'Fallback A*' --out results/recovery/confirmation_revised.csv
+python src/recovery_benchmark.py --route-file results/recovery/confirmation_routes.json --ranks 6 --resolutions 0.1 --modes 'calibrated ICP with residual floor' --methods 'Fallback A*' --out results/recovery/timeout_replay.csv
+python src/recovery_benchmark.py --route-file results/recovery/confirmation_routes.json --ranks 6 --offsets -0.8 --resolutions 0.1 --modes exact --methods 'Fallback A*' --out results/recovery/timeout_exact_pose.csv
 python src/plot_repeat_recovery.py
 ```
