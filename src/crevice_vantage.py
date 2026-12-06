@@ -1,27 +1,10 @@
-"""Worlds where the answer is gettable, but not on the way to the goal.
+"""Generate paired worlds with a detectable, sealed pocket.
 
-A world built so a planner always fails is worthless. Put an invisible trap on
-whatever route the greedy planner picks and it fails every time, and the only
-thing demonstrated is that we placed the trap. A reviewer dismisses that in one
-sentence, and should.
-
-What survives that objection is a failure of the *policy* rather than of the
-world. A greedy local planner drives toward the goal and picks up information
-incidentally. If the decisive fact sits off that path, it never acquires it,
-even though the fact was there to be had. Nothing is rigged: the information
-is present, reachable, and within sensor range, and the planner misses it
-because of where it chose to go.
-
-These worlds make that concrete. A barrier with two openings, a dead-end
-pocket behind exactly one of them, and a roof close enough to the barrier that
-standing at the mouth of its own opening reveals it. The greedy route goes to
-the nearer opening and commits. A policy that looks at both mouths before
-committing learns which is which, and pays lateral distance to do it.
-
-The property is verified rather than assumed. ``resolving_vantage`` runs the
-real sensor from each opening mouth and reports what each one actually reveals,
-and ``vantage_pair`` only returns worlds where looking resolves the question
-and arriving at the nearer mouth alone does not.
+Each fixture pair has two openings in the same locations. One opening leads
+into a sealed pocket, and the pocket switches sides between fixtures. The
+simulated sensor cannot see the roof from the start and can detect it from
+the mouth of the blocked opening. The generator checks both properties and
+validates connectivity for the rover footprint.
 
 Usage:
     python src/crevice_vantage.py          # build some and report the checks
@@ -44,6 +27,7 @@ from crevice_world import DEFAULT_RESOLUTION_M as RES
 from crevice_world import Crevice, Layout
 
 Array = np.ndarray
+MIN_PASSAGE_RETURNS = 8
 
 
 def gap_mouths(layout: Layout, standoff: float = 0.75
@@ -72,6 +56,21 @@ def seen_from(layout: Layout, pose: np.ndarray, horizon: float) -> Array:
     SensorModel(range_m=horizon).observe(layout, np.asarray(pose, float),
                                          grid, RES)
     return grid
+
+
+def passage_returns(layout: Layout, grid: Array, side: float) -> int:
+    """Count direct obstacle returns inside the known opening's approach axis.
+
+    The central strip excludes the divider and opening walls. This fixture
+    has an axis-aligned barrier and one full-width roof behind one opening.
+    """
+    barrier = layout.crevices[0]
+    offset, half_gap = next(neck for neck in barrier.necks
+                            if np.sign(neck[0]) == side)
+    xs, ys = layout.cell_centres(RES)
+    strip = ((np.abs(xs - barrier.cx - offset) < 0.7 * half_gap)
+             & (ys > barrier.cy + barrier.half_width + 0.5))
+    return int((strip & (grid == BLOCKED)).sum())
 
 
 def roof_cells_seen(layout: Layout, grid: Array) -> int:
@@ -146,7 +145,7 @@ def vantage_pair(rng: np.random.Generator, *, horizon: float = 3.0,
         # how it showed up.
         try:
             check_pair(pair)
-        except Exception:
+        except ValueError:
             continue
 
         if not require_vantage:
@@ -161,13 +160,16 @@ def vantage_pair(rng: np.random.Generator, *, horizon: float = 3.0,
             if layout.clearance(*layout.goal) <= 0.0:
                 ok = False
                 break
-            check = resolving_vantage(layout, horizon)
-            # The mouth beside the pocket must reveal it...
-            if check["per_mouth"].get(float(-viable), 0) < reveal_cells:
+            mouths = dict(gap_mouths(layout))
+            start_grid = seen_from(layout, layout.start, horizon)
+            blocked_grid = seen_from(layout, mouths[-viable], horizon)
+            open_grid = seen_from(layout, mouths[viable], horizon)
+            if (roof_cells_seen(layout, blocked_grid) < reveal_cells or
+                    passage_returns(layout, blocked_grid, -viable) < MIN_PASSAGE_RETURNS):
                 ok = False
                 break
-            # ...and the approach must not give it away for free.
-            if check["from_start"] > 0:
+            if (roof_cells_seen(layout, start_grid) > 0 or
+                    passage_returns(layout, open_grid, viable) >= MIN_PASSAGE_RETURNS):
                 ok = False
                 break
         if ok:

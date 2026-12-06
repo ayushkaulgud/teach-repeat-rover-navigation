@@ -149,6 +149,11 @@ unfinished experiment in the project.
 on a sample, and treat a uniform result across a baseline and a method as a
 construction failure until proven otherwise.
 
+**Final validation follow-up:** the sealed-world check is documented in
+[`docs/crevice_ask_validation.md`](../docs/crevice_ask_validation.md). The new
+CSV is a separate generated simulation with corrected inspection logic. The
+original unsealed experiments remain withdrawn.
+
 ---
 
 ## 3. Data deliberately excluded from `data/`

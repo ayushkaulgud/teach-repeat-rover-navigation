@@ -1,0 +1,151 @@
+{
+  "dataset": "Freiburg Campus 2004-07-14 raw CARMEN log",
+  "question": "Does the error model the disturbance study assumed resemble what scan registration actually produces?",
+  "modes": {
+    "dead reckoning": {
+      "Direct waypoints": {
+        "attempts": 6,
+        "completed": 0,
+        "collisions": 2,
+        "rejected": 4,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          39.0
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 19.0313
+      },
+      "Smoothed waypoints": {
+        "attempts": 6,
+        "completed": 0,
+        "collisions": 2,
+        "rejected": 4,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          39.0
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 19.0399
+      },
+      "Local A*": {
+        "attempts": 6,
+        "completed": 0,
+        "collisions": 1,
+        "rejected": 5,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          39.0
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 14.4337
+      },
+      "Online DMP": {
+        "attempts": 6,
+        "completed": 0,
+        "collisions": 6,
+        "rejected": 0,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          39.0
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 17.3764
+      },
+      "Online obstacle-aware DMP": {
+        "attempts": 6,
+        "completed": 0,
+        "collisions": 6,
+        "rejected": 0,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          39.0
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 17.4019
+      }
+    },
+    "closed-loop ICP": {
+      "Direct waypoints": {
+        "attempts": 6,
+        "completed": 0,
+        "collisions": 2,
+        "rejected": 4,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          39.0
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 12.5393
+      },
+      "Smoothed waypoints": {
+        "attempts": 6,
+        "completed": 0,
+        "collisions": 2,
+        "rejected": 4,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          39.0
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 11.2712
+      },
+      "Local A*": {
+        "attempts": 6,
+        "completed": 0,
+        "collisions": 1,
+        "rejected": 5,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          39.0
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 11.624
+      },
+      "Online DMP": {
+        "attempts": 6,
+        "completed": 0,
+        "collisions": 5,
+        "rejected": 0,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          39.0
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 15.2318
+      },
+      "Online obstacle-aware DMP": {
+        "attempts": 6,
+        "completed": 0,
+        "collisions": 6,
+        "rejected": 0,
+        "completion_pct": 0.0,
+        "completion_95ci_pct": [
+          0.0,
+          39.0
+        ],
+        "median_route_deviation_rmse_m": null,
+        "median_closest_approach_m": 13.6966
+      }
+    }
+  },
+  "localisation_error": {
+    "dead reckoning": {
+      "median_pose_error_m": 0.5938,
+      "median_p95_pose_error_m": 6.5685
+    },
+    "closed-loop ICP": {
+      "median_pose_error_m": 0.1513,
+      "median_p95_pose_error_m": 6.3301
+    }
+  },
+  "simulated": "The laser is raycast against the Bullet mesh. Beam divergence, mixed pixels, incidence-angle dropout and vertical structure are not modelled, so a real outdoor lidar would register worse than this."
+}

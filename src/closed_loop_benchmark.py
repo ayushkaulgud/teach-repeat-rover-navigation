@@ -37,6 +37,7 @@ import csv
 import json
 import math
 import time
+from pathlib import Path
 from statistics import median
 
 import numpy as np
@@ -266,11 +267,16 @@ def main():
     parser.add_argument("--trials", type=int, default=4)
     parser.add_argument("--offset", type=float, default=0.8)
     parser.add_argument("--modes", nargs="*", default=list(MODES))
+    parser.add_argument("--no-repeat-obstacle", action="store_true",
+                        help="Test only the geometry reconstructed from the recording")
+    parser.add_argument("--out", type=Path, default=OUT)
     arguments = parser.parse_args()
 
     bullet.connect(bullet.DIRECT)
-    OUT.mkdir(parents=True, exist_ok=True)
+    out = arguments.out
+    out.mkdir(parents=True, exist_ok=True)
     rows = []
+    obstacle_cases = (False,) if arguments.no_repeat_obstacle else (False, True)
 
     for scan_start, scan_stop in route_windows(arguments.routes):
         world = load_world(scan_start, scan_stop)
@@ -289,7 +295,7 @@ def main():
                 start_pose = (*(taught[0] + normal * offset), heading0)
                 seed = 9000 + trial
                 for method in ALL_METHODS:
-                    for with_obstacle in (False, True):
+                    for with_obstacle in obstacle_cases:
                         result = run_trial(
                             world, method, model, start_pose, mode, seed,
                             extra_obstacle=extra_obstacle if with_obstacle else None)
@@ -308,7 +314,7 @@ def main():
                 # Checkpoint every batch, not every route. This container is
                 # restarted from time to time, and a route takes long enough
                 # that a per-route checkpoint still loses most of a run.
-                _checkpoint(rows)
+                _checkpoint(rows, out)
 
     bullet.disconnect()
 
@@ -318,8 +324,8 @@ def main():
     # Re-create the directory immediately before writing. A long run that only
     # writes at the end loses everything if the directory disappears while it
     # works, which is exactly what happened once.
-    OUT.mkdir(parents=True, exist_ok=True)
-    with open(OUT / "trials.csv", "w", newline="") as handle:
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / "trials.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         writer.writerows(rows)
@@ -367,19 +373,19 @@ def main():
             }
         summary["modes"][mode] = block
 
-    OUT.mkdir(parents=True, exist_ok=True)
-    with open(OUT / "summary.json", "w") as handle:
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / "summary.json", "w") as handle:
         json.dump(summary, handle, indent=2)
-    print(f"\nwrote {len(rows)} attempts to {OUT}")
+    print(f"\nwrote {len(rows)} attempts to {out}")
 
 
-def _checkpoint(rows):
+def _checkpoint(rows, out):
     """Persist progress so an interrupted run keeps what it has measured."""
     if not rows:
         return
-    OUT.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     fields = sorted({k for r in rows for k in r})
-    with open(OUT / "trials_partial.csv", "w", newline="") as handle:
+    with open(out / "trials_partial.csv", "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         writer.writerows(rows)

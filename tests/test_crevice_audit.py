@@ -6,8 +6,11 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from crevice_ask_study import run_arm
 from crevice_matched_gap_study import check_pair, first_gap, make_pair
 from crevice_planners import guide_cost
+from crevice_vantage import (MIN_PASSAGE_RETURNS, gap_mouths, passage_returns,
+                            seen_from, vantage_pair)
 
 
 class CreviceAuditTests(unittest.TestCase):
@@ -40,6 +43,28 @@ class CreviceAuditTests(unittest.TestCase):
         cost = guide_cost(layout, point, 0.1, weight=3)
         self.assertEqual(cost[layout.to_cell(point[0], 0.1)], 0.)
         self.assertGreater(cost[layout.to_cell((13., 5.5), 0.1)], 2.)
+
+    def test_sealed_vantage_senses_roof_only_from_blocked_opening(self):
+        pair = vantage_pair(np.random.default_rng(20261202))
+        self.assertIsNotNone(pair)
+        check_pair(pair)
+        for viable, layout in zip((-1, 1), pair):
+            start_scan = seen_from(layout, layout.start, 3.0)
+            for side, pose in gap_mouths(layout):
+                self.assertLess(passage_returns(layout, start_scan, side),
+                                MIN_PASSAGE_RETURNS)
+                scan = seen_from(layout, pose, 3.0)
+                self.assertEqual(passage_returns(layout, scan, side) >=
+                                 MIN_PASSAGE_RETURNS, side != viable)
+
+    def test_look_both_inspects_far_mouth_when_near_mouth_is_open(self):
+        pair = vantage_pair(np.random.default_rng(20261202))
+        self.assertIsNotNone(pair)
+        layout = pair[1]
+        row = run_arm(layout, "look_both", 3.0, 1)
+        self.assertEqual(row["inspections"], 2)
+        self.assertEqual(row["reached"], 1)
+        self.assertEqual(row["took_viable"], 1)
 
 
 if __name__ == "__main__":

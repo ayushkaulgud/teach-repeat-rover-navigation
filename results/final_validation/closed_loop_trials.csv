@@ -1,0 +1,61 @@
+route_scans,mode,repeat_obstacle,method,trial,start_offset_m,seed,status,bending_energy_1pm,closest_approach_m,duration_s,final_pose_error_m,goal_error_m,icp_registrations,icp_rejections,median_heading_error_deg,median_icp_residual_m,median_pose_error_m,minimum_grid_clearance_m,p95_pose_error_m,planning_ms,route_deviation_rmse_m,steering_effort_rad
+11000-11371,dead reckoning,0,Direct waypoints,0,0.8,9000,rejected,,,,,,,,,,,,,0.137,,
+11000-11371,dead reckoning,0,Smoothed waypoints,0,0.8,9000,rejected,,,,,,,,,,,,,0.737,,
+11000-11371,dead reckoning,0,Local A*,0,0.8,9000,rejected,,,,,,,,,,,,,2.221,,
+11000-11371,dead reckoning,0,Online DMP,0,0.8,9000,collision,5190.3683,22.1302,4.183,0.1443,22.1436,0,0,2.49,,0.1179,0.33,0.1386,0.012,0.8316,0.0851
+11000-11371,dead reckoning,0,Online obstacle-aware DMP,0,0.8,9000,collision,5194.814,22.1835,5.383,0.281,22.1949,0,0,6.056,,0.1326,0.33,0.3392,0.0174,0.8062,1.1556
+11000-11371,dead reckoning,0,Direct waypoints,1,-0.8,9001,rejected,,,,,,,,,,,,,0.125,,
+11000-11371,dead reckoning,0,Smoothed waypoints,1,-0.8,9001,rejected,,,,,,,,,,,,,0.532,,
+11000-11371,dead reckoning,0,Local A*,1,-0.8,9001,rejected,,,,,,,,,,,,,1.837,,
+11000-11371,dead reckoning,0,Online DMP,1,-0.8,9001,collision,16.9812,19.2542,37.317,9.7771,19.9635,0,0,14.113,,0.3011,-0.42,8.3912,0.0044,3.4872,5.2065
+11000-11371,dead reckoning,0,Online obstacle-aware DMP,1,-0.8,9001,collision,17.1185,19.0826,37.467,9.677,19.7496,0,0,14.31,,0.311,-0.42,8.2546,0.0128,3.4928,5.2382
+11000-11371,closed-loop ICP,0,Direct waypoints,0,0.8,9000,rejected,,,,,,,,,,,,,0.161,,
+11000-11371,closed-loop ICP,0,Smoothed waypoints,0,0.8,9000,rejected,,,,,,,,,,,,,0.732,,
+11000-11371,closed-loop ICP,0,Local A*,0,0.8,9000,rejected,,,,,,,,,,,,,5.242,,
+11000-11371,closed-loop ICP,0,Online DMP,0,0.8,9000,collision,5190.3808,22.1704,4.325,0.0965,22.1773,3,2,2.049,0.1125,0.0816,0.33,0.1267,0.0092,0.8163,0.2111
+11000-11371,closed-loop ICP,0,Online obstacle-aware DMP,0,0.8,9000,collision,5191.2776,22.3248,5.433,0.0822,22.3293,5,1,3.256,0.1125,0.0906,0.3706,0.1258,0.0181,0.7704,1.2961
+11000-11371,closed-loop ICP,0,Direct waypoints,1,-0.8,9001,rejected,,,,,,,,,,,,,0.153,,
+11000-11371,closed-loop ICP,0,Smoothed waypoints,1,-0.8,9001,rejected,,,,,,,,,,,,,0.877,,
+11000-11371,closed-loop ICP,0,Local A*,1,-0.8,9001,rejected,,,,,,,,,,,,,3.362,,
+11000-11371,closed-loop ICP,0,Online DMP,1,-0.8,9001,collision,16.7561,19.6344,37.617,10.0932,20.3665,16,22,13.598,0.1081,0.1445,-0.42,8.6655,0.0085,3.5003,5.598
+11000-11371,closed-loop ICP,0,Online obstacle-aware DMP,1,-0.8,9001,collision,18.085,19.4393,37.608,10.0559,20.1696,9,29,13.271,0.1175,0.1513,-0.42,8.558,0.0142,3.4842,5.5388
+7700-8109,dead reckoning,0,Direct waypoints,0,0.8,9000,collision,2.2653,14.371,40.558,8.8265,14.371,0,0,17.375,,1.2931,0.33,8.1298,0.1608,3.7329,3.9461
+7700-8109,dead reckoning,0,Smoothed waypoints,0,0.8,9000,collision,2.0482,14.3831,40.517,8.8345,14.3859,0,0,17.294,,1.2516,0.33,8.1331,0.8505,3.7313,3.9309
+7700-8109,dead reckoning,0,Local A*,0,0.8,9000,collision,1.7383,14.4337,40.642,8.8866,14.4444,0,0,16.27,,1.1733,0.33,8.1669,5.2418,3.7272,4.0609
+7700-8109,dead reckoning,0,Online DMP,0,0.8,9000,collision,15.5937,14.3508,42.1,7.4563,14.352,0,0,7.687,,0.2896,0.08,6.596,0.0078,3.9983,5.3988
+7700-8109,dead reckoning,0,Online obstacle-aware DMP,0,0.8,9000,collision,15.5258,14.3182,42.083,7.4208,14.3289,0,0,7.338,,0.2925,0.08,6.5685,0.0141,3.9823,5.3935
+7700-8109,dead reckoning,0,Direct waypoints,1,-0.8,9001,collision,0.7994,23.6916,17.458,0.8947,23.6917,0,0,2.144,,0.6049,0.3706,0.8664,0.3396,0.6651,0.8935
+7700-8109,dead reckoning,0,Smoothed waypoints,1,-0.8,9001,collision,0.7809,23.6966,17.492,0.8766,23.7096,0,0,2.065,,0.5938,0.3706,0.8485,1.3978,0.6548,0.8949
+7700-8109,dead reckoning,0,Local A*,1,-0.8,9001,rejected,,,,,,,,,,,,,6.944,,
+7700-8109,dead reckoning,0,Online DMP,1,-0.8,9001,collision,69.7853,13.1073,41.908,7.1858,13.1106,0,0,8.818,,0.249,0.08,6.3443,0.0082,3.4654,5.6543
+7700-8109,dead reckoning,0,Online obstacle-aware DMP,1,-0.8,9001,collision,12.4128,13.5431,41.158,6.9396,13.5466,0,0,8.822,,0.2714,0.139,6.0753,0.018,3.4932,5.3315
+7700-8109,closed-loop ICP,0,Direct waypoints,0,0.8,9000,collision,2.6729,12.1251,41.65,7.4448,12.1265,13,29,14.813,0.0847,0.2166,0.33,6.7777,0.3115,3.1525,4.4709
+7700-8109,closed-loop ICP,0,Smoothed waypoints,0,0.8,9000,collision,3.4303,10.8611,41.808,5.9397,10.8611,16,26,8.184,0.0899,0.1241,0.33,5.4623,1.3857,2.5821,4.7528
+7700-8109,closed-loop ICP,0,Local A*,0,0.8,9000,collision,2.5956,11.624,41.683,6.7513,11.6384,13,29,9.626,0.0829,0.1243,0.33,6.1766,8.0314,2.8792,4.6675
+7700-8109,closed-loop ICP,0,Online DMP,0,0.8,9000,collision,15.2786,14.036,42.192,7.3322,14.0534,10,33,8.603,0.0828,0.1756,0.139,6.487,0.009,3.7877,5.6732
+7700-8109,closed-loop ICP,0,Online obstacle-aware DMP,0,0.8,9000,collision,14.0883,13.963,41.967,7.1741,13.9701,10,32,7.744,0.0824,0.1909,0.2871,6.3301,0.0103,3.7606,5.4975
+7700-8109,closed-loop ICP,0,Direct waypoints,1,-0.8,9001,collision,2.3716,12.9535,40.8,7.7018,12.9535,11,30,13.38,0.0751,0.1578,0.2871,7.0218,0.2864,3.1998,4.4556
+7700-8109,closed-loop ICP,0,Smoothed waypoints,1,-0.8,9001,collision,2.6148,11.6812,41.542,6.8182,11.6953,16,26,9.317,0.0808,0.1512,0.33,6.2333,1.058,2.9048,4.5844
+7700-8109,closed-loop ICP,0,Local A*,1,-0.8,9001,rejected,,,,,,,,,,,,,3.639,,
+7700-8109,closed-loop ICP,0,Online DMP,1,-0.8,9001,collision,13.9119,13.6448,41.0,7.1533,13.6448,10,31,9.988,0.0802,0.1348,0.139,6.2507,0.005,3.4727,5.1951
+7700-8109,closed-loop ICP,0,Online obstacle-aware DMP,1,-0.8,9001,collision,10.8705,13.4302,41.692,7.1036,13.4475,13,29,10.023,0.0793,0.1693,0.2871,6.2432,0.0128,3.4276,5.7198
+13200-13561,dead reckoning,0,Direct waypoints,0,0.8,9000,rejected,,,,,,,,,,,,,0.227,,
+13200-13561,dead reckoning,0,Smoothed waypoints,0,0.8,9000,rejected,,,,,,,,,,,,,0.719,,
+13200-13561,dead reckoning,0,Local A*,0,0.8,9000,rejected,,,,,,,,,,,,,3.47,,
+13200-13561,dead reckoning,0,Online DMP,0,0.8,9000,collision,3605.5021,15.4986,87.425,14.3452,15.5017,0,0,45.514,,11.5193,0.3706,17.2386,0.0066,10.1329,12.1556
+13200-13561,dead reckoning,0,Online obstacle-aware DMP,0,0.8,9000,collision,3292.1045,15.7213,89.308,15.1232,16.1261,0,0,45.451,,10.9198,0.2871,17.1162,0.0131,10.2834,15.7129
+13200-13561,dead reckoning,0,Direct waypoints,1,-0.8,9001,rejected,,,,,,,,,,,,,0.214,,
+13200-13561,dead reckoning,0,Smoothed waypoints,1,-0.8,9001,rejected,,,,,,,,,,,,,1.005,,
+13200-13561,dead reckoning,0,Local A*,1,-0.8,9001,rejected,,,,,,,,,,,,,7.932,,
+13200-13561,dead reckoning,0,Online DMP,1,-0.8,9001,collision,1.8329,22.6003,22.075,1.3585,22.6058,0,0,3.369,,0.823,0.2871,1.3044,0.006,1.2768,1.1854
+13200-13561,dead reckoning,0,Online obstacle-aware DMP,1,-0.8,9001,collision,2.2351,22.5614,22.117,1.3151,22.5651,0,0,3.204,,0.8166,0.2871,1.2642,0.01,1.2356,1.2335
+13200-13561,closed-loop ICP,0,Direct waypoints,0,0.8,9000,rejected,,,,,,,,,,,,,0.138,,
+13200-13561,closed-loop ICP,0,Smoothed waypoints,0,0.8,9000,rejected,,,,,,,,,,,,,0.669,,
+13200-13561,closed-loop ICP,0,Local A*,0,0.8,9000,rejected,,,,,,,,,,,,,6.117,,
+13200-13561,closed-loop ICP,0,Online DMP,0,0.8,9000,timeout,3679.3518,15.9493,109.992,18.464,18.1353,26,84,59.504,0.097,16.1627,0.33,18.786,0.0055,11.6704,21.2877
+13200-13561,closed-loop ICP,0,Online obstacle-aware DMP,0,0.8,9000,collision,6.202,12.742,52.517,12.4571,13.2386,23,30,15.308,0.0973,0.1522,0.3706,10.9726,0.0089,4.1901,7.4744
+13200-13561,closed-loop ICP,0,Direct waypoints,1,-0.8,9001,rejected,,,,,,,,,,,,,0.272,,
+13200-13561,closed-loop ICP,0,Smoothed waypoints,1,-0.8,9001,rejected,,,,,,,,,,,,,0.925,,
+13200-13561,closed-loop ICP,0,Local A*,1,-0.8,9001,rejected,,,,,,,,,,,,,7.112,,
+13200-13561,closed-loop ICP,0,Online DMP,1,-0.8,9001,collision,865.3652,14.5143,39.408,1.9053,14.5205,24,16,3.098,0.099,0.0849,0.08,2.1239,0.0067,0.5834,7.6024
+13200-13561,closed-loop ICP,0,Online obstacle-aware DMP,1,-0.8,9001,collision,15.2659,10.6442,56.258,10.7339,11.1045,21,36,9.899,0.1007,0.1955,0.08,9.9729,0.0113,3.8923,8.185

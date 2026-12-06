@@ -1,5 +1,25 @@
 # Scan registration inside a moving drive
 
+> **December 6, 2026 correction.** The mined-route results in the historical
+> writeup below came from an earlier route selector that cut by scan count and
+> overrepresented slow, tight turns. The archived rerun in
+> [`results/closed_loop/trials.csv`](../results/closed_loop/trials.csv) uses three
+> approximately 40 m route windows selected by arc length. It has 300 simulation
+> attempts across five localization settings, including 60 attempts each for
+> odometry alone and closed-loop ICP. Both settings recorded position error on
+> 34 drives. The median of the per-drive median XY errors relative to the true
+> simulated pose fell from **0.3837 m to 0.1259 m**. The number of drives with a
+> median XY error below 0.25 m rose from **8/34 to 32/34**. The median of the
+> per-drive 95th-percentile errors fell from **3.2729 m to 1.0625 m**. Both
+> settings had zero completions, 26 planning rejections, and 34 stops recorded as
+> `collision` (physical contact in Bullet or modeled clearance under 0.08 m).
+> Route geometry came from the Freiburg recording. The Husky drives, wheel
+> encoder bias, and repeat laser scans were simulated. See the
+> [correction commit](https://github.com/ayushkaulgud/teach-repeat-rover-navigation/commit/cefa1e7262e5a6416ac6c20b10b994c68c026bdb)
+> and the [final validation rerun](../results/final_validation/README.md).
+
+## Historical writeup
+
 ## What was missing
 
 Two separate gaps, closed by one mechanism.

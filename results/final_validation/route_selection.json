@@ -1,0 +1,100 @@
+{
+  "dataset": "data/freiburg_campus/raw.log.gz",
+  "logged_scans": 15683,
+  "window_target_length_m": 40.0,
+  "window_rule": "fixed arc length, not fixed scan count",
+  "start_stride_scans": 100,
+  "map_resolution_m": 0.1,
+  "candidates_scored": 153,
+  "candidates_feasible": 104,
+  "selection_rule": "Difficulty weights were declared in difficulty_rank before any planner was run on a mined window. Feasible windows only, and selected windows do not overlap.",
+  "difficulty_weights": {
+    "turning_per_m": 0.3,
+    "obstacle_exposure": 0.25,
+    "tortuosity": 0.2,
+    "tightness": 0.15,
+    "curvature_reversals": 0.1
+  },
+  "previously_used_windows": [
+    "300-549",
+    "1050-1299",
+    "1800-2049"
+  ],
+  "selected": [
+    {
+      "scan_start": 11000,
+      "scan_stop": 11372,
+      "route_length_m": 39.962,
+      "straight_span_m": 24.641,
+      "tortuosity": 1.6217,
+      "total_turning_rad": 5.8437,
+      "turning_per_m_radpm": 0.1462,
+      "distinct_turns": 5,
+      "curvature_reversals": 10,
+      "obstacle_exposure_frac": 0.1272,
+      "minimum_route_clearance_m": 0.28,
+      "feasible": true,
+      "difficulty": 0.54169
+    },
+    {
+      "scan_start": 7700,
+      "scan_stop": 8110,
+      "route_length_m": 39.977,
+      "straight_span_m": 32.695,
+      "tortuosity": 1.2227,
+      "total_turning_rad": 4.7464,
+      "turning_per_m_radpm": 0.1187,
+      "distinct_turns": 3,
+      "curvature_reversals": 10,
+      "obstacle_exposure_frac": 0.3691,
+      "minimum_route_clearance_m": 0.18,
+      "feasible": true,
+      "difficulty": 0.53066
+    },
+    {
+      "scan_start": 13200,
+      "scan_stop": 13562,
+      "route_length_m": 39.963,
+      "straight_span_m": 31.932,
+      "tortuosity": 1.2515,
+      "total_turning_rad": 3.8775,
+      "turning_per_m_radpm": 0.097,
+      "distinct_turns": 2,
+      "curvature_reversals": 17,
+      "obstacle_exposure_frac": 0.2768,
+      "minimum_route_clearance_m": 0.1631,
+      "feasible": true,
+      "difficulty": 0.5299
+    },
+    {
+      "scan_start": 700,
+      "scan_stop": 1090,
+      "route_length_m": 39.903,
+      "straight_span_m": 28.738,
+      "tortuosity": 1.3885,
+      "total_turning_rad": 5.3886,
+      "turning_per_m_radpm": 0.135,
+      "distinct_turns": 4,
+      "curvature_reversals": 8,
+      "obstacle_exposure_frac": 0.1796,
+      "minimum_route_clearance_m": 0.308,
+      "feasible": true,
+      "difficulty": 0.51387
+    },
+    {
+      "scan_start": 11800,
+      "scan_stop": 12157,
+      "route_length_m": 39.936,
+      "straight_span_m": 29.776,
+      "tortuosity": 1.3412,
+      "total_turning_rad": 3.9235,
+      "turning_per_m_radpm": 0.0982,
+      "distinct_turns": 3,
+      "curvature_reversals": 9,
+      "obstacle_exposure_frac": 0.3067,
+      "minimum_route_clearance_m": 0.3862,
+      "feasible": true,
+      "difficulty": 0.47873
+    }
+  ]
+}

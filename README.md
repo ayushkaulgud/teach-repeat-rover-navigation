@@ -1,5 +1,14 @@
 # Teach & Repeat Rover Navigation
 
+## Final validation
+
+The [Freiburg validation package](results/final_validation/README.md) contains
+the rerun commands, trial data, and pose error figure. It covers route mining,
+68 alignments of held-out outdoor scans, and 60 simulated repeat attempts
+using geometry from the outdoor recording. In the repeat test, closed-loop
+ICP lowered the median position error from 0.594 m to 0.151 m. Both localization
+modes recorded zero goal completions in that test.
+
 ## Start here: the crevice study
 
 The current line of work is in [`docs/crevice_study.md`](docs/crevice_study.md).
@@ -13,16 +22,21 @@ read:
 
 - On obstacles a planner can go around, no demonstration is needed. Local
   planning with a 3 m horizon reached the goal in **300 of 300 trials**.
-- **The Hoffmann obstacle coupling is harmful on a hazard that must be crossed
-  rather than rounded.** On the layouts a DMP was fitted to, the uncoupled
-  rollout stays within 0.10 m of the human path and drives cleanly; the coupled
-  one leaves by 2.6 m and ends inside the crack. Wherever this file or
-  [`docs/dmp_method.md`](docs/dmp_method.md) describes the coupling as the
-  obstacle-aware version, read it as one arm under test, not as the better
-  option.
-- A stored path replayed open-loop loses to a planner that can see, on every
-  demonstration. Used instead to bias that planner, it costs nothing and
-  recovers 35 to 50% of the drives the planner loses on its own.
+- The earlier claim that Hoffmann obstacle coupling harms crevice crossing was
+  withdrawn after an audit found that the obstacle sampler drew phantom walls
+  across the openings. The corrected comparison records 224 of 234 completions
+  for that arm. See [`master_data/WITHDRAWN.md`](master_data/WITHDRAWN.md).
+- Guided local planning uses a demonstration to favor an opening. The planner
+  still uses its own sensor data to avoid obstacles, and the strongest results
+  assume the right demonstration is already available.
+
+The crevice layouts and orbital map are generated simulations. The human
+demonstrations are paths drawn in a browser. The Freiburg phase below uses
+outdoor recordings as input to simulated drives.
+
+The [sealed crevice inspection check](docs/crevice_ask_validation.md) follows
+up on the withdrawn vantage test with validated pocket geometry and a corrected
+inspection policy.
 
 Results dated November 4 and earlier come from the Freiburg recorded-route
 work and are kept as history. Do not mix them with crevice-study numbers.
