@@ -1,0 +1,634 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{balance}
+
+\begin{document}
+
+\title{When Is a Stored Human Manoeuvre Worth Having?\\
+Measuring the Boundary of Teach-and-Repeat\\for Planetary Crevice Crossing}
+
+\author{\IEEEauthorblockN{Ayush Kaulgud}
+\IEEEauthorblockA{Freshman Research Initiative, Space and Robotics Stream\\
+The University of Texas at Austin\\
+Austin, Texas, USA}}
+
+\maketitle
+
+\begin{abstract}
+A planetary rover that meets a hazard its autonomy cannot resolve waits a sol
+for a human to drive it through. Teach-and-repeat promises to make that cost
+one-time: store the manoeuvre, re-use it at the next hazard that resembles it.
+We test that promise in simulation across 7{,}000 drives and find it true only
+inside a narrow boundary, which we locate and measure. A stored manoeuvre does
+not steer the rover. Rasterised into an additive cost over cells a live planner
+has already judged passable, it supplies exactly one bit: which way through.
+Three consequences follow. First, two of three hazard families need no
+demonstration at all, since a local planner solves convex slits on 300 of 300
+drives and guidance changes single-opening cracks by 0.000. Second, on the one
+family that does pay, branching fissures with a hidden dead end, guidance takes
+the human's opening on 100\% of drives against 46\% unaided on the layouts where
+the choice is genuinely hard, and inverting the stored manoeuvre inverts the
+behaviour to 26\%, establishing cause. Third, and most restrictive, transfer
+works by identity of place and never by resemblance: on paired worlds that are
+bit-identical in every sensed feature, 50\% is a provable ceiling rather than a
+measurement, and no retrieval rule can exceed it. We further show that an
+orbital hazard map wrong about half the ground closes 88\% of the gap to perfect
+knowledge, which argues against calling a human at all where such a map exists,
+and that the same map asserted as a keep-out region rather than a cost is
+unusable at every resolution tested. We conclude with a four-part rule for when
+a human is worth spending, and with a detector that lets a rover recognise that
+it cannot resolve a choice without knowing the answer.
+\\[4pt]
+\noindent\textbf{Demo video:} \url{VIDEO_LINK_HERE}
+\end{abstract}
+
+\begin{IEEEkeywords}
+learning from demonstration, dynamic movement primitives, planetary rovers,
+teach-and-repeat, path planning, human-robot interaction
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Mars rovers drive slowly because they drive carefully. When onboard autonomy
+cannot resolve a hazard, the rover stops and waits for ground operators, and
+the round trip costs at least a sol \cite{rankin2020}. The appeal of
+teach-and-repeat is that this cost might be paid once. A human teleoperates the
+rover through the hazard; the manoeuvre is stored; the next time the rover meets
+something similar it drives itself through.
+
+This paper asks what that stored manoeuvre is actually worth, and the answer we
+measure is narrower than the question. \textbf{Our main claim is that a stored
+human manoeuvre earns its place only where the fact that decides the crossing is
+hidden from the rover's sensors and recoverable from no cheaper source, and that
+this condition is restrictive enough to rule out most of the cases the method is
+usually proposed for.} The contribution is the boundary itself: where
+teach-and-repeat helps, by how much, where it provably cannot help, and what
+substitutes for it when it cannot.
+
+Three findings define that boundary.
+
+\emph{A demonstration carries a decision, not a trajectory.} We store the
+manoeuvre as an additive cost laid over cells a live planner has already judged
+passable (Section~\ref{sec:guide}). It cannot open a blocked cell, so it cannot
+drive the rover into rock; it can only rerank routes the planner was already
+willing to take. Measured against this mechanism, three different storage
+formats, including dynamic movement primitives \cite{ijspeert2013}, pick the
+same opening on 100 of 100 layouts. The representation is not the research
+question, which was our starting premise and did not survive.
+
+\emph{Most hazards do not pose a question.} A local planner crosses convex
+slits unaided on 300 of 300 drives, and on cracks with a single opening
+guidance changes the outcome by nothing to three decimal places. Only a
+branching fissure, where one opening is a dead end hidden beyond sensor range,
+makes a demonstration worth storing.
+
+\emph{Resemblance is not enough, and this is provable rather than empirical.}
+We construct paired worlds that are bit-identical in every feature the rover
+can sense but whose viable opening is on opposite sides. Any retrieval rule
+reads the same features in both and must answer the same in both, so it is
+right in one and wrong in the other. Fifty percent is a ceiling no feature
+engineering can raise.
+
+We then ask what else could supply the missing bit, and find that an orbital
+hazard map wrong about half the ground closes 88\% of the gap to perfect
+knowledge. This argues against our own thesis, and we report it as the most
+useful engineering result in the paper.
+
+\section{Related Work}
+
+\textbf{Visual teach-and-repeat} \cite{furgale2010} is the closest deployed
+analogue to this work. It drives a route taught once, relocalising against
+imagery captured during the teach pass. The difference that motivates us is
+what the teach pass records: a route is a sequence of places, whereas the thing
+a human supplies at a crevice is a choice. Our stored object is one decision,
+not a path to follow.
+
+\textbf{Dynamic movement primitives} \cite{ijspeert2013} encode a demonstrated
+trajectory as a goal attractor plus a learned forcing term expressed in a
+start-to-goal frame, so the same shape replays to a displaced start and goal.
+They are the standard representation for storing a demonstrated motion rather
+than a path, and are the representation this project set out to evaluate. The
+broader learning-from-demonstration literature \cite{argall2009,pastor2011}
+treats the choice of representation as central; our measurements suggest it is
+not central for this particular task, for reasons we make precise in
+Section~\ref{sec:frame}.
+
+\textbf{The Hoffmann obstacle coupling} \cite{hoffmann2009} adds a
+velocity-dependent term that steers a DMP away from obstacles, and is cited in
+most DMP work that touches obstacles. An earlier version of this work reported
+that the coupling is actively harmful on a hazard that must be crossed rather
+than rounded. \textbf{That claim has been withdrawn}: it was an artefact of our
+own obstacle sampling, not a property of the coupling. Section~\ref{sec:threats}
+gives the corrected measurement.
+
+\textbf{ICP registration} \cite{besl1992} is the standard way a rover corrects a
+drifting pose estimate against a stored map, and visual odometry on the Mars
+Exploration Rovers \cite{maimone2007} established the scale of drift that
+planetary autonomy must tolerate. Earlier work in this project measured ICP
+directly in simulation, finding roughly 0.10~m error while lock holds and a
+failure branch past 1~m once lock is lost. Those numbers set the drift
+magnitudes modelled in Section~\ref{sec:drift}.
+
+\textbf{Enhanced autonomous navigation} on Mars 2020 \cite{toupet2020} improves
+onboard route selection using terrain assessment from orbital and onboard data.
+Our Section~\ref{sec:orbital} result, that an imperfect orbital prior supplied
+as a cost closes most of the gap to perfect knowledge, is consistent with that
+line of work and is the main reason we regard the teach-and-repeat case as
+narrow.
+
+\section{Method}
+
+\subsection{The hazard and the simulation}
+
+The world is a planar 20$\times$14~m field containing a crevice, with a rover of
+radius 0.42~m and an occupancy grid at 0.1~m resolution. We generate three
+hazard families. A \emph{convex slit} can be rounded. A \emph{single-neck crack}
+is long enough to force a crossing but offers one opening. A \emph{branching
+fissure} offers two openings, one of which closes into a pocket roughly 4.5~m
+beyond the barrier, which is outside every sensing horizon we test. Only the
+third family poses a choice whose answer is hidden.
+
+The rover never sees the world. It maintains an occupancy belief with four
+states (unknown, free, blocked, occluded), raycast from its pose out to a
+sensor horizon with bounded occlusion behind obstacles. It plans 8-connected
+A$^*$ over that belief treating unknown as free, drives 0.8~m of the plan,
+rescans and replans. Every arm we report, including every baseline, senses for
+itself under this loop. An arm that scores well has sensed its way there.
+
+\subsection{The demonstrations}
+
+Demonstrations were recorded by a human drawing a crossing with a mouse on a
+display showing the full layout, which is the information an operator on the
+ground would have from orbital imagery. Drawn two or three times on the same
+layout, a person's crossing point varies by 0.0129 half-lengths of the crack.
+We use this \emph{human repeatability floor} as the denominator for every
+crossing-error figure, since an absolute error means little without knowing how
+close two runs of the same operator are.
+
+\subsection{How a demonstration guides the planner}
+\label{sec:guide}
+
+The stored manoeuvre is rasterised, a Euclidean distance transform is taken,
+and the per-cell cost
+\begin{equation}
+c(\mathbf{x}) = w\left(1 - e^{-d(\mathbf{x})/\lambda}\right),
+\quad w = 3,\ \lambda = 1.5~\text{m}
+\end{equation}
+is added to cells the planner has \emph{already} judged passable, where
+$d(\mathbf{x})$ is distance to the stored path. Two properties follow
+structurally. Guidance cannot open a blocked cell, so obstacle avoidance remains
+authoritative and a wrong demonstration costs distance rather than damage.
+And guidance needs no sensing of its own: the field is laid down in world
+coordinates before the drive. All it does is override the planner's default,
+which is to head for the nearest opening it can see.
+
+\subsection{Metrics}
+
+We report whether the drive \emph{reached the goal}; whether it took the
+\emph{same opening} as the human, conditioned on crossing, since a drive that
+collides before the crack has no crossing position; the \emph{crossing error} in
+fractions of the crack half-length, against the 0.0129 floor; and \emph{detour},
+the driven distance over the length of an oracle route computed on the true
+layout. Distances are medians over successful drives. A rover that enters the
+dead end, turns around and re-enters the correct opening is scored as a failed
+choice, not a success; a regression test pins this.
+
+\section{Experiments}
+
+All results below come from 7{,}082 recorded drives. Every figure quoted was
+recomputed from the archived per-drive records rather than carried forward from
+intermediate analyses, and 99 regression tests pin the invariants each result
+depends on.
+
+\subsection{Two of three hazard families need nothing}
+
+\begin{table}[t]
+\caption{Guidance is worth nothing on two of three hazard families.}
+\label{tab:families}
+\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+hazard family & drives & effect of guidance \\
+\midrule
+convex slit & 300 & none: 300/300 unaided \\
+single-neck crack & 2{,}214 & 0.000 to three decimals \\
+branching fissure & 2{,}106 & 46\% $\rightarrow$ 100\% (hard layouts) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:families} is the first result and the one that makes the rest
+credible. A local planner crossed every convex slit unaided, across five
+demonstrations and sixty perturbed layouts. On single-neck cracks, where a
+crossing is forced but there is only one way through, guidance changed the
+outcome by nothing measurable. A method that appears to help everywhere has
+usually not been tested anywhere; these two negatives bound where the positive
+result can apply.
+
+\subsection{On branching hazards, guidance decides the route}
+
+\begin{table}[t]
+\caption{Main comparison on branching hazards. 234 perturbed layouts per
+method, 5~m sensing. ``Same opening'' is conditioned on reaching the goal.
+Crossing error is in crack half-lengths against a human floor of 0.0129.}
+\label{tab:main}
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+method & reached & same opening & error & collided \\
+\midrule
+local A$^*$, nothing stored & 100\% & 82.9\% & 0.038 & 0\% \\
+\textbf{guided by replay} & \textbf{100\%} & \textbf{100\%} & \textbf{0.016} & \textbf{0\%} \\
+\textbf{guided by DMP} & \textbf{100\%} & \textbf{100\%} & \textbf{0.018} & \textbf{0\%} \\
+DMP + coupling \cite{hoffmann2009} & 95.7\% & 100\% & 0.018 & 4.3\% \\
+replay, blind & 74.4\% & 100\% & 0.015 & 25.6\% \\
+anchored waypoints, blind & 31.2\% & 100\% & 0.013 & 52.6\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:main} gives the main comparison. Everything that senses reaches
+the goal; what separates the arms is which opening they take and how precisely
+they cross. The guided arms cross at 1.27 times the human's own repeatability,
+the unguided planner at 2.91 times.
+
+The two blind rows are the version of this project that did not work. Replaying
+a recorded path open-loop collides on a quarter to half of drives, because the
+terrain has moved out from under the stored path. Using the path as a hint to a
+planner that still senses is most of why anything here works at all.
+
+The 82.9\% headline understates the effect, and understanding why matters more
+than the number. A planner with nothing stored should be guessing at 50\%. It is
+not guessing: it takes whichever opening lies nearer the straight line from
+start to goal, deterministically, because unknown is assumed free. That is right
+most of the time for a reason external to the planner, namely that the human
+could see the whole layout and picked a sensible route, and a sensible route is
+usually a short one. Splitting the eighteen layouts on which opening looks
+cheaper separates the cases completely: where the cheaper-looking opening is the
+human's, the planner is at 93\%, and where the trap sits behind the attractive
+opening, it is at 46\%, the coin flip it should always have been. \textbf{The
+honest comparison is 46\% against 100\% on the layouts where the question is
+hard.} It follows that the rate at which a generator places the pocket behind
+the attractive opening is itself the benefit being reported, and we state ours
+explicitly for that reason.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_belief.pdf}
+\caption{What the rover believes at the last scan before it commits, with a 3~m
+sensor. Dark is unsensed; dashed outlines are geometry that is present but has
+not been seen. Not one cell of the roof that makes the left opening a dead end
+has been sensed, and only 4\% of the far side is known. The rover does not pick
+the wrong opening. It picks the only opening it can see.}
+\label{fig:belief}
+\end{figure}
+
+Fig.~\ref{fig:belief} shows why no amount of care in the planner would fix
+this. At the moment of commitment the deciding geometry lies 4.7~m away and has
+never been observed.
+
+A longer sensor does not resolve it either. Across 60 layouts at horizons of 3,
+5 and 8~m the rate at which the unguided planner enters the pocket is 50\%,
+60\% and 46\%, with overlapping confidence intervals. What falls is the price of
+being wrong: the 90th-percentile detour drops from 2.33$\times$ to
+1.45$\times$, because the rover discovers its mistake sooner. Taking the pocket
+is a decision error, not a perception error, and sensing range changes only what
+the error costs.
+
+\subsection{The demonstration is causing the choice}
+
+\begin{table}[t]
+\caption{Ablation over the stored manoeuvre. 144 drives per arm, same planner
+and layouts; only the stored manoeuvre changes.}
+\label{tab:ablation}
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+guidance given & same opening & collided & detour \\
+\midrule
+none & 123/144 & 0 & 0.96$\times$ \\
+correct & 144/144 & 0 & 1.00$\times$ \\
+inverted to the other opening & 37/144 & 0 & 1.97$\times$ \\
+from an unrelated layout & 71/144 & 0 & 1.92$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Agreement with the human falls from 100\% to 26\% when the stored manoeuvre is
+inverted (Table~\ref{tab:ablation}). The guide is supplying the decision, not
+correlating with it.
+
+Two further readings matter more for deployment than the headline. There were
+\emph{zero collisions in every arm}, including the deliberately inverted one: a
+bad manoeuvre costs about double the driving and cannot drive the rover into a
+wall it can see, which is the safety property the mechanism in
+Section~\ref{sec:guide} was designed to give. And a demonstration retrieved from
+an unrelated layout is nearly as harmful as a deliberately inverted one, which
+matters because retrieving the wrong manoeuvre is a far likelier failure than
+storing a bad one.
+
+\subsection{The form the manoeuvre is stored in does not matter}
+\label{sec:frame}
+
+\begin{table}[t]
+\caption{A positive control on the DMP implementation. 90 cases per executor,
+goal displaced from the demonstrated one.}
+\label{tab:control}
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+executor & reached & goal error & max deviation \\
+\midrule
+fixed replay & 54/90 & 0.000~m & 1.49~m \\
+re-anchored replay & 90/90 & 0.000~m & 1.82~m \\
+online DMP & 90/90 & 0.011~m & 1.82~m \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This project set out to evaluate dynamic movement primitives as the
+representation for a stored manoeuvre. That premise did not survive, and the
+reason is worth stating precisely because it is a property of the task rather
+than of the representation.
+
+We compared three storage formats on 100 perturbed layouts: the demonstration
+as plain waypoints, as a DMP in a start-to-goal frame, and as a DMP in a frame
+aligned to the crevice. \textbf{All three pick the same opening on 100 of 100
+layouts.} The curves themselves genuinely differ: the median worst-case
+separation between the plain-waypoint curve and the crevice-frame DMP is
+0.80~m, with a worst case of 2.79~m, and total turning differs by a factor of
+four across the three formats (1506, 353 and 767 degrees) because raw waypoints
+carry the operator's mouse jitter and a DMP smooths it.
+
+The arithmetic explains the null. Every guided arm rolls its stored form out to
+a polyline once, before the drive, and hands that frozen curve to the planner as
+the distance-keyed cost of Section~\ref{sec:guide}. The DMP's state is consulted
+at generation time and then discarded, and a cost field with a 1.5~m falloff
+cannot distinguish curves that sit 0.3~m apart on average. At the level of
+decision this task requires, which opening, all three formats carry identical
+information.
+
+A null result from an insensitive test is not a finding, so we ran a positive
+control to establish that the implementation does something measurable
+(Table~\ref{tab:control}). It does: with the goal displaced from the
+demonstrated one, fixed replay fails 36 of 90 cases while both adaptive
+executors reach it, the DMP to within a centimetre, because convergence to a
+moved goal is what the transformation system provides by construction. The
+honest summary is that the DMP's value here is goal convergence under
+displacement, and that the crevice task never asks for it.
+
+\subsection{As localisation degrades, guidance prevents losses}
+\label{sec:drift}
+
+\begin{table}[t]
+\caption{Random-walk pose drift at $\sigma = 0.15$~m per root metre driven.
+72 drives per method.}
+\label{tab:drift}
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+method & crossed safely & reached true goal & collided \\
+\midrule
+local A$^*$, nothing stored & 35/72 & 6/72 & 22 \\
+guided & 65/72 & 19/72 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This is the only regime we found in which a demonstration prevents a loss rather
+than an inefficiency (Table~\ref{tab:drift}). The mechanism is that recovering
+from a wrong opening means a long drive along the crack face with the pose
+estimate decaying the whole way, and guidance avoids needing the recovery at
+all. We state the claim narrowly: at this drift level no arm reliably reaches
+the true goal, so the result is about crossing the hazard safely, not about
+completing the traverse.
+
+\subsection{Transfer works by identity, never by resemblance}
+\label{sec:identity}
+
+\begin{table}[t]
+\caption{Retrieval on paired worlds, 3~m sensing. Each pair contains two worlds
+that are bit-identical in every sensed feature with the viable opening on
+opposite sides.}
+\label{tab:retrieval}
+\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+what the rover had & viable opening & both of a pair \\
+\midrule
+nothing stored & 12/24 & 0/12 \\
+retrieved by similarity & 12/24 & 0/12 \\
+similarity with a confidence gate & 12/24 & 0/12 \\
+\textbf{a prior visit to this place} & \textbf{24/24} & \textbf{12/12} \\
+from a hazard that looked alike & 0/24 & 0/12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_pair.pdf}
+\caption{Why 50\% is a ceiling. Two worlds that differ only in which opening
+closes into a dead end. At the moment the rover commits, its believed occupancy
+grids in the two worlds are bit-identical: 0 of 28{,}000 cells differ. Any rule
+that reads the belief must answer the same in both, and so must be wrong in
+one.}
+\label{fig:pair}
+\end{figure}
+
+Table~\ref{tab:retrieval} is the sharpest result in the paper, because it closes
+a route rather than failing to find one. \textbf{Fifty percent is a provable
+ceiling, not a measurement.} The two worlds of a pair present identical sensed
+features, so any retrieval rule, however sophisticated, returns the same answer
+in both, and is therefore right in one and wrong in the other. This is not an
+approximation. Fig.~\ref{fig:pair} shows a pair at the moment of commitment,
+where the two believed occupancy grids are identical in every one of 28{,}000
+cells. The per-pair
+column makes this visible: no similarity rule gets both worlds of any pair
+right, while a manoeuvre indexed by place gets all twelve. No feature
+engineering can move this number, which is why we report it as a structural
+property and pin the pair construction with a unit test.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/fig_substitution.pdf}
+\caption{Stored knowledge and sensing range are substitutes. Median driving
+saved by a manoeuvre from a prior visit, and the penalty from one retrieved by
+resemblance, against sensor horizon. The benefit decays by a factor of eight
+between 2~m and 6~m of sensing.}
+\label{fig:substitution}
+\end{figure}
+
+Fig.~\ref{fig:substitution} answers the obvious objection, which is to buy a
+better sensor. A demonstration is worth 10.87~m of driving to a rover that sees
+2~m and 1.30~m to one that sees 6~m. The same curve bounds the damage: sensing
+is also what lets the planner refuse bad guidance, and a stale manoeuvre is
+never overridden below 6~m, where the planner finally sees the dead end for
+itself on 11 of 24 drives.
+
+\subsection{An orbital map closes most of the gap}
+\label{sec:orbital}
+
+If the missing ingredient is one bit about ground the rover cannot sense, a
+human is not the only source of it. We modelled a hazard no geometric sensor can
+report at any range, soft ground that a rover bogs down in and never leaves, and
+an orbital survey wrong in the four ways real ones are: coarse ground sample
+distance, missed hazards, false alarms and registration error.
+
+\begin{table}[t]
+\caption{An orbital hazard map, supplied as a cost, closes 88\% of the gap to
+perfect knowledge. 24 worlds, 3~m sensing, 1~m orbital cells.}
+\label{tab:orbital}
+\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+what the rover had & reached goal & gap closed \\
+\midrule
+its own sensor only & 7/24 & --- \\
+\textbf{+ orbital map, as a cost} & \textbf{22/24} & \textbf{88\%} \\
++ orbital map, as a keep-out & 13/24 & 35\% \\
++ perfect knowledge & 24/24 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:orbital} argues against this paper's own premise, and we regard
+it as the most useful sentence in the work: \textbf{where an orbital map exists
+and is registered, the engineering answer is to upload the map, not to call an
+operator.} It also makes every other comparison here fair, because handing plain
+A$^*$ the same map the human was looking at turns ``human beats planner'' into a
+comparison of judgment rather than of information.
+
+\begin{table}[t]
+\caption{No cell size makes a keep-out map work. 48 drives per resolution.}
+\label{tab:keepout}
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+orbital cell & reached & no route left & bogged down \\
+\midrule
+0.25~m & \textbf{0/48} & 48/48 & 0/48 \\
+1~m & 21/48 & 16/48 & 6/48 \\
+2~m & 23/48 & 4/48 & 21/48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:keepout} was the most surprising result we obtained. Asserting
+the same map as hard no-go rather than as cost fails at every resolution, and
+fails in opposite ways at the two ends. Fine cells plus a 5\% false-positive
+rate scatter hundreds of flags, each inflated by the rover footprint, until the
+world is impassable: no drive reached the goal and none bogged down, because
+none got anywhere. Coarse cells stop resolving the traps and the rover drives
+into them. The soft-cost arm never failed this way at any setting tested. A cost
+is a preference; a keep-out is a claim, and a map this uncertain is not entitled
+to make claims.
+
+Registration error erodes the map to the blind arm's performance by 4~m of
+offset and never below it. The more consequential finding is that a
+misregistered prior corrupts guidance that is otherwise correct: 2~m of offset
+drops an arm with perfect terrain knowledge from 16/16 to 10/16. An unregistered
+map is the dangerous case, not the useless one.
+
+\subsection{Knowing that you cannot tell}
+\label{sec:ignorance}
+
+Every arm above that scores perfectly is handed the viable side by the world
+generator. They bound what is achievable; they are not methods. The exception,
+and the piece we would build on next, needs no oracle.
+
+Predicting \emph{which} opening is viable is information-blocked by
+Section~\ref{sec:identity}. Predicting \emph{whether the question is answerable
+from here} is not, because it is a property of the rover's own map. Our detector
+reads only the believed occupancy grid and reports ambiguity when there are two
+ways on, nothing sensed through either, and enough hidden area behind each to
+conceal something that ends the mission. It fires about 1.7~m before the crack,
+identically in both worlds of a pair, as it must. It cannot say which opening is
+viable. It can say that the question is not answerable from here, which is
+exactly what a rover needs in order to decide to ask.
+
+\subsection{Reproducibility}
+
+Every study is driven by a seeded script with the seed as an explicit argument,
+so a rerun with the same arguments reproduces the per-drive record exactly. The
+archive accompanying this paper holds the 23 result files behind every table
+here, the figure sources, and a roadmap stating for each result the command that
+produced it. A suite of 99 regression tests pins the invariants the results
+depend on, including that guidance can never open a blocked cell, that soft
+ground stays invisible to the range sensor, and that a rover which enters the
+dead end and turns around is scored as a failed choice.
+
+\section{Threats to Validity}
+\label{sec:threats}
+
+\textbf{The strongest arms are oracles.} Every arm reported at 100\% receives
+the viable side from the world generator. The binding open problem is replacing
+that oracle with place recognition against a prior traverse.
+
+\textbf{We withdrew four of our own claims.} The most consequential: we reported
+that the Hoffmann coupling \cite{hoffmann2009} fails this task, reaching the
+goal on 50 of 234 drives. It reaches 224 of 234. Our obstacle sampler described
+each crack as an unbroken rectangle, painting phantom walls across the openings;
+the coupling was avoiding obstacles that did not exist. On perturbed layouts the
+coupling outperforms the uncoupled arm, 133 of 160 against 84 of 160. We also
+withdrew a claim that a misregistered map is worse than no map (it decays to the
+blind level and stops), a pooled 83\% baseline that masked the 46\%/93\% split,
+and a vantage-point experiment whose worlds were never sealed, leaving both
+openings viable. The project's regression suite exists largely because of these.
+
+\textbf{The simulation is planar.} No slip, no slope, no wheel dynamics. A real
+crevice crossing is a three-dimensional traversability problem; this is a
+two-dimensional route-choice problem, and the claims should be read as being
+about route choice only.
+
+\textbf{The orbital map is a model, not imagery.} Its four parameters are chosen
+to be the four ways real surveys are wrong, with plausible rather than measured
+values, so the 88\% figure is a property of that model.
+
+\textbf{Sample sizes are modest} in the terrain and retrieval families, 12 to 24
+worlds. 7/24 against 22/24 is a wide margin; 15/16 against 12/16 in the offset
+sweep is not, and we do not lean on it.
+
+\section{Conclusion}
+
+A stored human manoeuvre is worth keeping only where the fact that decides the
+crossing is hidden from the rover and recoverable from no cheaper source. That
+condition is narrow. It excludes convex hazards, hazards with one way through,
+and any case where resemblance rather than identity is all that links the stored
+manoeuvre to the hazard in front of the rover. Where it holds, the manoeuvre is
+worth 10.87~m of driving at 2~m of sensing, falling to 1.30~m at 6~m, and it
+converts collisions into detours as localisation degrades.
+
+We state the operational consequence as four rules.
+\begin{enumerate}
+\item \textbf{Let autonomy run} when a wrong guess costs distance. The penalty
+shrinks as the sensor improves and an orbital map closes most of what remains.
+\item \textbf{Call a human} when a wrong guess cannot be undone. Bogging down
+ends a mission, no sensor range prevents it, and the rover is worth far more
+than operator time, so any credible chance of an unrecoverable outcome justifies
+the call.
+\item \textbf{Watch registration.} An unregistered prior is the dangerous case,
+not the useless one: combined with a correct stored route it actively harms.
+\item \textbf{Never threshold.} Give autonomy a cost surface, never a keep-out
+map. No resolution avoids both failure modes.
+\end{enumerate}
+
+The rover does not need the answer in order to know that it should ask, which is
+what makes rules 1 and 2 implementable rather than aspirational. Supplying that
+answer by recognising a place rather than a resemblance is the problem this work
+ends on.
+
+\section*{Acknowledgment}
+
+The author thanks the UT Austin Freshman Research Initiative Space and Robotics
+stream for guidance throughout this project.
+
+\balance
+\bibliographystyle{IEEEtranS}
+\bibliography{refs}
+
+\end{document}
