@@ -1,0 +1,570 @@
+{
+  "dataset": "Freiburg Campus 2004-07-14 raw CARMEN log",
+  "routes": "mined",
+  "route_windows": [
+    "11000-11371",
+    "13200-13561",
+    "7700-8109"
+  ],
+  "trials_per_cell": 3,
+  "total_attempts": 540,
+  "disturbance_model": {
+    "none": {},
+    "noise_low": {
+      "noise_xy_m": 0.05,
+      "noise_heading_deg": 1.0
+    },
+    "noise_mid": {
+      "noise_xy_m": 0.12,
+      "noise_heading_deg": 3.0
+    },
+    "noise_high": {
+      "noise_xy_m": 0.2,
+      "noise_heading_deg": 5.0
+    },
+    "drift": {
+      "noise_xy_m": 0.05,
+      "noise_heading_deg": 1.0,
+      "drift_rate_m_per_sqrt_s": 0.012
+    },
+    "dropout": {
+      "noise_xy_m": 0.05,
+      "noise_heading_deg": 1.0,
+      "dropout_s": 0.75,
+      "dropout_period_s": 6.0
+    },
+    "combined": {
+      "noise_xy_m": 0.12,
+      "noise_heading_deg": 3.0,
+      "drift_rate_m_per_sqrt_s": 0.012,
+      "dropout_s": 0.5,
+      "dropout_period_s": 6.0
+    }
+  },
+  "fairness_note": "Within a trial every method receives the same seeded pose-estimate stream, the same map, rover, controller and goal tolerance. Offline methods plan once from the first estimated pose; online methods regenerate the reference each control step.",
+  "limitations": "The pose error model and the repeat-time obstacle are simulated. Results describe planner behaviour under this stated disturbance model, not measured field performance.",
+  "levels": {
+    "none": {
+      "Direct waypoints": {
+        "attempts": 18,
+        "completed": 3,
+        "collisions": 3,
+        "rejected": 12,
+        "timeouts": 0,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          5.8,
+          39.2
+        ],
+        "median_route_deviation_rmse_m": 0.187,
+        "median_route_deviation_max_m": 0.8002,
+        "median_steering_effort_rad": 9.89,
+        "median_bending_energy_1pm": 7.2772,
+        "median_planning_ms": 0.1895
+      },
+      "Smoothed waypoints": {
+        "attempts": 18,
+        "completed": 3,
+        "collisions": 3,
+        "rejected": 12,
+        "timeouts": 0,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          5.8,
+          39.2
+        ],
+        "median_route_deviation_rmse_m": 0.1859,
+        "median_route_deviation_max_m": 0.8002,
+        "median_steering_effort_rad": 9.8199,
+        "median_bending_energy_1pm": 7.4329,
+        "median_planning_ms": 0.9005
+      },
+      "Local A*": {
+        "attempts": 18,
+        "completed": 2,
+        "collisions": 2,
+        "rejected": 14,
+        "timeouts": 0,
+        "completion_pct": 11.1,
+        "completion_95ci_pct": [
+          3.1,
+          32.8
+        ],
+        "median_route_deviation_rmse_m": 0.1646,
+        "median_route_deviation_max_m": 0.6405,
+        "median_steering_effort_rad": 9.7488,
+        "median_bending_energy_1pm": 7.3045,
+        "median_planning_ms": 3.0745
+      },
+      "Online DMP": {
+        "attempts": 18,
+        "completed": 5,
+        "collisions": 13,
+        "rejected": 0,
+        "timeouts": 0,
+        "completion_pct": 27.8,
+        "completion_95ci_pct": [
+          12.5,
+          50.9
+        ],
+        "median_route_deviation_rmse_m": 1.0184,
+        "median_route_deviation_max_m": 2.1196,
+        "median_steering_effort_rad": 12.1156,
+        "median_bending_energy_1pm": 75.345,
+        "median_planning_ms": 12.0434
+      },
+      "Online obstacle-aware DMP": {
+        "attempts": 18,
+        "completed": 7,
+        "collisions": 11,
+        "rejected": 0,
+        "timeouts": 0,
+        "completion_pct": 38.9,
+        "completion_95ci_pct": [
+          20.3,
+          61.4
+        ],
+        "median_route_deviation_rmse_m": 1.1382,
+        "median_route_deviation_max_m": 2.4746,
+        "median_steering_effort_rad": 12.4453,
+        "median_bending_energy_1pm": 76.8962,
+        "median_planning_ms": 38.0712
+      }
+    },
+    "noise_mid": {
+      "Direct waypoints": {
+        "attempts": 18,
+        "completed": 3,
+        "collisions": 3,
+        "rejected": 12,
+        "timeouts": 0,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          5.8,
+          39.2
+        ],
+        "median_route_deviation_rmse_m": 0.2068,
+        "median_route_deviation_max_m": 0.8,
+        "median_steering_effort_rad": 15.8028,
+        "median_bending_energy_1pm": 13.8615,
+        "median_planning_ms": 0.1898
+      },
+      "Smoothed waypoints": {
+        "attempts": 18,
+        "completed": 3,
+        "collisions": 3,
+        "rejected": 12,
+        "timeouts": 0,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          5.8,
+          39.2
+        ],
+        "median_route_deviation_rmse_m": 0.2078,
+        "median_route_deviation_max_m": 0.8,
+        "median_steering_effort_rad": 15.7942,
+        "median_bending_energy_1pm": 13.62,
+        "median_planning_ms": 0.8938
+      },
+      "Local A*": {
+        "attempts": 18,
+        "completed": 2,
+        "collisions": 2,
+        "rejected": 14,
+        "timeouts": 0,
+        "completion_pct": 11.1,
+        "completion_95ci_pct": [
+          3.1,
+          32.8
+        ],
+        "median_route_deviation_rmse_m": 0.2175,
+        "median_route_deviation_max_m": 0.8002,
+        "median_steering_effort_rad": 16.0925,
+        "median_bending_energy_1pm": 14.992,
+        "median_planning_ms": 3.588
+      },
+      "Online DMP": {
+        "attempts": 18,
+        "completed": 4,
+        "collisions": 14,
+        "rejected": 0,
+        "timeouts": 0,
+        "completion_pct": 22.2,
+        "completion_95ci_pct": [
+          9.0,
+          45.2
+        ],
+        "median_route_deviation_rmse_m": 1.266,
+        "median_route_deviation_max_m": 2.9039,
+        "median_steering_effort_rad": 28.1902,
+        "median_bending_energy_1pm": 371.7676,
+        "median_planning_ms": 11.9842
+      },
+      "Online obstacle-aware DMP": {
+        "attempts": 18,
+        "completed": 5,
+        "collisions": 11,
+        "rejected": 0,
+        "timeouts": 2,
+        "completion_pct": 27.8,
+        "completion_95ci_pct": [
+          12.5,
+          50.9
+        ],
+        "median_route_deviation_rmse_m": 1.3498,
+        "median_route_deviation_max_m": 2.8441,
+        "median_steering_effort_rad": 23.7796,
+        "median_bending_energy_1pm": 748.2599,
+        "median_planning_ms": 38.5706
+      }
+    },
+    "noise_high": {
+      "Direct waypoints": {
+        "attempts": 18,
+        "completed": 3,
+        "collisions": 3,
+        "rejected": 12,
+        "timeouts": 0,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          5.8,
+          39.2
+        ],
+        "median_route_deviation_rmse_m": 0.2284,
+        "median_route_deviation_max_m": 0.8,
+        "median_steering_effort_rad": 19.9952,
+        "median_bending_energy_1pm": 22.0269,
+        "median_planning_ms": 0.1825
+      },
+      "Smoothed waypoints": {
+        "attempts": 18,
+        "completed": 3,
+        "collisions": 3,
+        "rejected": 12,
+        "timeouts": 0,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          5.8,
+          39.2
+        ],
+        "median_route_deviation_rmse_m": 0.2279,
+        "median_route_deviation_max_m": 0.8,
+        "median_steering_effort_rad": 19.9981,
+        "median_bending_energy_1pm": 21.9019,
+        "median_planning_ms": 0.8975
+      },
+      "Local A*": {
+        "attempts": 18,
+        "completed": 3,
+        "collisions": 3,
+        "rejected": 12,
+        "timeouts": 0,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          5.8,
+          39.2
+        ],
+        "median_route_deviation_rmse_m": 0.2305,
+        "median_route_deviation_max_m": 0.8,
+        "median_steering_effort_rad": 20.203,
+        "median_bending_energy_1pm": 22.1813,
+        "median_planning_ms": 2.7965
+      },
+      "Online DMP": {
+        "attempts": 18,
+        "completed": 1,
+        "collisions": 14,
+        "rejected": 0,
+        "timeouts": 3,
+        "completion_pct": 5.6,
+        "completion_95ci_pct": [
+          1.0,
+          25.8
+        ],
+        "median_route_deviation_rmse_m": 1.1183,
+        "median_route_deviation_max_m": 2.2138,
+        "median_steering_effort_rad": 27.081,
+        "median_bending_energy_1pm": 1409.5692,
+        "median_planning_ms": 11.8611
+      },
+      "Online obstacle-aware DMP": {
+        "attempts": 18,
+        "completed": 3,
+        "collisions": 12,
+        "rejected": 0,
+        "timeouts": 3,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          5.8,
+          39.2
+        ],
+        "median_route_deviation_rmse_m": 1.3711,
+        "median_route_deviation_max_m": 2.7791,
+        "median_steering_effort_rad": 28.8091,
+        "median_bending_energy_1pm": 1139.8164,
+        "median_planning_ms": 38.5363
+      }
+    },
+    "drift": {
+      "Direct waypoints": {
+        "attempts": 18,
+        "completed": 3,
+        "collisions": 3,
+        "rejected": 12,
+        "timeouts": 0,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          5.8,
+          39.2
+        ],
+        "median_route_deviation_rmse_m": 0.1971,
+        "median_route_deviation_max_m": 0.8003,
+        "median_steering_effort_rad": 11.6463,
+        "median_bending_energy_1pm": 8.2582,
+        "median_planning_ms": 0.1894
+      },
+      "Smoothed waypoints": {
+        "attempts": 18,
+        "completed": 3,
+        "collisions": 3,
+        "rejected": 12,
+        "timeouts": 0,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          5.8,
+          39.2
+        ],
+        "median_route_deviation_rmse_m": 0.1975,
+        "median_route_deviation_max_m": 0.8003,
+        "median_steering_effort_rad": 11.6651,
+        "median_bending_energy_1pm": 8.8263,
+        "median_planning_ms": 0.8927
+      },
+      "Local A*": {
+        "attempts": 18,
+        "completed": 2,
+        "collisions": 2,
+        "rejected": 14,
+        "timeouts": 0,
+        "completion_pct": 11.1,
+        "completion_95ci_pct": [
+          3.1,
+          32.8
+        ],
+        "median_route_deviation_rmse_m": 0.192,
+        "median_route_deviation_max_m": 0.6404,
+        "median_steering_effort_rad": 11.7974,
+        "median_bending_energy_1pm": 10.5983,
+        "median_planning_ms": 3.2413
+      },
+      "Online DMP": {
+        "attempts": 18,
+        "completed": 3,
+        "collisions": 15,
+        "rejected": 0,
+        "timeouts": 0,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          5.8,
+          39.2
+        ],
+        "median_route_deviation_rmse_m": 0.952,
+        "median_route_deviation_max_m": 1.9497,
+        "median_steering_effort_rad": 18.3747,
+        "median_bending_energy_1pm": 7843.3726,
+        "median_planning_ms": 11.8072
+      },
+      "Online obstacle-aware DMP": {
+        "attempts": 18,
+        "completed": 6,
+        "collisions": 11,
+        "rejected": 0,
+        "timeouts": 1,
+        "completion_pct": 33.3,
+        "completion_95ci_pct": [
+          16.3,
+          56.2
+        ],
+        "median_route_deviation_rmse_m": 1.2601,
+        "median_route_deviation_max_m": 2.605,
+        "median_steering_effort_rad": 19.13,
+        "median_bending_energy_1pm": 4416.0706,
+        "median_planning_ms": 38.6288
+      }
+    },
+    "dropout": {
+      "Direct waypoints": {
+        "attempts": 18,
+        "completed": 3,
+        "collisions": 3,
+        "rejected": 12,
+        "timeouts": 0,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          5.8,
+          39.2
+        ],
+        "median_route_deviation_rmse_m": 0.189,
+        "median_route_deviation_max_m": 0.8004,
+        "median_steering_effort_rad": 11.5246,
+        "median_bending_energy_1pm": 7.7103,
+        "median_planning_ms": 0.1741
+      },
+      "Smoothed waypoints": {
+        "attempts": 18,
+        "completed": 3,
+        "collisions": 3,
+        "rejected": 12,
+        "timeouts": 0,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          5.8,
+          39.2
+        ],
+        "median_route_deviation_rmse_m": 0.1883,
+        "median_route_deviation_max_m": 0.8004,
+        "median_steering_effort_rad": 11.4577,
+        "median_bending_energy_1pm": 8.7519,
+        "median_planning_ms": 0.876
+      },
+      "Local A*": {
+        "attempts": 18,
+        "completed": 2,
+        "collisions": 2,
+        "rejected": 14,
+        "timeouts": 0,
+        "completion_pct": 11.1,
+        "completion_95ci_pct": [
+          3.1,
+          32.8
+        ],
+        "median_route_deviation_rmse_m": 0.1731,
+        "median_route_deviation_max_m": 0.6402,
+        "median_steering_effort_rad": 11.9063,
+        "median_bending_energy_1pm": 9.4419,
+        "median_planning_ms": 3.0986
+      },
+      "Online DMP": {
+        "attempts": 18,
+        "completed": 5,
+        "collisions": 13,
+        "rejected": 0,
+        "timeouts": 0,
+        "completion_pct": 27.8,
+        "completion_95ci_pct": [
+          12.5,
+          50.9
+        ],
+        "median_route_deviation_rmse_m": 1.1293,
+        "median_route_deviation_max_m": 2.2579,
+        "median_steering_effort_rad": 18.303,
+        "median_bending_energy_1pm": 746.9998,
+        "median_planning_ms": 12.1026
+      },
+      "Online obstacle-aware DMP": {
+        "attempts": 18,
+        "completed": 7,
+        "collisions": 11,
+        "rejected": 0,
+        "timeouts": 0,
+        "completion_pct": 38.9,
+        "completion_95ci_pct": [
+          20.3,
+          61.4
+        ],
+        "median_route_deviation_rmse_m": 1.2457,
+        "median_route_deviation_max_m": 2.606,
+        "median_steering_effort_rad": 18.1899,
+        "median_bending_energy_1pm": 648.9143,
+        "median_planning_ms": 38.1444
+      }
+    },
+    "combined": {
+      "Direct waypoints": {
+        "attempts": 18,
+        "completed": 3,
+        "collisions": 3,
+        "rejected": 12,
+        "timeouts": 0,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          5.8,
+          39.2
+        ],
+        "median_route_deviation_rmse_m": 0.219,
+        "median_route_deviation_max_m": 0.8,
+        "median_steering_effort_rad": 15.736,
+        "median_bending_energy_1pm": 13.4328,
+        "median_planning_ms": 0.176
+      },
+      "Smoothed waypoints": {
+        "attempts": 18,
+        "completed": 3,
+        "collisions": 3,
+        "rejected": 12,
+        "timeouts": 0,
+        "completion_pct": 16.7,
+        "completion_95ci_pct": [
+          5.8,
+          39.2
+        ],
+        "median_route_deviation_rmse_m": 0.2189,
+        "median_route_deviation_max_m": 0.8,
+        "median_steering_effort_rad": 15.6966,
+        "median_bending_energy_1pm": 13.1966,
+        "median_planning_ms": 0.8785
+      },
+      "Local A*": {
+        "attempts": 18,
+        "completed": 2,
+        "collisions": 2,
+        "rejected": 14,
+        "timeouts": 0,
+        "completion_pct": 11.1,
+        "completion_95ci_pct": [
+          3.1,
+          32.8
+        ],
+        "median_route_deviation_rmse_m": 0.2271,
+        "median_route_deviation_max_m": 0.8001,
+        "median_steering_effort_rad": 15.7738,
+        "median_bending_energy_1pm": 14.5353,
+        "median_planning_ms": 3.2865
+      },
+      "Online DMP": {
+        "attempts": 18,
+        "completed": 5,
+        "collisions": 13,
+        "rejected": 0,
+        "timeouts": 0,
+        "completion_pct": 27.8,
+        "completion_95ci_pct": [
+          12.5,
+          50.9
+        ],
+        "median_route_deviation_rmse_m": 1.1049,
+        "median_route_deviation_max_m": 2.2708,
+        "median_steering_effort_rad": 23.1806,
+        "median_bending_energy_1pm": 598.3916,
+        "median_planning_ms": 11.9612
+      },
+      "Online obstacle-aware DMP": {
+        "attempts": 18,
+        "completed": 7,
+        "collisions": 11,
+        "rejected": 0,
+        "timeouts": 0,
+        "completion_pct": 38.9,
+        "completion_95ci_pct": [
+          20.3,
+          61.4
+        ],
+        "median_route_deviation_rmse_m": 1.2462,
+        "median_route_deviation_max_m": 2.6661,
+        "median_steering_effort_rad": 23.1861,
+        "median_bending_energy_1pm": 732.6642,
+        "median_planning_ms": 37.2004
+      }
+    }
+  }
+}

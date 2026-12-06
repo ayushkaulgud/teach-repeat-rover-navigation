@@ -1,0 +1,25 @@
+{
+  "v": 5,
+  "createdOnFiles": { "v": 1, "at": "2026-12-03T02:20:00Z" },
+  "lists": "css",
+  "format": { "v": 1, "shared": ["project/deck.css"] },
+  "title": "Teach-and-Repeat Crevice Crossing",
+  "order": ["cover", "scenario", "question", "mechanism", "taxonomy", "main", "causal", "drift", "identity", "substitution", "orbital", "keepout", "ignorance", "rule", "withdrawn", "close"],
+  "sections": {
+    "s1": { "description": "The scenario, and what a stored manoeuvre actually does to a planner.", "start": "cover" },
+    "s2": { "description": "What the experiments found, including the two hazard families that need nothing.", "start": "taxonomy" },
+    "s3": { "description": "Where the approach stops, and what substitutes for it.", "start": "identity" },
+    "s4": { "description": "What we withdrew, what we cannot claim, and the conclusion.", "start": "withdrawn" }
+  },
+  "faces": {
+    "space-grotesk": {
+      "family": "Space Grotesk",
+      "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap"
+    },
+    "inter": {
+      "family": "Inter",
+      "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap"
+    }
+  },
+  "designSystems": []
+}

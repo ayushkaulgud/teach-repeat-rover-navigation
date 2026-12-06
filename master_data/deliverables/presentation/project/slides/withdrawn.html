@@ -1,0 +1,27 @@
+<section id="withdrawn" class="dark" data-transition="fade">
+<p class="eyebrow">Four claims we published to ourselves and then withdrew</p>
+<h2>A project that never retracts anything is not being checked.</h2>
+<div class="spacer"></div>
+<div class="rows">
+<div class="row">
+<p class="tag">“Hoffmann coupling breaks this task, failing 79%”</p>
+<p class="what">Our own bug. The code describing obstacles to it drew walls straight across the openings. Corrected: 224 of 234, not 50.</p>
+</div>
+<div class="row">
+<p class="tag">“The planner already gets it right 85% unaided”</p>
+<p class="what">Only 3 of 10 layouts actually posed the question. The real comparison is 46% against 100%.</p>
+</div>
+<div class="row">
+<p class="tag">“A misaligned orbital map is worse than no map”</p>
+<p class="what">An artefact of regenerating the map at each offset instead of shifting one map. It decays to zero, never below.</p>
+</div>
+<div class="row">
+<p class="tag">“A stored manoeuvre keeps its value as the sensor grows”</p>
+<p class="what">The first test used worlds with no obstacles, so no sensor range could change anything. Rebuilt with rock, the claim held, but weakly.</p>
+</div>
+</div>
+<div class="spacer"></div>
+<p class="text">Also built and discarded: a vantage-point world where going to look should have beaten not looking. The pocket was never sealed, so both openings reached the goal and there was no dead end. The check that catches it already existed and we had not run it.</p>
+<p class="footer">62 regression tests now pin the invariants each of these depended on</p>
+<aside>Do not rush this slide. In a research setting it buys more credibility than any of the positive results, and the vantage-world story is the one a reviewer will respect most, because the giveaway was in our own output and we found it.</aside>
+</section>

@@ -1,0 +1,32 @@
+<section id="causal" class="dark" data-transition="fade">
+<p class="eyebrow">Result 3 · is the demonstration actually causing it?</p>
+<h2>Invert the demonstration and the rover follows it into the dead end.</h2>
+<p class="text gap-s">576 drives. Same planner, same layouts; only the stored manoeuvre changes.</p>
+<div class="gap">
+<table>
+<tr>
+<th width="40%">guidance given</th>
+<th width="26%" style="text-align:right">took the human’s gap</th>
+<th width="17%" style="text-align:right">collided</th>
+<th width="17%" style="text-align:right">detour</th>
+</tr>
+<tr><td>none</td><td style="text-align:right">123/144</td><td style="text-align:right">0</td><td style="text-align:right">0.96×</td></tr>
+<tr><td>correct</td><td style="text-align:right">144/144</td><td style="text-align:right">0</td><td style="text-align:right">1.00×</td></tr>
+<tr><td>inverted to the other gap</td><td style="text-align:right">37/144</td><td style="text-align:right">0</td><td style="text-align:right">1.97×</td></tr>
+<tr><td>from a different layout</td><td style="text-align:right">71/144</td><td style="text-align:right">0</td><td style="text-align:right">1.92×</td></tr>
+</table>
+</div>
+<div class="spacer"></div>
+<div class="cards">
+<div class="card">
+<h3>Causality, not correlation</h3>
+<p class="text">Agreement falls from 100% to 26% when the stored manoeuvre is inverted. The guide is supplying the decision.</p>
+</div>
+<div class="card">
+<h3>And the safety limit</h3>
+<p class="text">Zero collisions in every arm, including the deliberately wrong one. A bad manoeuvre costs about double the driving. It cannot drive you into a wall you can see.</p>
+</div>
+</div>
+<p class="footer">A demonstration from an unrelated layout is nearly as harmful as a deliberately inverted one</p>
+<aside>The fourth row matters most for deployment: picking the wrong stored manoeuvre is a far likelier mistake than storing a bad one, and it costs almost as much.</aside>
+</section>

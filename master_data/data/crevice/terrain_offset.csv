@@ -1,0 +1,401 @@
+arm,horizon_m,cell_m,recall,false_positive,offset_m,reached,bogged,collided,no_plan,over_budget,distance_m,reason,map_recall,map_fp,world,patches
+blind,3.0,1.0,0.8,0.05,0.0,0,1,0,0,0,11.151,bogged down in soft ground,0.3812,0.061,0,6
+orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,15.898,reached the goal,0.3812,0.061,0,6
+orbital_strict,3.0,1.0,0.8,0.05,0.0,0,1,0,0,0,2.012,bogged down in soft ground,0.3812,0.061,0,6
+oracle,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,13.807,reached the goal,0.3812,0.061,0,6
+oracle_orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,14.536,reached the goal,0.3812,0.061,0,6
+blind,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,11.151,bogged down in soft ground,0.209,0.0614,0,6
+orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,17.675,reached the goal,0.209,0.0614,0,6
+orbital_strict,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,16.15,reached the goal,0.209,0.0614,0,6
+oracle,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,13.807,reached the goal,0.209,0.0614,0,6
+oracle_orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,13.811,reached the goal,0.209,0.0614,0,6
+blind,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,11.151,bogged down in soft ground,0.0694,0.0641,0,6
+orbital,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,2.654,bogged down in soft ground,0.0694,0.0641,0,6
+orbital_strict,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,2.796,bogged down in soft ground,0.0694,0.0641,0,6
+oracle,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,13.807,reached the goal,0.0694,0.0641,0,6
+oracle_orbital,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,9.861,bogged down in soft ground,0.0694,0.0641,0,6
+blind,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,11.151,bogged down in soft ground,0.0212,0.0625,0,6
+orbital,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,3.077,bogged down in soft ground,0.0212,0.0625,0,6
+orbital_strict,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,2.689,bogged down in soft ground,0.0212,0.0625,0,6
+oracle,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,13.807,reached the goal,0.0212,0.0625,0,6
+oracle_orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,14.336,reached the goal,0.0212,0.0625,0,6
+blind,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,11.151,bogged down in soft ground,0.0645,0.0568,0,6
+orbital,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,4.605,bogged down in soft ground,0.0645,0.0568,0,6
+orbital_strict,3.0,1.0,0.8,0.05,4.0,0,0,0,1,0,0.0,no plan: every route to the goal is blocked,0.0645,0.0568,0,6
+oracle,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,13.807,reached the goal,0.0645,0.0568,0,6
+oracle_orbital,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,14.066,reached the goal,0.0645,0.0568,0,6
+blind,3.0,1.0,0.8,0.05,0.0,0,1,0,0,0,4.351,bogged down in soft ground,0.763,0.0442,1,4
+orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,13.371,reached the goal,0.763,0.0442,1,4
+orbital_strict,3.0,1.0,0.8,0.05,0.0,0,0,0,0,1,49.534,exceeded travel budget of 49.4 m,0.763,0.0442,1,4
+oracle,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,13.042,reached the goal,0.763,0.0442,1,4
+oracle_orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,13.042,reached the goal,0.763,0.0442,1,4
+blind,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,4.351,bogged down in soft ground,0.2899,0.0554,1,4
+orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,13.324,reached the goal,0.2899,0.0554,1,4
+orbital_strict,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,3.879,bogged down in soft ground,0.2899,0.0554,1,4
+oracle,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,13.042,reached the goal,0.2899,0.0554,1,4
+oracle_orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,13.543,reached the goal,0.2899,0.0554,1,4
+blind,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,4.351,bogged down in soft ground,0.0529,0.0573,1,4
+orbital,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,14.614,reached the goal,0.0529,0.0573,1,4
+orbital_strict,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,4.24,bogged down in soft ground,0.0529,0.0573,1,4
+oracle,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,13.042,reached the goal,0.0529,0.0573,1,4
+oracle_orbital,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,5.021,bogged down in soft ground,0.0529,0.0573,1,4
+blind,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,4.351,bogged down in soft ground,0.0718,0.0491,1,4
+orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,16.27,reached the goal,0.0718,0.0491,1,4
+orbital_strict,3.0,1.0,0.8,0.05,3.0,0,0,0,0,1,49.5,exceeded travel budget of 49.4 m,0.0718,0.0491,1,4
+oracle,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,13.042,reached the goal,0.0718,0.0491,1,4
+oracle_orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,13.432,reached the goal,0.0718,0.0491,1,4
+blind,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,4.351,bogged down in soft ground,0.0019,0.0519,1,4
+orbital,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,5.72,bogged down in soft ground,0.0019,0.0519,1,4
+orbital_strict,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,4.193,bogged down in soft ground,0.0019,0.0519,1,4
+oracle,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,13.042,reached the goal,0.0019,0.0519,1,4
+oracle_orbital,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,4.063,bogged down in soft ground,0.0019,0.0519,1,4
+blind,3.0,1.0,0.8,0.05,0.0,0,1,0,0,0,1.851,bogged down in soft ground,0.4836,0.0578,2,7
+orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,15.137,reached the goal,0.4836,0.0578,2,7
+orbital_strict,3.0,1.0,0.8,0.05,0.0,0,0,0,0,1,46.754,exceeded travel budget of 46.7 m,0.4836,0.0578,2,7
+oracle,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,12.249,reached the goal,0.4836,0.0578,2,7
+oracle_orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,13.232,reached the goal,0.4836,0.0578,2,7
+blind,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,1.851,bogged down in soft ground,0.3696,0.0631,2,7
+orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,15.81,reached the goal,0.3696,0.0631,2,7
+orbital_strict,3.0,1.0,0.8,0.05,1.0,0,0,0,0,1,46.709,exceeded travel budget of 46.7 m,0.3696,0.0631,2,7
+oracle,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,12.249,reached the goal,0.3696,0.0631,2,7
+oracle_orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,13.499,reached the goal,0.3696,0.0631,2,7
+blind,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,1.851,bogged down in soft ground,0.1676,0.0792,2,7
+orbital,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,3.725,bogged down in soft ground,0.1676,0.0792,2,7
+orbital_strict,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,2.618,bogged down in soft ground,0.1676,0.0792,2,7
+oracle,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,12.249,reached the goal,0.1676,0.0792,2,7
+oracle_orbital,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,12.548,reached the goal,0.1676,0.0792,2,7
+blind,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,1.851,bogged down in soft ground,0.0343,0.0898,2,7
+orbital,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,2.483,bogged down in soft ground,0.0343,0.0898,2,7
+orbital_strict,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,1.999,bogged down in soft ground,0.0343,0.0898,2,7
+oracle,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,12.249,reached the goal,0.0343,0.0898,2,7
+oracle_orbital,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,2.548,bogged down in soft ground,0.0343,0.0898,2,7
+blind,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,1.851,bogged down in soft ground,0.0048,0.0845,2,7
+orbital,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,2.111,bogged down in soft ground,0.0048,0.0845,2,7
+orbital_strict,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,1.851,bogged down in soft ground,0.0048,0.0845,2,7
+oracle,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,12.249,reached the goal,0.0048,0.0845,2,7
+oracle_orbital,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,1.875,bogged down in soft ground,0.0048,0.0845,2,7
+blind,3.0,1.0,0.8,0.05,0.0,0,1,0,0,0,3.2,bogged down in soft ground,0.521,0.0686,3,6
+orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,31.2,reached the goal,0.521,0.0686,3,6
+orbital_strict,3.0,1.0,0.8,0.05,0.0,0,0,0,1,0,20.8,no plan: every route to the goal is blocked,0.521,0.0686,3,6
+oracle,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,20.382,reached the goal,0.521,0.0686,3,6
+oracle_orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,21.312,reached the goal,0.521,0.0686,3,6
+blind,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,3.2,bogged down in soft ground,0.2626,0.0786,3,6
+orbital,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,24.712,bogged down in soft ground,0.2626,0.0786,3,6
+orbital_strict,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,4.0,bogged down in soft ground,0.2626,0.0786,3,6
+oracle,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,20.382,reached the goal,0.2626,0.0786,3,6
+oracle_orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,21.338,reached the goal,0.2626,0.0786,3,6
+blind,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,3.2,bogged down in soft ground,0.0795,0.0901,3,6
+orbital,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,7.119,bogged down in soft ground,0.0795,0.0901,3,6
+orbital_strict,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,3.406,bogged down in soft ground,0.0795,0.0901,3,6
+oracle,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,20.382,reached the goal,0.0795,0.0901,3,6
+oracle_orbital,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,7.301,bogged down in soft ground,0.0795,0.0901,3,6
+blind,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,3.2,bogged down in soft ground,0.0273,0.0906,3,6
+orbital,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,3.47,bogged down in soft ground,0.0273,0.0906,3,6
+orbital_strict,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,3.2,bogged down in soft ground,0.0273,0.0906,3,6
+oracle,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,20.382,reached the goal,0.0273,0.0906,3,6
+oracle_orbital,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,3.2,bogged down in soft ground,0.0273,0.0906,3,6
+blind,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,3.2,bogged down in soft ground,0.0361,0.086,3,6
+orbital,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,3.428,bogged down in soft ground,0.0361,0.086,3,6
+orbital_strict,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,3.428,bogged down in soft ground,0.0361,0.086,3,6
+oracle,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,20.382,reached the goal,0.0361,0.086,3,6
+oracle_orbital,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,5.806,bogged down in soft ground,0.0361,0.086,3,6
+blind,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,11.442,reached the goal,0.4692,0.0424,4,6
+orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,16.0,reached the goal,0.4692,0.0424,4,6
+orbital_strict,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,33.104,reached the goal,0.4692,0.0424,4,6
+oracle,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,11.442,reached the goal,0.4692,0.0424,4,6
+oracle_orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,12.685,reached the goal,0.4692,0.0424,4,6
+blind,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,11.442,reached the goal,0.2325,0.053,4,6
+orbital,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,13.064,bogged down in soft ground,0.2325,0.053,4,6
+orbital_strict,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,5.444,bogged down in soft ground,0.2325,0.053,4,6
+oracle,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,11.442,reached the goal,0.2325,0.053,4,6
+oracle_orbital,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,8.984,bogged down in soft ground,0.2325,0.053,4,6
+blind,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,11.442,reached the goal,0.0525,0.0574,4,6
+orbital,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,10.607,bogged down in soft ground,0.0525,0.0574,4,6
+orbital_strict,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,5.029,bogged down in soft ground,0.0525,0.0574,4,6
+oracle,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,11.442,reached the goal,0.0525,0.0574,4,6
+oracle_orbital,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,8.8,bogged down in soft ground,0.0525,0.0574,4,6
+blind,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,11.442,reached the goal,0.135,0.0499,4,6
+orbital,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,5.203,bogged down in soft ground,0.135,0.0499,4,6
+orbital_strict,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,7.615,bogged down in soft ground,0.135,0.0499,4,6
+oracle,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,11.442,reached the goal,0.135,0.0499,4,6
+oracle_orbital,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,5.147,bogged down in soft ground,0.135,0.0499,4,6
+blind,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,11.442,reached the goal,0.1025,0.0514,4,6
+orbital,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,5.288,bogged down in soft ground,0.1025,0.0514,4,6
+orbital_strict,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,11.525,reached the goal,0.1025,0.0514,4,6
+oracle,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,11.442,reached the goal,0.1025,0.0514,4,6
+oracle_orbital,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,11.857,reached the goal,0.1025,0.0514,4,6
+blind,3.0,1.0,0.8,0.05,0.0,0,1,0,0,0,8.215,bogged down in soft ground,0.5977,0.0615,5,6
+orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,12.576,reached the goal,0.5977,0.0615,5,6
+orbital_strict,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,15.349,reached the goal,0.5977,0.0615,5,6
+oracle,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,12.926,reached the goal,0.5977,0.0615,5,6
+oracle_orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,12.926,reached the goal,0.5977,0.0615,5,6
+blind,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,8.215,bogged down in soft ground,0.3626,0.0761,5,6
+orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,13.0,reached the goal,0.3626,0.0761,5,6
+orbital_strict,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,15.338,reached the goal,0.3626,0.0761,5,6
+oracle,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,12.926,reached the goal,0.3626,0.0761,5,6
+oracle_orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,12.943,reached the goal,0.3626,0.0761,5,6
+blind,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,8.215,bogged down in soft ground,0.1349,0.0902,5,6
+orbital,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,11.747,bogged down in soft ground,0.1349,0.0902,5,6
+orbital_strict,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,15.533,reached the goal,0.1349,0.0902,5,6
+oracle,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,12.926,reached the goal,0.1349,0.0902,5,6
+oracle_orbital,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,13.501,reached the goal,0.1349,0.0902,5,6
+blind,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,8.215,bogged down in soft ground,0.0775,0.0938,5,6
+orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,14.028,reached the goal,0.0775,0.0938,5,6
+orbital_strict,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,17.198,reached the goal,0.0775,0.0938,5,6
+oracle,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,12.926,reached the goal,0.0775,0.0938,5,6
+oracle_orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,13.002,reached the goal,0.0775,0.0938,5,6
+blind,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,8.215,bogged down in soft ground,0.0989,0.0925,5,6
+orbital,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,12.614,reached the goal,0.0989,0.0925,5,6
+orbital_strict,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,18.4,reached the goal,0.0989,0.0925,5,6
+oracle,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,12.926,reached the goal,0.0989,0.0925,5,6
+oracle_orbital,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,12.926,reached the goal,0.0989,0.0925,5,6
+blind,3.0,1.0,0.8,0.05,0.0,0,1,0,0,0,4.59,bogged down in soft ground,0.3836,0.0547,6,4
+orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,19.805,reached the goal,0.3836,0.0547,6,4
+orbital_strict,3.0,1.0,0.8,0.05,0.0,0,1,0,0,0,4.59,bogged down in soft ground,0.3836,0.0547,6,4
+oracle,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,17.982,reached the goal,0.3836,0.0547,6,4
+oracle_orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,19.059,reached the goal,0.3836,0.0547,6,4
+blind,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,4.59,bogged down in soft ground,0.1299,0.0623,6,4
+orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,18.602,reached the goal,0.1299,0.0623,6,4
+orbital_strict,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,4.59,bogged down in soft ground,0.1299,0.0623,6,4
+oracle,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,17.982,reached the goal,0.1299,0.0623,6,4
+oracle_orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,18.142,reached the goal,0.1299,0.0623,6,4
+blind,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,4.59,bogged down in soft ground,0.0245,0.0618,6,4
+orbital,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,19.2,reached the goal,0.0245,0.0618,6,4
+orbital_strict,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,4.59,bogged down in soft ground,0.0245,0.0618,6,4
+oracle,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,17.982,reached the goal,0.0245,0.0618,6,4
+oracle_orbital,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,18.207,reached the goal,0.0245,0.0618,6,4
+blind,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,4.59,bogged down in soft ground,0.0625,0.057,6,4
+orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,20.373,reached the goal,0.0625,0.057,6,4
+orbital_strict,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,5.349,bogged down in soft ground,0.0625,0.057,6,4
+oracle,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,17.982,reached the goal,0.0625,0.057,6,4
+oracle_orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,17.982,reached the goal,0.0625,0.057,6,4
+blind,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,4.59,bogged down in soft ground,0.1201,0.0553,6,4
+orbital,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,21.18,reached the goal,0.1201,0.0553,6,4
+orbital_strict,3.0,1.0,0.8,0.05,4.0,0,0,0,1,0,33.6,no plan: every route to the goal is blocked,0.1201,0.0553,6,4
+oracle,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,17.982,reached the goal,0.1201,0.0553,6,4
+oracle_orbital,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,19.194,reached the goal,0.1201,0.0553,6,4
+blind,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,15.491,reached the goal,0.5244,0.0436,7,6
+orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,15.788,reached the goal,0.5244,0.0436,7,6
+orbital_strict,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,20.707,reached the goal,0.5244,0.0436,7,6
+oracle,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,18.281,reached the goal,0.5244,0.0436,7,6
+oracle_orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,18.158,reached the goal,0.5244,0.0436,7,6
+blind,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,15.491,reached the goal,0.323,0.0522,7,6
+orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,15.964,reached the goal,0.323,0.0522,7,6
+orbital_strict,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,12.0,bogged down in soft ground,0.323,0.0522,7,6
+oracle,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,18.281,reached the goal,0.323,0.0522,7,6
+oracle_orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,18.281,reached the goal,0.323,0.0522,7,6
+blind,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,15.491,reached the goal,0.0513,0.0689,7,6
+orbital,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,11.813,bogged down in soft ground,0.0513,0.0689,7,6
+orbital_strict,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,10.854,bogged down in soft ground,0.0513,0.0689,7,6
+oracle,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,18.281,reached the goal,0.0513,0.0689,7,6
+oracle_orbital,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,18.615,reached the goal,0.0513,0.0689,7,6
+blind,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,15.491,reached the goal,0.0124,0.0713,7,6
+orbital,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,10.709,bogged down in soft ground,0.0124,0.0713,7,6
+orbital_strict,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,16.544,reached the goal,0.0124,0.0713,7,6
+oracle,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,18.281,reached the goal,0.0124,0.0713,7,6
+oracle_orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,18.281,reached the goal,0.0124,0.0713,7,6
+blind,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,15.491,reached the goal,0.0272,0.0666,7,6
+orbital,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,11.413,bogged down in soft ground,0.0272,0.0666,7,6
+orbital_strict,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,15.979,reached the goal,0.0272,0.0666,7,6
+oracle,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,18.281,reached the goal,0.0272,0.0666,7,6
+oracle_orbital,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,19.2,reached the goal,0.0272,0.0666,7,6
+blind,3.0,1.0,0.8,0.05,0.0,0,1,0,0,0,6.481,bogged down in soft ground,0.4554,0.0408,8,5
+orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,15.074,reached the goal,0.4554,0.0408,8,5
+orbital_strict,3.0,1.0,0.8,0.05,0.0,0,0,0,1,0,0.0,no plan: every route to the goal is blocked,0.4554,0.0408,8,5
+oracle,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,15.088,reached the goal,0.4554,0.0408,8,5
+oracle_orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,15.088,reached the goal,0.4554,0.0408,8,5
+blind,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,6.481,bogged down in soft ground,0.2403,0.0517,8,5
+orbital,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,3.828,bogged down in soft ground,0.2403,0.0517,8,5
+orbital_strict,3.0,1.0,0.8,0.05,1.0,0,0,0,1,0,0.0,no plan: every route to the goal is blocked,0.2403,0.0517,8,5
+oracle,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,15.088,reached the goal,0.2403,0.0517,8,5
+oracle_orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,15.088,reached the goal,0.2403,0.0517,8,5
+blind,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,6.481,bogged down in soft ground,0.0372,0.0544,8,5
+orbital,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,3.726,bogged down in soft ground,0.0372,0.0544,8,5
+orbital_strict,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,3.82,bogged down in soft ground,0.0372,0.0544,8,5
+oracle,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,15.088,reached the goal,0.0372,0.0544,8,5
+oracle_orbital,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,3.728,bogged down in soft ground,0.0372,0.0544,8,5
+blind,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,6.481,bogged down in soft ground,0.0015,0.0562,8,5
+orbital,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,3.811,bogged down in soft ground,0.0015,0.0562,8,5
+orbital_strict,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,4.189,bogged down in soft ground,0.0015,0.0562,8,5
+oracle,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,15.088,reached the goal,0.0015,0.0562,8,5
+oracle_orbital,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,3.82,bogged down in soft ground,0.0015,0.0562,8,5
+blind,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,6.481,bogged down in soft ground,0.067,0.0454,8,5
+orbital,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,11.046,bogged down in soft ground,0.067,0.0454,8,5
+orbital_strict,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,6.272,bogged down in soft ground,0.067,0.0454,8,5
+oracle,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,15.088,reached the goal,0.067,0.0454,8,5
+oracle_orbital,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,12.602,bogged down in soft ground,0.067,0.0454,8,5
+blind,3.0,1.0,0.8,0.05,0.0,0,1,0,0,0,3.635,bogged down in soft ground,0.5653,0.0539,9,4
+orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,18.1,reached the goal,0.5653,0.0539,9,4
+orbital_strict,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,17.304,reached the goal,0.5653,0.0539,9,4
+oracle,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,17.0,reached the goal,0.5653,0.0539,9,4
+oracle_orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,17.031,reached the goal,0.5653,0.0539,9,4
+blind,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,3.635,bogged down in soft ground,0.3881,0.0541,9,4
+orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,20.187,reached the goal,0.3881,0.0541,9,4
+orbital_strict,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,17.122,reached the goal,0.3881,0.0541,9,4
+oracle,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,17.0,reached the goal,0.3881,0.0541,9,4
+oracle_orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,17.041,reached the goal,0.3881,0.0541,9,4
+blind,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,3.635,bogged down in soft ground,0.1556,0.0641,9,4
+orbital,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,21.057,reached the goal,0.1556,0.0641,9,4
+orbital_strict,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,4.421,bogged down in soft ground,0.1556,0.0641,9,4
+oracle,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,17.0,reached the goal,0.1556,0.0641,9,4
+oracle_orbital,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,16.707,reached the goal,0.1556,0.0641,9,4
+blind,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,3.635,bogged down in soft ground,0.1167,0.0658,9,4
+orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,17.133,reached the goal,0.1167,0.0658,9,4
+orbital_strict,3.0,1.0,0.8,0.05,3.0,0,0,0,1,0,0.0,no plan: every route to the goal is blocked,0.1167,0.0658,9,4
+oracle,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,17.0,reached the goal,0.1167,0.0658,9,4
+oracle_orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,16.707,reached the goal,0.1167,0.0658,9,4
+blind,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,3.635,bogged down in soft ground,0.0674,0.0567,9,4
+orbital,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,3.635,bogged down in soft ground,0.0674,0.0567,9,4
+orbital_strict,3.0,1.0,0.8,0.05,4.0,0,0,0,1,0,0.0,no plan: every route to the goal is blocked,0.0674,0.0567,9,4
+oracle,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,17.0,reached the goal,0.0674,0.0567,9,4
+oracle_orbital,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,16.889,reached the goal,0.0674,0.0567,9,4
+blind,3.0,1.0,0.8,0.05,0.0,0,1,0,0,0,9.455,bogged down in soft ground,0.5915,0.0529,10,7
+orbital,3.0,1.0,0.8,0.05,0.0,0,1,0,0,0,3.057,bogged down in soft ground,0.5915,0.0529,10,7
+orbital_strict,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,14.556,reached the goal,0.5915,0.0529,10,7
+oracle,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,15.971,reached the goal,0.5915,0.0529,10,7
+oracle_orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,15.321,reached the goal,0.5915,0.0529,10,7
+blind,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,9.455,bogged down in soft ground,0.4142,0.0621,10,7
+orbital,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,8.8,bogged down in soft ground,0.4142,0.0621,10,7
+orbital_strict,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,9.065,bogged down in soft ground,0.4142,0.0621,10,7
+oracle,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,15.971,reached the goal,0.4142,0.0621,10,7
+oracle_orbital,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,3.016,bogged down in soft ground,0.4142,0.0621,10,7
+blind,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,9.455,bogged down in soft ground,0.1573,0.0867,10,7
+orbital,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,9.43,bogged down in soft ground,0.1573,0.0867,10,7
+orbital_strict,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,12.507,bogged down in soft ground,0.1573,0.0867,10,7
+oracle,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,15.971,reached the goal,0.1573,0.0867,10,7
+oracle_orbital,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,9.096,bogged down in soft ground,0.1573,0.0867,10,7
+blind,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,9.455,bogged down in soft ground,0.152,0.0872,10,7
+orbital,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,10.587,bogged down in soft ground,0.152,0.0872,10,7
+orbital_strict,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,4.868,bogged down in soft ground,0.152,0.0872,10,7
+oracle,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,15.971,reached the goal,0.152,0.0872,10,7
+oracle_orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,14.123,reached the goal,0.152,0.0872,10,7
+blind,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,9.455,bogged down in soft ground,0.1605,0.0746,10,7
+orbital,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,9.861,bogged down in soft ground,0.1605,0.0746,10,7
+orbital_strict,3.0,1.0,0.8,0.05,4.0,0,0,0,1,0,0.0,no plan: every route to the goal is blocked,0.1605,0.0746,10,7
+oracle,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,15.971,reached the goal,0.1605,0.0746,10,7
+oracle_orbital,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,5.434,bogged down in soft ground,0.1605,0.0746,10,7
+blind,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,14.184,reached the goal,0.5207,0.0495,11,5
+orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,14.681,reached the goal,0.5207,0.0495,11,5
+orbital_strict,3.0,1.0,0.8,0.05,0.0,0,0,0,1,0,0.0,no plan: every route to the goal is blocked,0.5207,0.0495,11,5
+oracle,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,13.991,reached the goal,0.5207,0.0495,11,5
+oracle_orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,14.4,reached the goal,0.5207,0.0495,11,5
+blind,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,14.184,reached the goal,0.2819,0.0537,11,5
+orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,13.96,reached the goal,0.2819,0.0537,11,5
+orbital_strict,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,17.773,bogged down in soft ground,0.2819,0.0537,11,5
+oracle,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,13.991,reached the goal,0.2819,0.0537,11,5
+oracle_orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,13.971,reached the goal,0.2819,0.0537,11,5
+blind,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,14.184,reached the goal,0.0054,0.0597,11,5
+orbital,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,14.212,reached the goal,0.0054,0.0597,11,5
+orbital_strict,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,18.501,bogged down in soft ground,0.0054,0.0597,11,5
+oracle,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,13.991,reached the goal,0.0054,0.0597,11,5
+oracle_orbital,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,13.893,reached the goal,0.0054,0.0597,11,5
+blind,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,14.184,reached the goal,0.0,0.0562,11,5
+orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,17.596,reached the goal,0.0,0.0562,11,5
+orbital_strict,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,15.502,reached the goal,0.0,0.0562,11,5
+oracle,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,13.991,reached the goal,0.0,0.0562,11,5
+oracle_orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,14.892,reached the goal,0.0,0.0562,11,5
+blind,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,14.184,reached the goal,0.0,0.0524,11,5
+orbital,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,18.798,reached the goal,0.0,0.0524,11,5
+orbital_strict,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,15.861,reached the goal,0.0,0.0524,11,5
+oracle,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,13.991,reached the goal,0.0,0.0524,11,5
+oracle_orbital,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,15.3,reached the goal,0.0,0.0524,11,5
+blind,3.0,1.0,0.8,0.05,0.0,0,1,0,0,0,9.485,bogged down in soft ground,0.6848,0.048,12,5
+orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,15.523,reached the goal,0.6848,0.048,12,5
+orbital_strict,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,38.978,reached the goal,0.6848,0.048,12,5
+oracle,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,16.335,reached the goal,0.6848,0.048,12,5
+oracle_orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,16.351,reached the goal,0.6848,0.048,12,5
+blind,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,9.485,bogged down in soft ground,0.2907,0.0679,12,5
+orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,18.055,reached the goal,0.2907,0.0679,12,5
+orbital_strict,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,33.437,reached the goal,0.2907,0.0679,12,5
+oracle,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,16.335,reached the goal,0.2907,0.0679,12,5
+oracle_orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,16.15,reached the goal,0.2907,0.0679,12,5
+blind,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,9.485,bogged down in soft ground,0.0825,0.0746,12,5
+orbital,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,10.259,bogged down in soft ground,0.0825,0.0746,12,5
+orbital_strict,3.0,1.0,0.8,0.05,2.0,0,0,0,0,1,55.992,exceeded travel budget of 56.0 m,0.0825,0.0746,12,5
+oracle,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,16.335,reached the goal,0.0825,0.0746,12,5
+oracle_orbital,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,15.985,reached the goal,0.0825,0.0746,12,5
+blind,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,9.485,bogged down in soft ground,0.0067,0.0747,12,5
+orbital,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,10.181,bogged down in soft ground,0.0067,0.0747,12,5
+orbital_strict,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,9.128,bogged down in soft ground,0.0067,0.0747,12,5
+oracle,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,16.335,reached the goal,0.0067,0.0747,12,5
+oracle_orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,18.061,reached the goal,0.0067,0.0747,12,5
+blind,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,9.485,bogged down in soft ground,0.0,0.06,12,5
+orbital,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,9.205,bogged down in soft ground,0.0,0.06,12,5
+orbital_strict,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,9.485,bogged down in soft ground,0.0,0.06,12,5
+oracle,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,16.335,reached the goal,0.0,0.06,12,5
+oracle_orbital,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,16.33,reached the goal,0.0,0.06,12,5
+blind,3.0,1.0,0.8,0.05,0.0,0,1,0,0,0,1.769,bogged down in soft ground,0.505,0.0775,13,7
+orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,13.959,reached the goal,0.505,0.0775,13,7
+orbital_strict,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,26.383,reached the goal,0.505,0.0775,13,7
+oracle,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,12.434,reached the goal,0.505,0.0775,13,7
+oracle_orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,13.063,reached the goal,0.505,0.0775,13,7
+blind,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,1.769,bogged down in soft ground,0.3736,0.0823,13,7
+orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,23.651,reached the goal,0.3736,0.0823,13,7
+orbital_strict,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,28.728,bogged down in soft ground,0.3736,0.0823,13,7
+oracle,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,12.434,reached the goal,0.3736,0.0823,13,7
+oracle_orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,13.427,reached the goal,0.3736,0.0823,13,7
+blind,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,1.769,bogged down in soft ground,0.1208,0.091,13,7
+orbital,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,25.898,reached the goal,0.1208,0.091,13,7
+orbital_strict,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,29.94,bogged down in soft ground,0.1208,0.091,13,7
+oracle,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,12.434,reached the goal,0.1208,0.091,13,7
+oracle_orbital,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,13.937,reached the goal,0.1208,0.091,13,7
+blind,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,1.769,bogged down in soft ground,0.1067,0.0805,13,7
+orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,16.509,reached the goal,0.1067,0.0805,13,7
+orbital_strict,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,20.456,bogged down in soft ground,0.1067,0.0805,13,7
+oracle,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,12.434,reached the goal,0.1067,0.0805,13,7
+oracle_orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,13.574,reached the goal,0.1067,0.0805,13,7
+blind,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,1.769,bogged down in soft ground,0.0927,0.0739,13,7
+orbital,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,6.209,bogged down in soft ground,0.0927,0.0739,13,7
+orbital_strict,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,1.769,bogged down in soft ground,0.0927,0.0739,13,7
+oracle,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,12.434,reached the goal,0.0927,0.0739,13,7
+oracle_orbital,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,13.429,reached the goal,0.0927,0.0739,13,7
+blind,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,11.409,reached the goal,0.4786,0.0562,14,5
+orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,12.592,reached the goal,0.4786,0.0562,14,5
+orbital_strict,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,11.906,reached the goal,0.4786,0.0562,14,5
+oracle,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,11.409,reached the goal,0.4786,0.0562,14,5
+oracle_orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,12.238,reached the goal,0.4786,0.0562,14,5
+blind,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,11.409,reached the goal,0.2056,0.059,14,5
+orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,12.509,reached the goal,0.2056,0.059,14,5
+orbital_strict,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,11.409,reached the goal,0.2056,0.059,14,5
+oracle,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,11.409,reached the goal,0.2056,0.059,14,5
+oracle_orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,11.409,reached the goal,0.2056,0.059,14,5
+blind,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,11.409,reached the goal,0.0685,0.0604,14,5
+orbital,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,11.681,reached the goal,0.0685,0.0604,14,5
+orbital_strict,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,11.409,reached the goal,0.0685,0.0604,14,5
+oracle,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,11.409,reached the goal,0.0685,0.0604,14,5
+oracle_orbital,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,11.409,reached the goal,0.0685,0.0604,14,5
+blind,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,11.409,reached the goal,0.0417,0.0614,14,5
+orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,11.468,reached the goal,0.0417,0.0614,14,5
+orbital_strict,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,11.409,reached the goal,0.0417,0.0614,14,5
+oracle,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,11.409,reached the goal,0.0417,0.0614,14,5
+oracle_orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,11.409,reached the goal,0.0417,0.0614,14,5
+blind,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,11.409,reached the goal,0.0,0.0593,14,5
+orbital,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,11.468,reached the goal,0.0,0.0593,14,5
+orbital_strict,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,11.409,reached the goal,0.0,0.0593,14,5
+oracle,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,11.409,reached the goal,0.0,0.0593,14,5
+oracle_orbital,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,11.409,reached the goal,0.0,0.0593,14,5
+blind,3.0,1.0,0.8,0.05,0.0,0,1,0,0,0,9.219,bogged down in soft ground,0.6228,0.0591,15,5
+orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,19.2,reached the goal,0.6228,0.0591,15,5
+orbital_strict,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,12.503,reached the goal,0.6228,0.0591,15,5
+oracle,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,12.467,reached the goal,0.6228,0.0591,15,5
+oracle_orbital,3.0,1.0,0.8,0.05,0.0,1,0,0,0,0,12.882,reached the goal,0.6228,0.0591,15,5
+blind,3.0,1.0,0.8,0.05,1.0,0,1,0,0,0,9.219,bogged down in soft ground,0.3842,0.076,15,5
+orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,15.463,reached the goal,0.3842,0.076,15,5
+orbital_strict,3.0,1.0,0.8,0.05,1.0,0,0,0,1,0,0.0,no plan: every route to the goal is blocked,0.3842,0.076,15,5
+oracle,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,12.467,reached the goal,0.3842,0.076,15,5
+oracle_orbital,3.0,1.0,0.8,0.05,1.0,1,0,0,0,0,12.717,reached the goal,0.3842,0.076,15,5
+blind,3.0,1.0,0.8,0.05,2.0,0,1,0,0,0,9.219,bogged down in soft ground,0.1466,0.0814,15,5
+orbital,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,13.503,reached the goal,0.1466,0.0814,15,5
+orbital_strict,3.0,1.0,0.8,0.05,2.0,0,0,0,1,0,0.0,no plan: every route to the goal is blocked,0.1466,0.0814,15,5
+oracle,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,12.467,reached the goal,0.1466,0.0814,15,5
+oracle_orbital,3.0,1.0,0.8,0.05,2.0,1,0,0,0,0,12.502,reached the goal,0.1466,0.0814,15,5
+blind,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,9.219,bogged down in soft ground,0.1002,0.077,15,5
+orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,12.68,reached the goal,0.1002,0.077,15,5
+orbital_strict,3.0,1.0,0.8,0.05,3.0,0,1,0,0,0,9.205,bogged down in soft ground,0.1002,0.077,15,5
+oracle,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,12.467,reached the goal,0.1002,0.077,15,5
+oracle_orbital,3.0,1.0,0.8,0.05,3.0,1,0,0,0,0,12.462,reached the goal,0.1002,0.077,15,5
+blind,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,9.219,bogged down in soft ground,0.125,0.0753,15,5
+orbital,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,9.239,bogged down in soft ground,0.125,0.0753,15,5
+orbital_strict,3.0,1.0,0.8,0.05,4.0,0,1,0,0,0,9.219,bogged down in soft ground,0.125,0.0753,15,5
+oracle,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,12.467,reached the goal,0.125,0.0753,15,5
+oracle_orbital,3.0,1.0,0.8,0.05,4.0,1,0,0,0,0,12.462,reached the goal,0.125,0.0753,15,5

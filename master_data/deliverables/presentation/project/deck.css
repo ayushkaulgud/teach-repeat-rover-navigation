@@ -1,0 +1,186 @@
+:root {
+  --ink: #1A1614;
+  --paper: #F7F3EC;
+  --rust: #B04A22;
+  --teal: #2A6470;
+  --body: #554F49;
+  --body-on-dark: #D6CCBF;
+  --rule: #DCD2C3;
+  --rule-dark: #4A423C;
+}
+
+body {
+  font-family: 'Inter', Arial, sans-serif;
+  color: var(--ink);
+  font-size: 32px;
+  font-weight: 400;
+}
+
+section {
+  /* Every slide carries a footer band pinned at bottom:64px, so the content
+     box stops short of it. Without the extra bottom padding the dense slides
+     run their last row under the footer text. */
+  padding: 128px 128px 176px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3 { font-family: 'Space Grotesk', Arial, sans-serif; }
+
+h1 { font-size: 120px; font-weight: 700; line-height: 1.05; margin: 0; }
+h2 { font-size: 64px; font-weight: 500; line-height: 1.1; margin: 0; }
+h3 { font-size: 32px; font-weight: 500; line-height: 1.2; margin: 0; }
+
+p { margin: 0; }
+
+/* ---- shared pieces ---- */
+
+.eyebrow {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 2.4px;
+  color: var(--rust);
+  margin-bottom: 28px;
+}
+
+.lede {
+  font-size: 44px;
+  line-height: 1.32;
+  color: var(--ink);
+  max-width: 1480px;
+}
+
+.text {
+  font-size: 32px;
+  line-height: 1.45;
+  color: var(--body);
+  max-width: 1420px;
+}
+
+.gap { margin-top: 36px; }
+.gap-s { margin-top: 20px; }
+.spacer { flex: 1; }
+
+.footer {
+  position: absolute;
+  left: 128px;
+  bottom: 64px;
+  width: 1664px;
+  font-size: 24px;
+  color: var(--body);
+}
+
+/* ---- dark and accent variants ---- */
+
+.dark { background: var(--ink); color: var(--paper); }
+.dark h1, .dark h2, .dark h3 { color: var(--paper); }
+.dark .text { color: var(--body-on-dark); }
+.dark .lede { color: var(--paper); }
+.dark .eyebrow { color: #E0873F; }
+.dark .footer { color: var(--body-on-dark); }
+
+.accent { background: var(--rust); color: var(--paper); }
+.accent h1, .accent h2 { color: var(--paper); }
+.accent .lede { color: var(--paper); }
+.accent .text { color: #F2DED3; }
+.accent .eyebrow { color: #F6DCCE; }
+.accent .footer { color: #F3D8CA; }
+
+/* ---- tables ---- */
+
+table {
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 30px;
+  color: var(--ink);
+  width: 1664px;
+}
+
+.dark table { color: var(--paper); }
+
+/* ---- big-number row ---- */
+
+.figs { display: flex; gap: 64px; }
+
+.fig { display: flex; flex-direction: column; }
+
+.fig .num {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 112px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--rust);
+}
+
+.fig .num-teal { color: var(--teal); }
+.fig .num-ink { color: var(--ink); }
+.dark .fig .num-ink { color: var(--paper); }
+
+.fig .cap {
+  font-size: 26px;
+  line-height: 1.35;
+  color: var(--body);
+  margin-top: 18px;
+  max-width: 440px;
+}
+
+.dark .fig .cap { color: var(--body-on-dark); }
+
+/* ---- cards ---- */
+
+.cards { display: flex; gap: 32px; }
+
+.card {
+  flex: 1;
+  padding: 40px;
+  background: #EFE9DE;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.dark .card { background: #262020; }
+
+.card h3 { color: var(--ink); margin-bottom: 16px; }
+.dark .card h3 { color: var(--paper); }
+
+.card .text { font-size: 27px; max-width: none; }
+
+.card-rust { background: #F0DED4; }
+.card-teal { background: #DCE8EA; }
+
+/* ---- a labelled list of claims ---- */
+
+.rows { display: flex; flex-direction: column; }
+
+.row {
+  display: flex;
+  gap: 40px;
+  padding: 26px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.dark .row { border-top: 1px solid var(--rule-dark); }
+
+.row .tag {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--rust);
+  width: 320px;
+}
+
+.row .what { font-size: 28px; line-height: 1.4; color: var(--body); flex: 1; }
+.dark .row .what { color: var(--body-on-dark); }
+
+/* ---- arrival motion ---- */
+
+.stagger > * {
+  animation: rise 420ms ease-out both;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}

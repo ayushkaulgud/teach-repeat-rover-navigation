@@ -1,0 +1,26 @@
+<section id="mechanism" class="dark" data-transition="fade">
+<p class="eyebrow">The mechanism, in full</p>
+<h2>A stored manoeuvre does not steer. It breaks a tie.</h2>
+<p class="text gap" style="max-width:1560px">The stored path is rasterised into a distance transform and added as a cost to cells the planner has <i>already judged passable</i>:</p>
+<div class="gap" style="padding:28px 40px; background:#262020; border-radius:12px; width:760px">
+<p style="font-size:40px; font-family:'Space Grotesk', Arial, sans-serif; color:#F7F3EC">c(x) = w · (1 − e<sup>−d/λ</sup>)</p>
+<p class="text gap-s" style="font-size:26px; max-width:none">w = 3, λ = 1.5 m, d = distance to the stored path</p>
+</div>
+<div class="spacer"></div>
+<div class="rows">
+<div class="row">
+<p class="tag">It cannot</p>
+<p class="what">open a blocked cell, so it can never steer the rover into rock. Obstacle avoidance stays authoritative.</p>
+</div>
+<div class="row">
+<p class="tag">It does not need</p>
+<p class="what">the rover to sense anything. The field is in world coordinates and is laid down before the drive.</p>
+</div>
+<div class="row">
+<p class="tag">All it does</p>
+<p class="what">is override the rover’s default, which is to head for the nearest opening it can see.</p>
+</div>
+</div>
+<p class="footer">Live sensing generates the candidates; the demonstration only reranks them</p>
+<aside>This slide answers the question people ask first: does the demonstration drive the rover? No. It is a preference added on top of a live planner, and that is why a wrong demonstration costs distance rather than causing a crash. Worth saying aloud.</aside>
+</section>
