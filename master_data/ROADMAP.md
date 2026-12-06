@@ -466,11 +466,11 @@ mistakes: most of them exist because something in `WITHDRAWN.md` went wrong.
 | `tests/test_crevice_audit.py` | 3 | The audit invariants that caught the Hoffmann bug. |
 | `tests/test_navigation_metrics.py` | 3 | Metric reductions. |
 
-Note for future work: the report and the deck both say **62** regression tests.
-The verified count at consolidation is **99** across ten files, of which 63 are
-crevice-specific. No test file changed after 2026-12-02, so 62 was an
-undercount at the time of writing rather than a since-added test. Correct the
-figure if either document is revised.
+The count is **99** across ten files, of which 63 are crevice-specific. The
+deck said 62 until 2026-12-06, which was an undercount rather than a
+since-added test, since no test file changed after 2026-12-02. Corrected in the
+deck and recorded in `WITHDRAWN.md` section 5.1. Quote the number from a run of
+the suite, never from an earlier document.
 
 ---
 

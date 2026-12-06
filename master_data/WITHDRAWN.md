@@ -248,44 +248,65 @@ reads a `hint`, say so in the name or in the table caption.
 
 ---
 
-## 5. Documentation discrepancies found at consolidation
+## 5. Documentation discrepancies found at consolidation, and fixed
 
-Neither of these changes a conclusion. Both should be corrected if the
-documents are revised.
+Three slips were found by recomputing every published number from the archived
+CSVs rather than copying it from the report. None of them changed a conclusion.
+All three were corrected on 2026-12-06, in the published report, the published
+deck and every archived copy, so no document in this repository still carries
+them. They are kept here because the check that found each one is worth
+repeating.
 
-### 5.1 The test count is 99, not 62
+### 5.1 The test count was 62, and is 99 **[fixed]**
 
-The report and the deck both say 62 regression tests. The verified count at
-`d944e10` is **99** across ten files, of which 63 are crevice-specific. No test
-file changed after 2026-12-02, so 62 was an undercount at the time of writing
-rather than a since-added test.
+Slide 15 of the deck said "62 regression tests now pin the invariants each of
+these depended on". The verified count at `d944e10` is **99** across ten files,
+of which 63 are crevice-specific. No test file changed after 2026-12-02, so 62
+was an undercount at the time of writing rather than a since-added test.
 
-### 5.2 One mean in a column of medians
+Corrected in `deliverables/presentation/project/slides/withdrawn.html` and in
+the published deck.
 
-`docs/crevice_study.md` section 7 gives the blind-replay crossing error as
-0.019 and 1.5x the human floor, in a table whose other rows are medians. The
-median is **0.0154**, which is 1.19x. 0.0185 is the mean, which rounds to the
-0.019 in the table.
+The written report never quoted a test count, so it needed no change. An
+earlier version of this file said the report said 62 as well. It did not, and
+that overstatement is itself corrected here.
 
-The deck's main slide says 0.015 and is correct. The report's row is the
-inconsistent one. Note that `crossing_error` is `nan` on drives that never
-crossed, so that row's median is over 180 of 234 rows.
+**The check:** run the suite and read the number off it. Do not quote a test
+count from an earlier document.
 
-### 5.3 A stale heading in the report contradicts its own body
+### 5.2 One mean in a column of medians **[fixed]**
 
-`deliverables/final_report.md` carries the section heading **"The frame does
-not matter, and the coupling term hurts"**. The second half of that heading is
-withdrawn claim 1.1. The body of the same section corrects it explicitly
-("That was backwards") and reports the corrected measurement, so the heading is
-a leftover from the version written before the bug was found.
+The main comparison table gave the blind-replay crossing error as 0.019 and
+1.5x the human repeatability floor, in a table whose other rows are medians.
+The median is **0.0154**, which is **1.2x**. 0.0185 is the mean, which rounds to
+the 0.019 that was printed, and 0.019 / 0.0129 rounds to the 1.5x.
 
-A reader skimming headings will take away the withdrawn claim. The heading
-should read something like "The frame does not matter, and the coupling term
-was our own bug".
+Note that `crossing_error` is `nan` on drives that never crossed, so that row's
+median is over 180 of 234 rows, not 234. That is the correct denominator: a
+drive that never reached the crack has no crossing position.
 
-The archived copy here is a verbatim export of the published document and was
-**not** edited, so the archive and the published report still agree with each
-other. Fix it in the published document, then re-export.
+Corrected to `| replay, blind | 74% | 100% | 0.015 | 1.2x |` in
+`deliverables/final_report.md`, `code_snapshot/crevice_study.md`,
+`docs/crevice_study.md` and the published report. The deck's main slide already
+said 0.015 and was correct.
+
+**The check:** when a table mixes statistics, every cell in a column has to be
+the same statistic. Recompute the whole column from the CSV rather than
+spot-checking one cell.
+
+### 5.3 A heading that contradicted its own body **[fixed]**
+
+The report carried the section heading "The frame does not matter, and the
+coupling term hurts". The second half of that heading is withdrawn claim 1.1.
+The body of the same section corrects it explicitly ("That was backwards") and
+reports the corrected measurement, so the heading was a leftover from the
+version written before the bug was found. A reader skimming headings would have
+taken away the withdrawn claim.
+
+Corrected to **"The frame does not matter, and the coupling term was our own
+bug"** in `deliverables/final_report.md` and in the published report.
+`docs/crevice_study.md` section 5 was already correct, titled "The obstacle
+coupling is fine, and an earlier version of this section was a bug report".
 
 For the record, the corrected coupling measurement in that section is right.
 Verified from `data/crevice/transfer_branching_geometry_stress.csv`, perturbed
@@ -296,6 +317,11 @@ stays out of the contribution are also correct: the coupling is reactive
 repulsion from geometry already sensed, so it never decides which opening to
 enter, and both sweeps hand it the complete ground-truth obstacle cloud rather
 than anything a rover could sense at a novel hazard.
+
+**The check:** when a claim is withdrawn, grep the whole repository for it.
+Headings, figure captions, slide footers and abstracts are where a retracted
+claim survives, because the correction usually gets written into body text
+only.
 
 ---
 
@@ -351,4 +377,8 @@ model.** `data/disturbance/summary.json` carries that limitation in its own
 4. **State the generator's hard-layout rate** in any revision of the main
    benchmark, per section 1.2. Without it the headline number is a property of
    the generator.
-5. **Fix the two discrepancies in section 5.**
+5. **Grep for any withdrawn claim before publishing anything new.** Section 5
+   is closed, but all three slips in it were the same kind of thing: a
+   retracted claim or a stale figure surviving in a heading, a footer or a
+   table column that nobody re-derived. The three checks at the end of 5.1,
+   5.2 and 5.3 are the ones to repeat.

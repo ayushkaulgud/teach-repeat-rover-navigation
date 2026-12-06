@@ -47,7 +47,8 @@ a sceptical audience.
 | 15 | `withdrawn` | The four retracted claims | `WITHDRAWN.md` |
 | 16 | `close` | The one-line claim, and the limitations | - |
 
-## Known correction
+## Corrections applied
 
-Slide 15's footer says "62 regression tests". The verified count is **99**.
-See `WITHDRAWN.md` section 5.1.
+Slide 15's footer said "62 regression tests" until 2026-12-06. The verified
+count is **99**, and both this export and the published deck now say so.
+`WITHDRAWN.md` section 5.1.

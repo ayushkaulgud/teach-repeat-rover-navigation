@@ -561,11 +561,15 @@ credibility than any of the positive results.
 Checks run at consolidation, 2026-12-06:
 
 - Full test suite re-run on a fresh container after reinstalling pybullet:
-  **99 passed**. The report and deck say 62, which was an undercount. Recorded
-  in `WITHDRAWN.md` section 5.1.
+  **99 passed**. The deck said 62, which was an undercount. Corrected in the
+  deck, and recorded with its check in `WITHDRAWN.md` section 5.1.
 - Every headline number recomputed from the archived CSVs rather than copied
-  from the report. All matched except two documentation slips, recorded in
-  `WITHDRAWN.md` sections 5.2 and 5.3.
+  from the report. All matched except three documentation slips: an undercounted
+  test total, a mean sitting in a column of medians, and a section heading still
+  asserting a claim its own body retracts. All three were corrected on
+  2026-12-06 in the published report, the published deck and every archived
+  copy, and each is recorded with the check that found it in `WITHDRAWN.md`
+  section 5.
 - Every CSV checked for currency against the current code by last-commit date.
   All crevice CSVs are 2026-11-29 to 12-02 on ancestors of `d944e10`, and
   `results/disturbance/` was regenerated on 11-29 after the merge.

@@ -25,9 +25,11 @@ Consolidated 2026-12-06 against commit `d944e10` on branch
 | to pick the work up and continue | `WITHDRAWN.md` section 7 |
 
 **Read `WITHDRAWN.md` before trusting any figure that is not in `data/`.** Four
-published claims were retracted, one whole experiment was withdrawn, and two
-documentation slips survive in the deliverables. All of them are listed there
-with the corrected figure.
+published claims were retracted and one whole experiment was withdrawn. Three
+further documentation slips were found at consolidation and corrected on
+2026-12-06 in the published report, the published deck and every copy here.
+Everything is listed there with the corrected figure and the check that found
+it.
 
 ---
 
@@ -147,8 +149,9 @@ they disagree with `ROADMAP.md` the roadmap is the checked version.
 | `closed_loop_icp.md` | The closed-loop ICP study. |
 | `disturbance_study.md` | The disturbance study design and its limitations. |
 
-Note that `crevice_study.md` carries one row where a mean was recorded in a
-column of medians. `WITHDRAWN.md` section 5.2.
+One row of `crevice_study.md` carried a mean in a column of medians. It was
+corrected on 2026-12-06, here and in `docs/crevice_study.md`, along with two
+other documentation slips. `WITHDRAWN.md` section 5.
 
 ---
 

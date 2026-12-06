@@ -241,7 +241,7 @@ close two runs of the same person are.
 | planner guided by replay | 100% | 100% | 0.016 | **1.3x** |
 | planner guided by start-goal DMP | 100% | 100% | 0.018 | 1.4x |
 | planner guided by crevice DMP | 92% | 100% | 0.019 | 1.4x |
-| replay, blind | 74% | 100% | 0.019 | 1.5x |
+| replay, blind | 74% | 100% | 0.015 | 1.2x |
 | DMP + Hoffmann coupling | 96% | 100% | 0.018 | 1.4x |
 
 Everything that can reach the goal reaches it. What separates them is which

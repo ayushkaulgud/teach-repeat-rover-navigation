@@ -142,7 +142,7 @@ Then the eighteen human demonstrations, 2,106 trials on perturbed copies of them
 | planner guided by replay | 100% | 100% | 0.016 | 1.3x |
 | planner guided by start-goal DMP | 100% | 100% | 0.018 | 1.4x |
 | planner guided by crevice DMP | 92% | 100% | 0.019 | 1.4x |
-| replay, blind | 74% | 100% | 0.019 | 1.5x |
+| replay, blind | 74% | 100% | 0.015 | 1.2x |
 | DMP + Hoffmann coupling | 96% | 100% | 0.018 | 1.4x |
 
 &#91;image: Reaching the goal against how far the hazard has moved from the demonstrated one\]
@@ -257,7 +257,7 @@ And a crack line looks the same everywhere along itself. Fitting it recovers dir
 
 Two other mechanisms were proposed and tested before the forced-offset experiment settled this. One of them, that the scan sees the crack's near face rather than its centreline, was a real defect and is fixed; it did not change the outcome.
 
-## The frame does not matter, and the coupling term hurts
+## The frame does not matter, and the coupling term was our own bug
 
 The three guided arms are indistinguishable. On branching layouts they land at 1.3, 1.4 and 1.4 times the human repeatability floor and 100% gap agreement; on single-neck cracks they match to three decimals; under drift their intervals overlap almost entirely. **Having the demonstration is what matters. How it is stored is not.** That held in every experiment in this study.
 
