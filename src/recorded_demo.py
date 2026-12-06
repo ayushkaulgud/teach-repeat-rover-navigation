@@ -71,23 +71,25 @@ def resample(route, step=0.10):
 
 
 class RecordedMap:
-    def __init__(self, poses, points, route_start=300, route_stop=550):
+    def __init__(self, poses, points, route_start=300, route_stop=550, *, resolution=RES):
+        self.resolution = float(resolution)
         self.reference = resample(poses[route_start:route_stop, :2])
         self.raw_poses = poses
         self.scan_points = points
         self.origin = self.reference.min(axis=0) - 8
-        self.shape = np.ceil((self.reference.max(axis=0) + 8 - self.origin) / RES).astype(int)
-        cells = np.floor((points - self.origin) / RES).astype(int)
+        self.shape = np.ceil((self.reference.max(axis=0) + 8 - self.origin) / self.resolution).astype(int)
+        cells = np.floor((points - self.origin) / self.resolution).astype(int)
         valid = np.all((cells >= 0) & (cells < self.shape), axis=1)
         hits = np.zeros(tuple(self.shape), dtype=np.uint16)
         np.add.at(hits, (cells[valid, 0], cells[valid, 1]), 1)
         self.occupied = hits >= 3
-        self.distance = distance_transform_edt(~self.occupied) * RES
-        self.gradient = np.gradient(self.distance, RES)
-        self.obstacle_xy = np.column_stack(np.where(self.occupied)) * RES + self.origin + RES / 2
+        self.distance = distance_transform_edt(~self.occupied) * self.resolution
+        self.gradient = np.gradient(self.distance, self.resolution)
+        self.obstacle_xy = ((np.column_stack(np.where(self.occupied)) + 0.5)
+                            * self.resolution + self.origin)
 
     def cell(self, xy):
-        return tuple(np.floor((np.asarray(xy) - self.origin) / RES).astype(int))
+        return tuple(np.floor((np.asarray(xy) - self.origin) / self.resolution).astype(int))
 
     def clearance(self, xy):
         cell = self.cell(xy)
@@ -119,6 +121,7 @@ def direct_path(world, start):
 
 def astar_path(world, start):
     source, target = world.cell(start[:2]), world.cell(world.reference[25])
+    resolution = world.resolution
     if world.clearance(start[:2]) < MARGIN:
         return None
     frontier = [(0, source)]
@@ -131,13 +134,13 @@ def astar_path(world, start):
         for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1),
                        (1, 1), (1, -1), (-1, 1), (-1, -1)):
             neighbor = (cell[0] + dx, cell[1] + dy)
-            xy = world.origin + (np.array(neighbor) + .5) * RES
+            xy = world.origin + (np.array(neighbor) + .5) * resolution
             if world.clearance(xy) < MARGIN:
                 continue
             if dx and dy:
-                if world.clearance(world.origin + (np.array((cell[0] + dx, cell[1])) + .5) * RES) < MARGIN:
+                if world.clearance(world.origin + (np.array((cell[0] + dx, cell[1])) + .5) * resolution) < MARGIN:
                     continue
-                if world.clearance(world.origin + (np.array((cell[0], cell[1] + dy)) + .5) * RES) < MARGIN:
+                if world.clearance(world.origin + (np.array((cell[0], cell[1] + dy)) + .5) * resolution) < MARGIN:
                     continue
             new_cost = cost[cell] + math.hypot(dx, dy)
             if new_cost < cost.get(neighbor, math.inf):
@@ -150,7 +153,7 @@ def astar_path(world, start):
     while cells[-1] != source:
         cells.append(parent[cells[-1]])
     cells.reverse()
-    xy = world.origin + (np.asarray(cells) + .5) * RES
+    xy = world.origin + (np.asarray(cells) + .5) * resolution
     return resample(np.vstack((start[:2], xy, world.reference[25:])))
 
 
@@ -188,7 +191,8 @@ def mesh_obstacles(world):
              (2, 3, 7), (2, 7, 6), (3, 0, 4), (3, 4, 7))
     for x, y in world.obstacle_xy:
         offset = len(vertices)
-        vertices.extend([(x + a * RES, y + b * RES, z) for a, b, z in corners])
+        vertices.extend([(x + a * world.resolution, y + b * world.resolution, z)
+                         for a, b, z in corners])
         indices.extend(offset + i for face in faces for i in face)
     shape = bullet.createCollisionShape(bullet.GEOM_MESH, vertices=vertices, indices=indices,
                                         flags=bullet.GEOM_FORCE_CONCAVE_TRIMESH)

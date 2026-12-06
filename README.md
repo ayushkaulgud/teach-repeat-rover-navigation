@@ -1,5 +1,13 @@
 # Teach & Repeat Rover Navigation
 
+## Recorded route recovery
+
+The [repeat recovery benchmark](docs/recorded_route_recovery.md) isolates map
+resolution, planning, and localization failures on recorded Freiburg
+geometry. With the revised stack fixed before evaluating three additional
+route windows, it completed 5/6 simulated repeats with zero contacts. The
+original A* and ICP completed 0/6 under the same conditions.
+
 ## Final validation
 
 The [Freiburg validation package](results/final_validation/README.md) contains

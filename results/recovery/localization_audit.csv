@@ -1,0 +1,4 @@
+mode,source,attempts,completed,rejected,contact_or_clearance_stop,timeout,drives_with_pose_data,median_drive_median_m,median_drive_p95_m,drives_with_p95_over_1m
+exact,results/closed_loop/trials.csv,30,11,13,6,0,17,0.0,0.0,0
+dead reckoning,results/final_validation/closed_loop_trials.csv,30,0,13,17,0,17,0.5938,6.5685,13
+closed-loop ICP,results/final_validation/closed_loop_trials.csv,30,0,13,16,1,17,0.1513,6.3301,15

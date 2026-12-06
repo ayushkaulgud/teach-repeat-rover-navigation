@@ -1,0 +1,33 @@
+route,rank,split,grid_m,offset_m,mode,method,seed,status,planning_ms,stop_reason,planned_clearance_m,driven_length_m,minimum_grid_clearance_m,goal_error_m,closest_approach_m,duration_s,route_deviation_rmse_m,steering_effort_rad,bending_energy_1pm,median_pose_error_m,p95_pose_error_m,final_pose_error_m,median_heading_error_deg,icp_registrations,icp_rejections,median_icp_residual_m
+700-1089,4,holdout,0.25,0.8,exact,Local A*,9000,rejected,2.514,planned_clearance,-0.16999999999999998,,,,,,,,,,,,,,,
+700-1089,4,holdout,0.25,0.8,exact,Clearance-aware route,9000,completed,21.897,goal,0.33,39.0794,0.2871,0.2648,0.2478,57.492,0.1769,24.0655,3232.8156,0.0,0.0,0.0,0.0,,,
+700-1089,4,holdout,0.25,0.8,closed-loop ICP,Local A*,9000,rejected,2.419,planned_clearance,-0.16999999999999998,,,,,,,,,,,,,,,
+700-1089,4,holdout,0.25,0.8,closed-loop ICP,Clearance-aware route,9000,collision,54.5544,bullet_contact,0.33,7.5573,0.139,26.5054,26.4982,10.742,1.2203,3.0338,3487.25,0.9894,1.9147,1.9764,14.342,0,11,
+700-1089,4,holdout,0.25,-0.8,exact,Local A*,9001,rejected,1.67,planned_clearance,-0.16999999999999998,,,,,,,,,,,,,,,
+700-1089,4,holdout,0.25,-0.8,exact,Clearance-aware route,9001,completed,23.8944,goal,0.33,39.0495,0.2871,0.2508,0.2476,58.608,0.1902,26.7398,822.3856,0.0,0.0,0.0,0.0,,,
+700-1089,4,holdout,0.25,-0.8,closed-loop ICP,Local A*,9001,rejected,3.713,planned_clearance,-0.16999999999999998,,,,,,,,,,,,,,,
+700-1089,4,holdout,0.25,-0.8,closed-loop ICP,Clearance-aware route,9001,collision,59.6477,grid_clearance_stop,0.33,28.981,-0.42,17.0269,16.5655,39.933,4.0245,9.0545,12.2803,0.764,11.3631,12.1912,22.344,6,34,0.1099
+700-1089,4,holdout,0.1,0.8,exact,Local A*,9000,rejected,39.014,planned_clearance,0.08000000000000002,,,,,,,,,,,,,,,
+700-1089,4,holdout,0.1,0.8,exact,Clearance-aware route,9000,completed,327.2421,goal,0.1800000000000001,39.1718,0.1631,0.2671,0.2497,66.892,0.1461,23.1966,9702.023,0.0,0.0,0.0,0.0,,,
+700-1089,4,holdout,0.1,0.8,closed-loop ICP,Local A*,9000,rejected,38.065,planned_clearance,0.08000000000000002,,,,,,,,,,,,,,,
+700-1089,4,holdout,0.1,0.8,closed-loop ICP,Clearance-aware route,9000,collision,291.2137,bullet_contact,0.1800000000000001,7.7594,0.1883,26.4077,26.4077,10.75,1.2367,2.3333,17.5961,0.9828,1.8873,1.9623,13.538,0,11,
+700-1089,4,holdout,0.1,-0.8,exact,Local A*,9001,rejected,31.921,planned_clearance,0.08990195135927853,,,,,,,,,,,,,,,
+700-1089,4,holdout,0.1,-0.8,exact,Clearance-aware route,9001,completed,372.0182,goal,0.1800000000000001,39.338,0.1631,0.2555,0.2486,68.717,0.1692,26.3585,7872.21,0.0,0.0,0.0,0.0,,,
+700-1089,4,holdout,0.1,-0.8,closed-loop ICP,Local A*,9001,rejected,22.916,planned_clearance,0.08990195135927853,,,,,,,,,,,,,,,
+700-1089,4,holdout,0.1,-0.8,closed-loop ICP,Clearance-aware route,9001,collision,314.5181,grid_clearance_stop,0.1800000000000001,35.3668,-0.42,12.6039,12.5287,56.2,4.6064,12.2911,3526.3678,0.6395,10.2636,11.3938,18.016,12,45,0.0433
+11800-12156,5,holdout,0.25,0.8,exact,Local A*,9000,completed,6.2734,goal,0.2871067811865476,39.4648,0.4814,0.2533,0.2464,60.358,0.1763,12.5082,133.933,0.0,0.0,0.0,0.0,,,
+11800-12156,5,holdout,0.25,0.8,exact,Clearance-aware route,9000,completed,54.4311,goal,0.3705694150420949,39.4312,0.4814,0.2622,0.2483,57.283,0.1476,18.9649,1269.8485,0.0,0.0,0.0,0.0,,,
+11800-12156,5,holdout,0.25,0.8,closed-loop ICP,Local A*,9000,collision,5.756,bullet_contact,0.2871067811865476,11.0152,0.2871,23.4893,23.4844,16.908,0.4285,3.7561,2.566,0.1102,1.1649,1.8438,5.378,10,7,0.0793
+11800-12156,5,holdout,0.25,0.8,closed-loop ICP,Clearance-aware route,9000,collision,45.2729,bullet_contact,0.3705694150420949,10.9417,0.2871,23.4813,23.4813,15.6,0.4443,5.7703,1250.6239,0.115,1.2788,1.9003,5.514,6,10,0.0773
+11800-12156,5,holdout,0.25,-0.8,exact,Local A*,9001,completed,4.8796,goal,0.2871067811865476,39.4695,0.4814,0.2672,0.2466,59.975,0.1715,12.1537,246.9464,0.0,0.0,0.0,0.0,,,
+11800-12156,5,holdout,0.25,-0.8,exact,Clearance-aware route,9001,completed,37.5544,goal,0.3705694150420949,39.4335,0.3706,0.2493,0.2493,56.45,0.1414,17.4586,1376.8336,0.0,0.0,0.0,0.0,,,
+11800-12156,5,holdout,0.25,-0.8,closed-loop ICP,Local A*,9001,collision,4.366,bullet_contact,0.2871067811865476,7.4071,0.2871,27.207,27.2034,10.658,0.6653,1.6632,2.3976,0.728,0.9823,1.0472,7.053,1,10,0.224
+11800-12156,5,holdout,0.25,-0.8,closed-loop ICP,Clearance-aware route,9001,collision,44.6253,bullet_contact,0.3705694150420949,7.5514,0.2871,27.3126,27.3126,10.7,0.8072,3.2186,1280.0829,0.9158,1.1908,1.2353,7.702,4,7,0.24
+11800-12156,5,holdout,0.1,0.8,exact,Local A*,9000,completed,26.7596,goal,0.38622577482985493,39.4616,0.5649,0.2747,0.2473,60.383,0.1703,12.5251,221.3094,0.0,0.0,0.0,0.0,,,
+11800-12156,5,holdout,0.1,0.8,exact,Clearance-aware route,9000,completed,244.9197,goal,0.38622577482985493,39.4084,0.4744,0.262,0.2481,56.433,0.1366,15.7228,1606.3833,0.0,0.0,0.0,0.0,,,
+11800-12156,5,holdout,0.1,0.8,closed-loop ICP,Local A*,9000,collision,28.3931,bullet_contact,0.38622577482985493,12.2441,0.18,22.3098,22.3083,18.158,0.7845,3.5546,2.4049,0.0506,2.4968,3.3123,6.323,9,10,0.0347
+11800-12156,5,holdout,0.1,0.8,closed-loop ICP,Clearance-aware route,9000,collision,229.5586,grid_clearance_stop,0.38622577482985493,11.3053,0.0272,22.5398,22.5242,15.525,0.8866,3.8278,377.6229,0.9702,1.7819,2.38,8.48,0,16,
+11800-12156,5,holdout,0.1,-0.8,exact,Local A*,9001,completed,24.5498,goal,0.3415773105863909,39.4897,0.5649,0.2512,0.2444,59.758,0.1789,11.8543,293.2758,0.0,0.0,0.0,0.0,,,
+11800-12156,5,holdout,0.1,-0.8,exact,Clearance-aware route,9001,completed,367.5732,goal,0.38622577482985493,39.4234,0.4744,0.2504,0.247,56.008,0.1359,14.968,1148.8784,0.0,0.0,0.0,0.0,,,
+11800-12156,5,holdout,0.1,-0.8,closed-loop ICP,Local A*,9001,collision,28.483,bullet_contact,0.3415773105863909,12.3606,0.08,22.2789,22.2713,17.767,0.7613,2.9748,1.9171,0.0401,2.4335,3.2279,2.781,10,8,0.0361
+11800-12156,5,holdout,0.1,-0.8,closed-loop ICP,Clearance-aware route,9001,collision,424.7113,bullet_contact,0.38622577482985493,7.6355,0.1883,27.9666,27.9597,10.683,1.0913,2.4321,861.9411,1.07,1.8496,1.9645,15.493,1,10,0.3138

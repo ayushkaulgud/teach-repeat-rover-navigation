@@ -174,6 +174,9 @@ class ICPLocalizer:
     0.147 m, so the screen is set relative to the residuals this drive has
     already accepted rather than to a constant tuned on one scene.
 
+    A positive ``min_residual_limit_m`` keeps the adaptive gate from narrowing
+    below a chosen map resolution. The translation correction bound still applies.
+
     ``correction_gain`` below 1.0 blends each correction in instead of writing
     it over the estimate.  It defaults to 1.0 because blending was measured and
     was worse: at 0.35 the estimate lags the drift it is meant to cancel and
@@ -192,7 +195,7 @@ class ICPLocalizer:
     def __init__(self, map_points, initial_pose, update_period_s=0.5,
                  slip=0.06, heading_slip=0.03, reject_residual_m=0.60,
                  residual_tolerance=1.3, max_correction_m=0.6,
-                 correction_gain=1.0, lidar=None, seed=0):
+                 correction_gain=1.0, lidar=None, seed=0, min_residual_limit_m=0.0):
         self.tree = cKDTree(np.asarray(map_points, float))
         self.estimate = np.asarray(initial_pose, float).copy()
         self.update_period_s = float(update_period_s)
@@ -201,6 +204,7 @@ class ICPLocalizer:
         self.heading_slip = float(heading_slip)
         self.reject_residual_m = float(reject_residual_m)
         self.residual_tolerance = float(residual_tolerance)
+        self.min_residual_limit_m = float(min_residual_limit_m)
         self.max_correction_m = float(max_correction_m)
         self.correction_gain = float(correction_gain)
         self.lidar = lidar if lidar is not None else SimulatedLidar(seed=seed + 1)
@@ -268,6 +272,7 @@ class ICPLocalizer:
             refined, residual, used = register(scan, self.tree, self.estimate)
             limit = (self.residual_tolerance * float(np.median(self.residuals))
                      if self.residuals else self.reject_residual_m)
+            limit = max(limit, self.min_residual_limit_m)
             correction = float(np.linalg.norm(refined[:2] - before[:2]))
             if (used >= 3 and residual <= limit
                     and correction <= self.max_correction_m):

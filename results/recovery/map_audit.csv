@@ -1,0 +1,4 @@
+route_scans,miner_grid_m,original_repeat_grid_m,miner_minimum_m,original_repeat_minimum_m,original_goal_m,original_taught_samples_under_drive_stop,original_taught_samples
+11000-11371,0.1,0.25,0.28,0.08,2.5062,0,401
+7700-8109,0.1,0.25,0.18,0.2871,1.3828,0,401
+13200-13561,0.1,0.25,0.1631,-0.42,0.08,9,401

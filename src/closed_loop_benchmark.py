@@ -116,7 +116,9 @@ def build_localiser(mode, world, start_pose, seed):
     return localiser
 
 
-def run_trial(world, method, model, start_pose, mode, seed, extra_obstacle=None):
+def run_trial(world, method, model, start_pose, mode, seed, extra_obstacle=None,
+              *, navigation=None, detailed_outcomes=False, trace_rows=None,
+              localiser_factory=build_localiser):
     """One planner, one localisation mode, one start. Mirrors the disturbance
     benchmark's driver so results are comparable, with two additions: the wheel
     command is reported to the localiser each step, and the pose estimate error
@@ -140,14 +142,16 @@ def run_trial(world, method, model, start_pose, mode, seed, extra_obstacle=None)
     right_joints = [joints[n] for n in ("front_right_wheel", "rear_right_wheel")
                     if n in joints]
 
-    localiser = build_localiser(mode, world, start_pose, seed)
+    localiser = localiser_factory(mode, world, start_pose, seed)
     goal = world.reference[-1]
 
     first_xy, first_heading = localiser(np.array(start_pose[:2], float),
                                         start_pose[2], 0.0)
     planning_began = time.perf_counter()
     planned_path = None
-    if method == "Direct waypoints":
+    if navigation is not None:
+        planned_path, reference, steer = navigation(world, (*first_xy, first_heading))
+    elif method == "Direct waypoints":
         planned_path = direct_path(world, (*first_xy, first_heading))
         reference = OfflineReference(planned_path)
     elif method == "Smoothed waypoints":
@@ -156,7 +160,8 @@ def run_trial(world, method, model, start_pose, mode, seed, extra_obstacle=None)
     elif method == "Local A*":
         planned_path = astar_path(world, (*first_xy, first_heading))
         if planned_path is None:
-            return {"status": "rejected", "planning_ms": 0.0}
+            if not detailed_outcomes:
+                return {"status": "rejected", "planning_ms": 0.0}
         reference = OfflineReference(planned_path)
     elif method in ONLINE_METHODS:
         coupling = None
@@ -172,8 +177,16 @@ def run_trial(world, method, model, start_pose, mode, seed, extra_obstacle=None)
         raise ValueError(f"Unknown method: {method}")
     initial_planning_ms = (time.perf_counter() - planning_began) * 1000.0
 
-    if planned_path is not None and not world.clear_path(planned_path, MARGIN):
-        return {"status": "rejected", "planning_ms": round(initial_planning_ms, 3)}
+    if navigation is None:
+        steer = _steer
+    plan_clearance = world.path_minimum_clearance(planned_path) if planned_path is not None else None
+    if ((planned_path is None and method not in ONLINE_METHODS)
+            or (plan_clearance is not None and plan_clearance < MARGIN)):
+        row = {"status": "rejected", "planning_ms": round(initial_planning_ms, 3)}
+        if detailed_outcomes:
+            row["stop_reason"] = "no_path" if plan_clearance is None else "planned_clearance"
+            row["planned_clearance_m"] = plan_clearance
+        return row
 
     trace, pose_errors, heading_errors = [], [], []
     minimum_clearance = math.inf
@@ -183,6 +196,7 @@ def run_trial(world, method, model, start_pose, mode, seed, extra_obstacle=None)
     closest_approach = math.inf
     absolute_turn = 0.0
     status, step = "timeout", 0
+    stop_reason = "time_limit"
     for step in range(120 * 110):
         position, quaternion = bullet.getBasePositionAndOrientation(rover)
         xy = np.array(position[:2])
@@ -191,16 +205,21 @@ def run_trial(world, method, model, start_pose, mode, seed, extra_obstacle=None)
 
         if step % 6 == 0:
             trace.append(xy.copy())
+            if trace_rows is not None:
+                trace_rows.append((elapsed, *xy))
         minimum_clearance = min(minimum_clearance, world.clearance(xy))
         closest_approach = min(closest_approach, float(np.linalg.norm(xy - goal)))
         if any(bullet.getContactPoints(rover, body) for body in bodies):
             status = "collision"
+            stop_reason = "bullet_contact"
             break
         if np.linalg.norm(xy - goal) < GOAL_TOLERANCE_M:
             status = "completed"
+            stop_reason = "goal"
             break
         if minimum_clearance < 0.08:
             status = "collision"
+            stop_reason = "grid_clearance_stop"
             break
 
         estimate_xy, estimate_heading = localiser(xy, heading, elapsed)
@@ -210,7 +229,7 @@ def run_trial(world, method, model, start_pose, mode, seed, extra_obstacle=None)
                                       % (2 * math.pi) - math.pi))
         target, cross_track = reference.target(estimate_xy, estimate_heading,
                                                world, elapsed)
-        speed, turn = _steer(target, estimate_xy, estimate_heading, cross_track)
+        speed, turn = steer(target, estimate_xy, estimate_heading, cross_track)
         # Encoder reading: what the wheels actually did, not what was asked for.
         left_states = bullet.getJointStates(rover, left_joints)
         right_states = bullet.getJointStates(rover, right_joints)
@@ -234,8 +253,13 @@ def run_trial(world, method, model, start_pose, mode, seed, extra_obstacle=None)
     deviations = np.array([np.min(np.linalg.norm(taught - point, axis=1))
                            for point in trace])
     geometry = path_geometry(trace)
+    if trace_rows is not None and (not trace_rows or trace_rows[-1][0] != step * DT):
+        trace_rows.append((step * DT, *xy))
 
     return {
+        **({"stop_reason": stop_reason, "planned_clearance_m": plan_clearance,
+            "driven_length_m": geometry["planned_length_m"]}
+           if detailed_outcomes else {}),
         "status": status,
         "minimum_grid_clearance_m": (round(minimum_clearance, 4)
                                      if math.isfinite(minimum_clearance) else None),

@@ -10,6 +10,7 @@ import math
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 from scipy.spatial import cKDTree
@@ -168,6 +169,16 @@ class CorrectionScreenTest(unittest.TestCase):
         self.assertEqual(localiser.registrations, 1)
         self.assertLess(float(np.linalg.norm(localiser.estimate[:2]
                                              - np.array((12.0, 0.0)))), 0.12)
+
+    def test_residual_floor_prevents_lockout_without_allowing_large_jumps(self):
+        for floor, displacement, accepted in ((0.0, 0.1, 0), (0.1, 0.1, 1),
+                                               (0.1, 0.7, 0)):
+            localiser = self._localiser(min_residual_limit_m=floor)
+            localiser.residuals.append(0.03)
+            match = localiser.estimate + np.array((displacement, 0.0, 0.0))
+            with patch("closed_loop_icp.register", return_value=(match, 0.08, 30)):
+                localiser(np.array((12.0, 0.0)), 0.2, 1.0)
+            self.assertEqual(localiser.registrations, accepted)
 
     def test_default_gain_applies_the_whole_correction(self):
         """Blending was measured at 0.35 and was worse, so the default is 1.0."""
