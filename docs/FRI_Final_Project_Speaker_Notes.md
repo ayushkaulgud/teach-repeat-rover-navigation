@@ -1,61 +1,107 @@
-# FRI final project presentation | Speaker notes
+# Crevice Crossing with Teach and Repeat | Speaker notes
+
+**Full talk:** About 9:50 at 130 words per minute, including short pauses to point at the figures. Use the timestamps as checkpoints.
+
+**If time is tight:** Use the short takes on slides 3, 9, 12, and 13. Together they save about 85 seconds of speaking. Aim to be on slide 14 by 8:25 in the full version or earlier if you cut. Keep the conclusion.
+
+The stage directions are for you. Read the regular text aloud.
 
 ## 1. Crevice Crossing with Teach and Repeat (0:00–0:35)
 
-Imagine a rover at a crack with two openings. Both look passable, but one leads into a pocket. We wanted to know whether a route saved from an earlier visit could help it choose. We started by testing route replay on recorded outdoor data. Then we built a controlled crevice simulation so we could separate the choice of opening from the ability to follow a path.
+*Point to the title, then look up.*
 
-## 2. Two openings look the same from the approach (0:35–1:15)
+Picture a rover facing two openings in a crack. One leads through. The other is a dead end it can’t see yet. If the rover has been here before, what should it remember? We went in expecting the answer to be the exact motion a person had driven. We ended up with a simpler answer: sometimes the most useful thing to save is which opening gets you through. The hard part is knowing when that memory applies.
 
-These are two layouts from our paired test. The rover starts at the black dot and the star marks the goal. The two openings and the approach are identical within each pair. The roof that closes one passage is beyond the rover's view. In the left layout the left gap works, and in the right layout the right gap works. That gives us a specific test. Can the rover choose the useful opening before it sees what is on the other side?
+## 2. Two openings look the same from the approach (0:35–1:18)
 
-## 3. Freiburg gave us a real route to start from (1:15–1:50)
+*Point to the roof on each side.*
 
-The first part of the project used the Freiburg Campus log. A Pioneer robot recorded where it drove and what its laser saw. We rebuilt that geometry in Python and drove a simulated Husky through it. We compared waypoints, A-star, and dynamic movement primitives, or DMPs. Those experiments show how the rover handles a different starting point on a known route. The crevice study then isolates what a stored route can tell the rover when a decision is partly hidden.
+Here’s the problem we built. The black dot is the start, and the star is the goal. Both layouts have the same approach and the same two openings. The only thing we move is the roof that closes off one passage. So the left gap works in the first layout and the right gap works in the second. From the rover’s side of the barrier, the decision looks the same in both. From the full map, it’s obvious. That difference is the information we’re trying to give the rover.
 
-## 4. Freiburg tested the repeat system under harder starts (1:50–2:25)
+## 3. Freiburg gave us a real route to start from (1:18–1:48)
 
-We found two limits in Freiburg. The map used to select a route could disagree with the driving map, and scan matching could look accurate on average while occasionally losing track of the rover. We fixed the map handling and calibrated the simulated wheel estimate. On three unused route windows, the revised system finished five of six starts with zero contacts. That gave us a better repeat system, while leaving a separate question about what information is worth saving.
+*Keep this slide quick.*
 
-## 5. The saved route gives A* a preference (2:25–3:05)
+Before building the crevice test, we needed a way to run teach and repeat at all. We took real laser scans and odometry from a robot driving around Freiburg Campus. We reconstructed the obstacles in Python and put a simulated Husky in the map. So the route you see came from an outdoor recording, and the repeat drive you see came from PyBullet.
 
-A person draws a route on a full map in a browser. During repeat, the simulated rover builds its own local map. The guide makes cells near the saved path cheaper, so A-star tends to choose them. Known blocked cells stay blocked. The test compares planners with the same sensing and different guides. We record several outcomes because the rover can recover from a bad choice and still arrive. Arrival alone would miss that extra driving.
+**Short take:** Freiburg gave us real outdoor routes and obstacle measurements. We ran the repeat drives in PyBullet to test whether the rover could drive a known route from a new start.
 
-## 6. A wrong first turn can double the drive (3:05–3:45)
+## 4. Freiburg tested the repeat system under harder starts (1:48–2:22)
 
-This is one of the paired layouts rerun for the presentation. The unguided rover takes the opening that looks cheaper, discovers the blocked passage, then backs out. It travels about thirty-two metres. In the other run, the planner is given the correct opening and drives about fifteen metres. Both runs reach the goal. This example shows the difference between arriving eventually and making a good choice on the first pass. The next slides test whether that holds across more layouts.
+*Point to the two outcome bars.*
 
-## 7. Guidance changed the opening. All three methods arrived. (3:45–4:25)
+On harder Freiburg routes, we learned how much basic navigation can get in the way. The map used to select a route sometimes disagreed with the driving map, and the rover sometimes lost its position estimate. After fixing the map setup and improving localization and planning, it finished five of six fresh starts without contact. Freiburg tested whether we could drive a known route. The crevice test let us ask what a saved route actually adds.
 
-In the transfer sweep, we perturbed layouts derived from eighteen human drawings. In the three arms shown here, all two hundred thirty-four drives reached the goal. Unguided A-star took the same gap as the human in one hundred ninety-four runs. With either a waypoint guide or a DMP guide, it took the human's gap every time. This result measures what a relevant guide does once it is supplied. A later test asks whether the rover can choose that guide itself.
+## 5. The saved route gives A* a preference (2:22–3:04)
 
-## 8. Changing only the guide changed the opening (4:25–5:10)
+*Walk through the four boxes once.*
 
-We held the planner and the layouts fixed and changed only the guide. Without guidance, the planner took the human opening one hundred twenty-three times out of one hundred forty-four. A matching guide raised that to all one hundred forty-four. A guide aimed at the other opening dropped it to thirty-seven. That wrong-guide arm drove a median of one point nine seven times the feasible reference distance. This is the strongest evidence that the guide itself changed the behavior, and it shows the cost of using a familiar-looking path in the wrong place.
+In the crevice simulation, a person can see the whole layout and draw a route through it. The rover sees a smaller area and updates its map as it moves. We use local A-star to plan a path from that map. The saved route makes nearby cells more attractive to the planner. Cells the map marks as blocked stay blocked. Think of the demonstration as a preference the planner can act on as it builds its own path. We track the opening, distance, contacts, and arrival separately.
 
-## 9. Waypoints and DMPs carried the same gap choice (5:10–5:50)
+## 6. A wrong first turn can double the drive (3:04–3:40)
 
-Our original bet was that the richer motion representation would win. In this experiment, all three guides became a curve before planning, and those curves pointed to the same gap on all one hundred checked layouts. In a separate positive control, moving the goal broke fixed replay, while online DMP and re-anchored replay both adapted. So the DMP can help with motion generation. The choice of opening in these crevice layouts did not require that extra machinery.
+*Trace the detour, then point to the shorter path.*
 
-## 10. Matching by appearance tied the unguided rover (5:50–6:35)
+Follow the red line first. The rover goes into the pocket, finds it blocked, backs out, and eventually uses the other opening. It travels nearly thirty-two metres. On the same layout, we give the planner the correct opening and it travels about fifteen. Both rovers get there. If we only score arrival, these runs look identical. Once we score the decision and the distance, we can see exactly what the extra information bought us.
 
-We built twelve pairs, with twenty-four worlds total. Each pair looks the same during the approach, with opposite viable openings. At three metres, picking the closest-looking demonstration chose the viable opening first in twelve of twenty-four worlds, the same as using no guide. Giving the planner the correct opening worked in all twenty-four. That last result is an upper bound. It measures the value of knowing the opening and leaves recognition of a real revisit to future work.
+## 7. Guidance changed the opening. All three methods arrived. (3:40–4:18)
 
-## 11. A guide helped the rover cross when its pose drifted (6:35–7:15)
+*Lead with the gray bars, then the teal bars.*
 
-We also simulated a rover that gradually lost track of its position. At the largest drift tested, thirty-five of seventy-two unguided runs crossed safely, compared with sixty-five with a world-frame guide. Collisions dropped from twenty-two to three. Even with guidance, fewer than one in three arrived at the goal. The guide helped the rover make the crossing. It still needed reliable localization to finish the entire drive.
+We took eighteen human drawings and ran each method on two hundred thirty-four perturbed cases. Look at the gray bars first. The three methods shown all got to the goal every time. Now look at the teal bars. The rover without a guide used the human’s opening in one hundred ninety-four cases. The waypoint guide and the DMP guide both chose it every time. At this stage we supplied the guides, so we’re measuring what happens once a relevant guide is available.
 
-## 12. An obstacle-map bug changed the DMP result (7:15–7:50)
+## 8. Changing only the guide changed the opening (4:18–5:05)
 
-One early comparison made obstacle-aware DMP look much worse than it was. When we plotted the points it saw, the sampler had drawn a false wall across the openings. We fixed the obstacle data and reran the same condition. Goal arrivals went from fifty to two hundred twenty-four out of two hundred thirty-four. The corrected result replaced the original, and we added a regression test to keep the openings clear in the sampled map.
+*Point to the matching and wrong guide bars.*
 
-## 13. Looking again improved one choice and added travel (7:50–8:40)
+We wanted to be sure the guide was doing the work. So we held the map, sensing, and planner fixed and changed only the guide. With a matching guide, the rover chose the human’s opening one hundred forty-four times out of one hundred forty-four. With a guide aimed at the other opening, that fell to thirty-seven. The wrong guide still gave the rover a plausible path to follow. It sent it toward the wrong destination, and the typical drive was nearly twice the feasible distance. This is why a guide can help or hurt, even with the same planner.
 
-We also asked whether the rover could walk up to an opening and look before committing. We first verified that one opening really led to a sealed pocket in every layout. Local A-star chose the viable opening first in thirty-one of thirty-two. Each inspection policy got all thirty-two, but checking twice when needed added nearly six metres on the median matched comparison. A known correct opening saved about two point four metres. On these fixtures, the planner was already strong, so extra inspection bought little relative to its travel cost.
+## 9. Waypoints and DMPs carried the same gap choice (5:05–5:42)
 
-## 14. When is a saved crossing worth using? (8:40–9:40)
+*Say what this means for the original DMP hypothesis.*
 
-When the rover already knows which opening leads through, a saved route can avoid a detour. In the paired test, the median distance saved fell from about eleven metres at a two metre sensing range to about one metre at six. A simple waypoint guide carried the same choice as the DMP on these layouts. Applying a guide to a lookalike could make the drive longer, so the next step is to verify that the rover is at the same place and test it on measured terrain. These findings come from generated layouts and simulated sensors.
+Our original idea was that a dynamic movement primitive, or DMP, would give the rover an advantage by capturing how the human moved. In this setup, however, the planner only gets a curve to use as a preference. All three encodings pointed to the same opening on the one hundred layouts we checked. In a separate test with a moved goal, online DMP could adapt and fixed replay couldn’t. Replay that reset its endpoint adapted too. For choosing a gap, a waypoint was enough.
 
-## 15. Sources and reproduction (9:40–10:00)
+**Short take:** Waypoints and DMPs gave the planner the same opening on all one hundred checked layouts. DMP can still help adapt a movement, but the gap choice here only needed the simpler guide.
 
-The GitHub links include the crevice methods, trial data, corrected results, and commands to reproduce the experiments. The Freiburg link leads to the original outdoor recording. Thank you.
+## 10. Matching by appearance tied the unguided rover (5:42–6:28)
+
+*Emphasize that the correct hint is supplied.*
+
+That leaves a bigger question. How does the rover know which memory applies? We returned to the pairs from slide two. At three metres of sensing, matching the closest-looking demonstration got twelve of twenty-four first choices right. So did the planner with no guide. Supplying the correct opening got all twenty-four. The rover gets the same approach information from both members of a pair, even though they need opposite choices. That’s why the correct-hint arm tells us how valuable the information is. Finding that information on an actual revisit is still open.
+
+## 11. A guide helped the rover cross when its pose drifted (6:28–7:07)
+
+*Compare safe crossing first, then goal arrival.*
+
+We tested a second limit by letting the position estimate drift. At the largest drift we tested, thirty-five of seventy-two unguided drives crossed safely. With the stored guide, sixty-five did. The goal numbers are much lower: six and nineteen. So a useful memory can get the rover through a particular decision while its position estimate is still too unreliable to finish. That also makes sense of Freiburg. The saved route and the system that keeps track of the rover have different jobs.
+
+## 12. An obstacle-map bug changed the DMP result (7:07–7:35)
+
+*If behind, read only the short version below.*
+
+We also had to correct one of our own results. An obstacle sampler put false points across the openings, which made the obstacle-aware DMP look much worse. After fixing the sampler, completions went from fifty to two hundred twenty-four out of two hundred thirty-four. We report the corrected result. We also added a test that checks the map the planner actually receives.
+
+**Short take:** Our first DMP result used a faulty map that blocked open gaps. We fixed it, reran it, and now report the corrected result.
+
+## 13. Looking again improved one choice and added travel (7:35–8:23)
+
+*Point to the first-choice counts, then the distance changes.*
+
+If the rover can’t identify the site, should it stop and look? We ran that test on sealed layouts. Local A-star chose the right opening first in thirty-one of thirty-two. Both versions that inspected got all thirty-two, so they improved one choice. Looking once added three quarters of a metre on the median matched run. Looking twice when needed added almost six. The answer depends on how much the wrong turn would cost. On these layouts the default planner was already strong, and the extra trip to inspect often cost more than it saved.
+
+**Short take:** Extra inspection corrected one of thirty-two first choices. Checking twice when needed also added almost six metres on the median matched run. That tradeoff depends on the cost of choosing wrong.
+
+## 14. What the rover should remember (8:23–9:35)
+
+*Deliver the last paragraph even if you skip earlier detail.*
+
+Let’s go back to the two openings we started with. Freiburg showed we need a system that can track a route and stay localized. The crevice tests showed what memory can add to that system: a route choice the rover can’t yet see for itself. A matching guide helped, and deliberately sending it toward the other gap brought the detour back. Waypoints carried that same choice as a DMP here. The paired layouts then showed why the rover has to check that it’s at the same place before trusting a stored choice.
+
+So our recommendation is to keep local planning in charge and use a stored crossing when we have good evidence it still applies. If the rover can’t tell, it can keep planning with what it sees, or inspect when the cost of a wrong turn is high enough. We tested that idea in generated crevices. Before making a claim about a real crossing, we’d test whether the rover can recognize the site reliably and repeat the route on measured terrain.
+
+## 15. Sources and reproduction (9:35–9:50)
+
+*Pause for questions.*
+
+The repository has the trial data, the code, and the corrected results. Our answer to the opening question is to remember the choice that helped, verify where you are, and let the planner handle the drive. Thank you.
