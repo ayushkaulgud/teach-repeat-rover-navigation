@@ -1,5 +1,9 @@
 # Re-using a human crevice manoeuvre
 
+[Final presentation (PowerPoint)](FRI_Final_Project_Presentation_Revised.pptx) ·
+[PDF](FRI_Final_Project_Presentation_Revised.pdf) ·
+[10-minute speaker notes](FRI_Final_Project_Speaker_Notes.md)
+
 > The [benchmark audit](crevice_audit.md) found phantom obstacle points across
 > the openings in the original obstacle-coupled DMP experiment. Treat those
 > rates as historical. The audit also documents which route-choice and
