@@ -84,7 +84,7 @@ We had to figure out when the extra memory was worth using. At two metres, knowi
 
 **Short take:** A correct hint saved about eleven metres at a two metre sensing range, and about one metre at six. That led us to test what the rover gains by moving closer to look.
 
-## 13. Looking again improved one choice and added travel (7:35–8:23)
+## 13. Looking again improved one choice and added travel (7:35–8:20)
 
 *Point to the first-choice counts, then the distance changes.*
 
@@ -92,16 +92,18 @@ If the rover can’t identify the site, should it stop and look? We ran that tes
 
 **Short take:** Extra inspection corrected one of thirty-two first choices. Checking twice when needed also added almost six metres on the median matched run. That tradeoff depends on the cost of choosing wrong.
 
-## 14. What the rover should remember (8:23–9:35)
+## 14. From replaying a route to choosing a crossing (8:20–9:40)
 
-*Deliver the last paragraph even if you skip earlier detail.*
+*Walk across the three stages, then pause before the final takeaway.*
 
-Let’s go back to the two openings we started with. Freiburg showed we need a system that can track a route and stay localized. The crevice tests showed what memory can add to that system: a route choice the rover can’t yet see for itself. A matching guide helped, and deliberately sending it toward the other gap brought the detour back. Waypoints carried that same choice as a DMP here. The paired layouts then showed why the rover has to check that it’s at the same place before trusting a stored choice.
+At the start, we thought the main challenge was how to save a movement. We expected a DMP, which preserves the shape of a demonstrated path, to be our biggest advantage. Freiburg gave us a real route to test that idea. Before we could say much about what to store, we had to get the rover to drive reliably. We fixed the map, planner, and position estimate. The rover then finished five of six starts on unused routes.
 
-So our recommendation is to keep local planning in charge and use a stored crossing when we have good evidence it still applies. If the rover can’t tell, it can keep planning with what it sees, or inspect when the cost of a wrong turn is high enough. We tested that idea in generated crevices. Before making a claim about a real crossing, we’d test whether the rover can recognize the site reliably and repeat the route on measured terrain.
+The crevices let us isolate a different problem. Both rovers could arrive, but the one that knew the correct opening avoided a detour. Waypoints carried that decision just as well as a DMP in this test. The paired layouts then showed why the source of that memory matters: the same-looking approach can require the opposite choice.
 
-## 15. Sources and reproduction (9:35–9:50)
+That’s where the project landed. A known crossing can save a detour when the rover can’t yet see where the openings lead. The next experiment is to verify a real revisit and see whether that benefit holds on measured terrain.
+
+## 15. Sources and reproduction (9:40–9:50)
 
 *Pause for questions.*
 
-The repository has the trial data, the code, and the corrected results. Our answer to the opening question is to remember the choice that helped, verify where you are, and let the planner handle the drive. Thank you.
+The repository links have the experiments, trial data, and commands to reproduce these results. Thank you.
