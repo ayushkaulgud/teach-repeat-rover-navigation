@@ -4,6 +4,17 @@
 [PDF](FRI_Final_Project_Presentation_Revised.pdf) ·
 [10-minute speaker notes](FRI_Final_Project_Speaker_Notes.md)
 
+For the final presentation, we reran all 120 cases of the paired retrieval
+test at a 3 m sensing range and matched every field in the archived trial
+rows. Unguided A* and similarity retrieval each chose the viable opening
+first in 12 of 24 worlds. Supplying the correct opening raised that to 24 of
+24. These are simulated paired worlds. The supplied-opening arm measures
+the value of knowing the answer before driving.
+
+```powershell
+python src/crevice_retrieval_study.py --pairs 12 --horizons 3 --seed 20261130 --out results/crevice/retrieval_3m_check.csv
+```
+
 > The [benchmark audit](crevice_audit.md) found phantom obstacle points across
 > the openings in the original obstacle-coupled DMP experiment. Treat those
 > rates as historical. The audit also documents which route-choice and
