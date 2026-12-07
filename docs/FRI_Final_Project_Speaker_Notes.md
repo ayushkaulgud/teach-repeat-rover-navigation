@@ -76,13 +76,13 @@ That leaves a bigger question. How does the rover know which memory applies? We 
 
 We tested a second limit by letting the position estimate drift. At the largest drift we tested, thirty-five of seventy-two unguided drives crossed safely. With the stored guide, sixty-five did. The goal numbers are much lower: six and nineteen. So a useful memory can get the rover through a particular decision while its position estimate is still too unreliable to finish. That also makes sense of Freiburg. The saved route and the system that keeps track of the rover have different jobs.
 
-## 12. An obstacle-map bug changed the DMP result (7:07–7:35)
+## 12. How far does the rover need to see? (7:07–7:35)
 
-*If behind, read only the short version below.*
+*Point to the 2 m bars, then the 6 m bars. Use the short take if behind.*
 
-We also had to correct one of our own results. An obstacle sampler put false points across the openings, which made the obstacle-aware DMP look much worse. After fixing the sampler, completions went from fifty to two hundred twenty-four out of two hundred thirty-four. We report the corrected result. We also added a test that checks the map the planner actually receives.
+We had to figure out when the extra memory was worth using. At two metres, knowing the right opening saved about eleven metres of driving. The wrong hint added about ten. At six metres, the savings fell to about one metre. A longer view gave the planner more of the information the guide had supplied. That led to our next question: can the rover get a better view by moving closer?
 
-**Short take:** Our first DMP result used a faulty map that blocked open gaps. We fixed it, reran it, and now report the corrected result.
+**Short take:** A correct hint saved about eleven metres at a two metre sensing range, and about one metre at six. That led us to test what the rover gains by moving closer to look.
 
 ## 13. Looking again improved one choice and added travel (7:35–8:23)
 
